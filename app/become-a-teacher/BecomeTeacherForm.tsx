@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import posthog from "posthog-js";
 import {
   FiUser,
   FiMail,
@@ -639,6 +640,14 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                           throw new Error(result?.error || "Submission failed. Please try again.");
                         }
 
+                        posthog.capture("teacher_application_submitted", {
+                          selected_program_count: selectedProgramIds.length,
+                          selected_subject_count: subjects.length,
+                          selected_day_count: selectedDays.length,
+                          submitted_document_count: documents.length,
+                          employment_type: value("employmentType"),
+                          teaches_online: value("teachOnline") === "Yes",
+                        });
                         setReceiptEmailSent(result?.emailSent === true ? true : result?.emailSent === false ? false : "pending");
                         sessionStorage.removeItem(submissionStorageKey);
                         setStatus("idle");

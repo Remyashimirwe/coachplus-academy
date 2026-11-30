@@ -10,12 +10,19 @@ if (token && host) {
     capture_pageview: "history_change",
     capture_pageleave: true,
     autocapture: false,
+    capture_exceptions: true,
+    tracing_headers: [window.location.hostname],
+    debug: process.env.NODE_ENV === "development",
     before_send: (event) => {
       const currentUrl = event.properties?.$current_url;
       if (typeof currentUrl !== "string") return event;
       try {
         const url = new URL(currentUrl);
-        if (/^\/(?:(?:en|fr)\/)?(?:admin|teacher|student|login|setup-password|set-password|accept-invite|reset-password|forgot-password)(\/|$)/.test(url.pathname)) {
+        if (
+          /^\/(?:(?:en|fr)\/)?(?:admin|teacher|student|login|setup-password|set-password|accept-invite|reset-password|forgot-password)(\/|$)/.test(
+            url.pathname,
+          )
+        ) {
           return null;
         }
         for (const key of ["email", "token", "code", "otp"]) url.searchParams.delete(key);
@@ -28,4 +35,16 @@ if (token && host) {
       return event;
     },
   });
+} else if (process.env.NODE_ENV === "development") {
+  if (!token) {
+    console.error(
+      "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN is configured",
+    );
+  }
+
+  if (!host) {
+    console.error(
+      "NEXT_PUBLIC_POSTHOG_HOST variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once NEXT_PUBLIC_POSTHOG_HOST is configured",
+    );
+  }
 }

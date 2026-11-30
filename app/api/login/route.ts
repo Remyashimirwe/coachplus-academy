@@ -103,7 +103,13 @@ async function handlePOST(request: Request) {
     return NextResponse.json({
         ok: true,
         message: 'Logged in successfully',
-        isFirstLogin: user.isFirstLogin
+        isFirstLogin: user.isFirstLogin,
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+        },
     });
 
   } catch (error: unknown) {

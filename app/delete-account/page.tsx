@@ -6,6 +6,7 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import OtpStep from "../components/OtpStep";
 import { motion } from "framer-motion";
+import posthog from "posthog-js";
 
 /**
  * External account-deletion page.
@@ -48,6 +49,13 @@ export default function DeleteAccountPage() {
       }
 
       // Anti-lockout path: no code was required, the session cookie is set.
+      if (data.user?.id) {
+        posthog.identify(String(data.user.id), {
+          email: data.user.email,
+          name: data.user.name,
+          role: data.user.role,
+        });
+      }
       await performDelete();
     } catch {
       setError("Something went wrong. Please try again.");
@@ -67,6 +75,8 @@ export default function DeleteAccountPage() {
         setBusy(false);
         return;
       }
+      posthog.capture("account_deleted");
+      posthog.reset();
       setStage("done");
     } catch {
       setError("Something went wrong. Please try again.");
