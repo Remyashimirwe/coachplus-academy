@@ -93,6 +93,12 @@ async function handlePOST(request: Request) {
       ok: true,
       isFirstLogin: user.isFirstLogin,
       role: user.role,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+      },
     });
   } catch (error) {
     console.error(JSON.stringify({ event: "otp_verify_web_failed", category: "unexpected_error", code: error instanceof Error && "code" in error ? String(error.code) : "unknown" }));

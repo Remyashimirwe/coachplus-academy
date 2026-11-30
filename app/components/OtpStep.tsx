@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FiArrowLeft, FiMail, FiShield } from "react-icons/fi";
 import { motion } from "framer-motion";
+import posthog from "posthog-js";
 import { VERIFICATION_RESEND_COOLDOWN_SECONDS } from "@/app/lib/verification-constants";
 import { t, useSiteLocale } from "@/app/lib/site-i18n";
 
@@ -77,6 +78,24 @@ export default function OtpStep({ email, role, purpose = "login", onVerified, on
           setError(t(locale, data.error || "That code didn't work. Please try again."));
           setVerifying(false);
           return;
+        }
+        if (data.user?.id) {
+          posthog.identify(String(data.user.id), {
+            email: data.user.email,
+            name: data.user.name,
+            role: data.user.role,
+          });
+          if (purpose === "register") {
+            posthog.capture("account_registered", {
+              role: data.user.role,
+              authentication_method: "email_otp",
+            });
+          } else if (purpose === "login") {
+            posthog.capture("user_logged_in", {
+              role: data.user.role,
+              authentication_method: "email_otp",
+            });
+          }
         }
         onVerified({ isFirstLogin: data.isFirstLogin === true, code: trimmed });
       } catch {

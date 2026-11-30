@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, ReactNode } from "react";
+import posthog from "posthog-js";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -186,6 +187,7 @@ export default function DashboardLayout({
 
   const handleLogout = async () => {
     const isLoginPage = pathname.startsWith("/admin");
+    posthog.reset();
     await logout();
     if (isLoginPage) {
       router.push("/admin/login");

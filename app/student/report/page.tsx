@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import posthog from "posthog-js";
 import {
   FiFlag,
   FiSend,
@@ -63,6 +64,10 @@ export default function ReportTeacherPage() {
       });
       const data = await res.json();
       if (res.ok) {
+        posthog.capture("student_report_submitted", {
+          report_category: category,
+          has_assigned_teacher: teacher !== null,
+        });
         // Update the list immediately, no page refresh needed.
         setReports((prev) => [data.report, ...prev]);
         setMessage("");

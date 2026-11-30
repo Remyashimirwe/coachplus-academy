@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import posthog from "posthog-js";
 import {
   FiCheckCircle,
   FiXCircle,
@@ -210,6 +211,10 @@ export default function StudentAttendancePage() {
       });
       const data = await res.json();
       if (res.ok) {
+        posthog.capture("student_attendance_recorded", {
+          attendance_status: status,
+          is_scheduled_day: day.preferred,
+        });
         setMarks((prev) => ({ ...prev, [day.iso]: data.attendance }));
         setSaved((prev) => ({ ...prev, [day.iso]: true }));
         setEditing((prev) => ({ ...prev, [day.iso]: false }));

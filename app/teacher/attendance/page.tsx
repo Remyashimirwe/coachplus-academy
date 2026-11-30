@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
+import posthog from "posthog-js";
 import {
   FiCheckCircle,
   FiXCircle,
@@ -542,6 +543,10 @@ export default function AttendancePage() {
       });
       const data = await res.json();
       if (res.ok) {
+        posthog.capture("teacher_attendance_recorded", {
+          attendance_status: status,
+          scheduled_student_count: day.expected.length,
+        });
         setMarks((prev) => ({ ...prev, [key]: data.attendance }));
         setReasonDrafts((prev) => ({ ...prev, [key]: "" }));
         setTimeUsedDrafts((prev) => ({ ...prev, [key]: { from: "", to: "" } }));
