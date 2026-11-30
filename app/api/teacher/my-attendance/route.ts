@@ -1,5 +1,10 @@
 import { withApiObservability } from "@/app/lib/api-observability";
-import { NextResponse } from 'next/server';
+import {
+  flushPostHogLogs,
+  getPostHogLogger,
+  SeverityNumber,
+} from "@/instrumentation";
+import { after, NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/app/lib/db';
 import { getUserFromRequest } from '@/app/lib/auth';
@@ -162,6 +167,20 @@ async function handlePOST(request: Request) {
       type: "info",
       exceptUserId: user.id,
     });
+
+    getPostHogLogger()?.emit({
+      body: "Teacher attendance and derived student records saved",
+      severityNumber: SeverityNumber.INFO,
+      attributes: {
+        event: "teacher_attendance_saved",
+        route: "/api/teacher/my-attendance",
+        attendance_status: status,
+        schedule_deviation: deviates,
+        derived_student_count: affected.length,
+        posthogDistinctId: String(user.id),
+      },
+    });
+    after(flushPostHogLogs);
 
     return NextResponse.json({
       message: 'Attendance saved successfully',

@@ -4,6 +4,7 @@ import Link from "next/link";
 import {useState, Suspense} from "react";
 import {useSearchParams} from "next/navigation";
 import {motion, AnimatePresence} from "framer-motion";
+import posthog from "posthog-js";
 import {
     FiUser,
     FiMail,
@@ -336,6 +337,12 @@ function RequestFormContent({programs}: { programs: Program[] }) {
                                             const result = await saveRequest(formData);
 
                                             if (result && result.success) {
+                                                posthog.capture("learning_request_submitted", {
+                                                    program_id: selectedProgramId,
+                                                    selected_subject_count: selectedSubjects.length,
+                                                    selected_day_count: selectedDays.length,
+                                                    learning_mode: selectedMode,
+                                                });
                                                 setSubmitError("");
                                                 setStatus("idle");
                                                 setShowSuccessModal(true);

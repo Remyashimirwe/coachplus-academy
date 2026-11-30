@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import posthog from "posthog-js";
 import { FiSend, FiMenu, FiX, FiUser, FiLogOut } from "react-icons/fi";
 import { getSession, logout } from "@/app/lib/auth-actions";
 
@@ -152,12 +153,23 @@ export default function Navbar() {
   useEffect(() => {
     const fetchSession = async () => {
       const session = await getSession();
-      if (session) setUser(session.user);
+      if (session?.user) {
+        setUser(session.user);
+        const distinctId = String(session.user.id);
+        if (posthog.get_distinct_id() !== distinctId) {
+          posthog.identify(distinctId, {
+            email: session.user.email,
+            name: session.user.name,
+            role: session.user.role,
+          });
+        }
+      }
     };
     fetchSession();
-  }, []);
+  }, [pathname]);
 
   const handleLogout = async () => {
+    posthog.reset();
     await logout();
     setUser(null);
     router.push(`/${locale}`);

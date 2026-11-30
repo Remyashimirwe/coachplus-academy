@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import posthog from "posthog-js";
 import {
   FiMail,
   FiLock,
@@ -71,6 +72,17 @@ export default function LoginPage() {
 
       // No code was required (the anti-lockout path: the email could not be
       // sent), so the session is already established.
+      if (data.user?.id) {
+        posthog.identify(String(data.user.id), {
+          email: data.user.email,
+          name: data.user.name,
+          role: data.user.role,
+        });
+        posthog.capture("user_logged_in", {
+          role: data.user.role,
+          authentication_method: "password_fallback",
+        });
+      }
       finishLogin({ isFirstLogin: data.isFirstLogin === true });
     } catch (err) {
       setError("Something went wrong. Please try again.");
