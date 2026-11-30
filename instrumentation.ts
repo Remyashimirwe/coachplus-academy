@@ -4,6 +4,7 @@ import { resourceFromAttributes } from "@opentelemetry/resources";
 import { BatchLogRecordProcessor, LoggerProvider } from "@opentelemetry/sdk-logs";
 import type { Instrumentation } from "next";
 import type { PostHog } from "posthog-node";
+import { getUserFromRequest } from "@/app/lib/auth";
 
 let posthogClient: PostHog | null = null;
 let loggerProvider: LoggerProvider | null = null;
@@ -90,7 +91,22 @@ export const onRequestError: Instrumentation.onRequestError = async (
       : undefined;
 
   if (posthogClient) {
-    posthogClient.captureException(error);
+    const requestHeaders = new Headers();
+    for (const [name, value] of Object.entries(headers)) {
+      if (typeof value === "string") requestHeaders.set(name, value);
+      else if (Array.isArray(value)) requestHeaders.set(name, value.join(", "));
+    }
+
+    // Prefer the verified session identity. The tracing header stitches browser
+    // requests to PostHog, but it is client-controlled and only a fallback.
+    const user = await getUserFromRequest(
+      new Request("http://localhost", { headers: requestHeaders }),
+    ).catch(() => null);
+    const tracingDistinctId = requestHeaders.get("x-posthog-distinct-id");
+    const distinctId = user?.id ? String(user.id) : tracingDistinctId;
+
+    if (distinctId) posthogClient.captureException(error, { distinctId });
+    else posthogClient.captureException(error);
     await posthogClient.flush().catch(() => {});
   }
 

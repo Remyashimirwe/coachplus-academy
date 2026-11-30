@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import posthog from "posthog-js";
 import { FiBell, FiBellOff, FiCheckCircle, FiLoader, FiSend } from "react-icons/fi";
 
 type Permission = "default" | "granted" | "denied" | "unsupported";
@@ -22,6 +23,7 @@ export default function NotificationSettings() {
     setRequesting(true);
     try {
       const result = await Notification.requestPermission();
+      posthog.capture("browser_notification_permission_updated", { permission: result });
       setPermission(result as Permission);
       if (result === "granted") {
         setTestStatus({ success: true, text: "Notifications are enabled." });
