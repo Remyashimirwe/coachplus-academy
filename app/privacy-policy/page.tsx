@@ -41,6 +41,7 @@ export default function PrivacyPolicy() {
                   <li><strong className="text-slate-900">Learning and service data:</strong> program and subject enrollment, attendance records, progress and development reports, and teacher ratings.</li>
                   <li><strong className="text-slate-900">Website request data:</strong> when you request a teacher or apply to become a teacher, we collect contact details, educational background and qualifications (for teacher applicants), and learning goals or preferences.</li>
                   <li><strong className="text-slate-900">Device tokens for push notifications:</strong> a token issued by Firebase Cloud Messaging so we can send you lesson, attendance, and account notifications. This token is not used for advertising and is not linked to a persistent device identifier.</li>
+                  <li><strong className="text-slate-900">Public website analytics:</strong> page views, referring pages, and basic browser and device information collected by PostHog to understand and improve use of the public website. Analytics are not collected on admin, teacher, student, or sign-in pages.</li>
                 </ul>
                 <p className="text-sm text-slate-500">
                   We do not use advertising SDKs and we do not collect your precise location, contacts, or the Google advertising ID.
@@ -77,6 +78,7 @@ export default function PrivacyPolicy() {
                   <li><strong className="text-slate-900">Cloudinary</strong> — hosting of profile images.</li>
                   <li><strong className="text-slate-900">Resend</strong> — sending transactional emails such as sign-in and password-reset codes.</li>
                   <li><strong className="text-slate-900">Neon</strong> — secure database hosting.</li>
+                  <li><strong className="text-slate-900">PostHog</strong> — analytics for public website page views and traffic sources (US Cloud).</li>
                   <li>Teachers or students, for the purpose of matching and facilitating lessons.</li>
                   <li>Legal authorities, when required by law or to protect our rights.</li>
                 </ul>
@@ -139,7 +141,7 @@ export default function PrivacyPolicy() {
               </section>
 
               <p className="text-sm text-slate-500 pt-8 border-t border-slate-100">
-                Last Updated: October 12, 2026
+                Last Updated: November 30, 2026
               </p>
             </div>
           </motion.div>

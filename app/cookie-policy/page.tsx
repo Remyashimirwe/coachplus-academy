@@ -40,6 +40,13 @@ export default function CookiePolicy() {
               </section>
 
               <section>
+                <h2 className="text-xl font-bold text-[#21121f] mb-4">PostHog Analytics</h2>
+                <p>
+                  We use PostHog on public website pages to count page views and understand traffic sources. PostHog analytics are not loaded on admin, teacher, student, or sign-in pages. You can manage cookies and local storage through your browser settings; blocking them or using tracking protection may limit analytics collection.
+                </p>
+              </section>
+
+              <section>
                 <h2 className="text-xl font-bold text-[#21121f] mb-4">3. Third-Party Cookies</h2>
                 <p>
                   In addition to our own cookies, we may also use various third-party cookies to report usage statistics of the service, deliver advertisements on and through the service, and so on.
@@ -68,7 +75,7 @@ export default function CookiePolicy() {
               </section>
 
               <p className="text-sm text-slate-500 pt-8 border-t border-slate-100">
-                Last Updated: August 12, 2026
+                Last Updated: November 30, 2026
               </p>
             </div>
           </motion.div>

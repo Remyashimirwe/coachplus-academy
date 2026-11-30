@@ -15,6 +15,8 @@ import {
   FiBookOpen,
   FiClock,
   FiFileText,
+  FiBarChart2,
+  FiActivity,
 } from "react-icons/fi";
 
 const APPLIED_STATUS_STYLES: Record<string, string> = {
@@ -106,6 +108,42 @@ export default function SettingsView({
               </div>
             )}
           </div>
+        </section>
+
+        <section className="rounded-3xl bg-white p-8 shadow-sm border border-slate-200">
+          <h2 className="text-base sm:text-lg font-semibold text-slate-900 mb-6">Analytics</h2>
+          <Link
+            href="/admin/analytics/posthog"
+            className="mb-3 flex items-center justify-between gap-4 p-6 rounded-[32px] bg-slate-50 border border-slate-100 hover:border-[#E91E63]/30 hover:bg-[#E91E63]/5 transition-all"
+          >
+            <div className="flex items-center gap-4">
+              <div className="size-12 rounded-2xl bg-[#F7A700] text-white flex items-center justify-center shrink-0 shadow-lg shadow-amber-100">
+                <FiActivity className="size-6" />
+              </div>
+              <div>
+                <p className="text-[13px] font-semibold text-slate-900">PostHog Website Analytics</p>
+                <p className="text-[11px] text-slate-500 mt-1">Page views, visitors, popular pages, and referrers.</p>
+              </div>
+            </div>
+            <FiArrowRight className="size-5 text-slate-400 shrink-0" />
+          </Link>
+          <Link
+            href="/admin/analytics/search-console"
+            className="flex items-center justify-between gap-4 p-6 rounded-[32px] bg-slate-50 border border-slate-100 hover:border-[#E91E63]/30 hover:bg-[#E91E63]/5 transition-all"
+          >
+            <div className="flex items-center gap-4">
+              <div className="size-12 rounded-2xl bg-[#0F9D58] text-white flex items-center justify-center shrink-0 shadow-lg shadow-emerald-100">
+                <FiBarChart2 className="size-6" />
+              </div>
+              <div>
+                <p className="text-[13px] font-semibold text-slate-900">Google Search Console</p>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Review search clicks, impressions, queries, and top pages.
+                </p>
+              </div>
+            </div>
+            <FiArrowRight className="size-5 text-slate-400 shrink-0" />
+          </Link>
         </section>
 
         <section className="rounded-3xl bg-white p-8 shadow-sm border border-slate-200">
