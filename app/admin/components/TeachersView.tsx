@@ -462,7 +462,13 @@ export default function TeachersView({ teacherApplications }: any) {
                             <div className="min-w-0">
                               <p className="max-w-[180px] truncate text-xs font-semibold text-slate-900" title={app.fullName}>{app.fullName}</p>
                               <p className="text-[11px] text-slate-400">
-                                {new Date(app.created_at).toLocaleDateString()}
+                                {new Date(app.created_at).toLocaleString(undefined, {
+                                  year: "numeric",
+                                  month: "short",
+                                  day: "numeric",
+                                  hour: "numeric",
+                                  minute: "2-digit",
+                                })}
                               </p>
                             </div>
                           </div>
