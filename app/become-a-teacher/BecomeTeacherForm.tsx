@@ -148,6 +148,9 @@ function friendlyErrorMessage(error: unknown, fallback: string): string {
 // Photos are downscaled first so typical phone pictures stay under the cap.
 const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 const MAX_IMAGE_DIMENSION = 1600;
+const IMAGE_ACCEPT = ".jpg,.jpeg,.jpe,.png,.webp,.gif,.bmp,.dib,.tif,.tiff,.heic,.heif,.heics,.heifs,.avif,.avis,.jp2,.j2k,.jpf,.jpx,.psd,.exr";
+const DOCUMENT_ACCEPT = ".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.odt,.ods,.odp,.pages,.numbers,.key,.epub,.rtf,.txt,.csv";
+const IMAGE_OR_DOCUMENT_ACCEPT = `${IMAGE_ACCEPT},${DOCUMENT_ACCEPT}`;
 
 async function shrinkImage(file: File): Promise<File> {
   if (!file.type.startsWith("image/")) return file;
@@ -1089,16 +1092,16 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                         </div>
                       </div>
                       <div className="grid gap-6 md:grid-cols-2">
-                        <UploadField icon={<FiImage />} label="Upload Your Profile Photo *" htmlFor="photo" name="photo" required accept="image/*" files={photoFiles} onChange={setPhotoFiles} />
-                        <UploadField icon={<FiFileText />} label="Upload Passport / National ID *" htmlFor="idPassport" name="idPassport" required accept=".pdf,image/*" files={idPassportFiles} onChange={setIdPassportFiles} />
+                        <UploadField icon={<FiImage />} label="Upload Your Profile Photo *" htmlFor="photo" name="photo" required accept={IMAGE_ACCEPT} files={photoFiles} onChange={setPhotoFiles} />
+                        <UploadField icon={<FiFileText />} label="Upload Passport / National ID *" htmlFor="idPassport" name="idPassport" required accept={IMAGE_OR_DOCUMENT_ACCEPT} files={idPassportFiles} onChange={setIdPassportFiles} />
                       </div>
                       <div className="grid gap-6 md:grid-cols-2">
-                        <UploadField icon={<FiFileText />} label="Upload CV/Resume *" htmlFor="resume" name="resume" required accept=".pdf,.doc,.docx" files={resumeFiles} onChange={setResumeFiles} />
-                        <UploadField icon={<FiMessageSquare />} label="Upload Application/Cover Letter *" htmlFor="coverLetter" name="coverLetter" required accept=".pdf,.doc,.docx" files={coverLetterFiles} onChange={setCoverLetterFiles} />
+                        <UploadField icon={<FiFileText />} label="Upload CV/Resume *" htmlFor="resume" name="resume" required accept={DOCUMENT_ACCEPT} files={resumeFiles} onChange={setResumeFiles} />
+                        <UploadField icon={<FiMessageSquare />} label="Upload Application/Cover Letter *" htmlFor="coverLetter" name="coverLetter" required accept={DOCUMENT_ACCEPT} files={coverLetterFiles} onChange={setCoverLetterFiles} />
                       </div>
                       <div className="grid gap-6 md:grid-cols-2">
                         <div>
-                          <UploadField icon={<FiAward />} label="Diploma Upload *" htmlFor="academicCert" name="academicCert" required multiple accept=".pdf,image/*" files={diplomaFiles} onChange={setDiplomaFiles} />
+                          <UploadField icon={<FiAward />} label="Diploma Upload *" htmlFor="academicCert" name="academicCert" required multiple accept={IMAGE_OR_DOCUMENT_ACCEPT} files={diplomaFiles} onChange={setDiplomaFiles} />
                           <p className="mt-1 text-[11px] text-slate-500 font-medium leading-relaxed">
                             Upload your diploma / degree certificate. Supported qualifications:
                             <br /><span className="text-slate-700 font-semibold">1. Bachelor of Education (B.Ed.)</span> (e.g. B.Ed. in Mathematics)
@@ -1107,10 +1110,10 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                             <br /><span className="text-slate-700 font-semibold">4. Bachelor’s Degree in Educational Psychology, Psychopedagogy, or Psychology</span>
                           </p>
                         </div>
-                        <UploadField icon={<FiShield />} label="Criminal Record Certificate *" htmlFor="criminalRecord" name="criminalRecord" required multiple accept=".pdf,image/*" files={criminalRecordFiles} onChange={setCriminalRecordFiles} />
+                        <UploadField icon={<FiShield />} label="Criminal Record Certificate *" htmlFor="criminalRecord" name="criminalRecord" required multiple accept={IMAGE_OR_DOCUMENT_ACCEPT} files={criminalRecordFiles} onChange={setCriminalRecordFiles} />
                       </div>
                       <div className="grid gap-6 md:grid-cols-2">
-                        <UploadField icon={<FiAward />} label="Other Certificates (Optional)" htmlFor="otherCerts" name="otherCerts" multiple accept=".pdf,image/*" files={otherCertFiles} onChange={setOtherCertFiles} />
+                        <UploadField icon={<FiAward />} label="Other Certificates (Optional)" htmlFor="otherCerts" name="otherCerts" multiple accept={IMAGE_OR_DOCUMENT_ACCEPT} files={otherCertFiles} onChange={setOtherCertFiles} />
                       </div>
 
                       <Field icon={<FiLink />} label="Portfolio / Sample Work (Optional)" htmlFor="portfolio">

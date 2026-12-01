@@ -17,28 +17,74 @@ const MAX_BYTES = 4 * 1024 * 1024; // Keep within the client limit and function 
 
 function isValidFile(file: File, bytes: Uint8Array) {
   const name = file.name.toLowerCase();
-  const type = file.type.toLowerCase();
+  const extension = name.includes(".") ? name.slice(name.lastIndexOf(".")) : "";
   const startsWith = (...signature: number[]) =>
     signature.every((value, index) => bytes[index] === value);
+  const ascii = (start: number, length: number) =>
+    String.fromCharCode(...bytes.subarray(start, start + length));
+  const isZip = startsWith(0x50, 0x4b, 0x03, 0x04) ||
+    startsWith(0x50, 0x4b, 0x05, 0x06) ||
+    startsWith(0x50, 0x4b, 0x07, 0x08);
 
-  if (type === "application/pdf" && name.endsWith(".pdf")) {
+  // Trust the file contents and a known extension rather than the browser's
+  // MIME label, which is often missing or inconsistent for mobile uploads.
+  if (extension === ".pdf") {
     return startsWith(0x25, 0x50, 0x44, 0x46);
   }
-  if (type === "image/jpeg" && /\.(jpe?g)$/.test(name)) {
+  if ([".jpg", ".jpeg", ".jpe"].includes(extension)) {
     return startsWith(0xff, 0xd8, 0xff);
   }
-  if (type === "image/png" && name.endsWith(".png")) {
+  if (extension === ".png") {
     return startsWith(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
   }
-  if (type === "image/webp" && name.endsWith(".webp")) {
-    return String.fromCharCode(...bytes.subarray(0, 4)) === "RIFF" &&
-      String.fromCharCode(...bytes.subarray(8, 12)) === "WEBP";
+  if (extension === ".webp") {
+    return ascii(0, 4) === "RIFF" && ascii(8, 4) === "WEBP";
   }
-  if (type === "application/msword" && name.endsWith(".doc")) {
+  if ([".gif"].includes(extension)) {
+    return ascii(0, 6) === "GIF87a" || ascii(0, 6) === "GIF89a";
+  }
+  if ([".bmp", ".dib"].includes(extension)) {
+    return ascii(0, 2) === "BM";
+  }
+  if ([".tif", ".tiff"].includes(extension)) {
+    return startsWith(0x49, 0x49, 0x2a, 0x00) ||
+      startsWith(0x4d, 0x4d, 0x00, 0x2a) ||
+      startsWith(0x49, 0x49, 0x2b, 0x00) ||
+      startsWith(0x4d, 0x4d, 0x00, 0x2b);
+  }
+  if ([".heic", ".heif", ".heics", ".heifs", ".avif", ".avis"].includes(extension)) {
+    const brand = ascii(8, 4);
+    return ascii(4, 4) === "ftyp" &&
+      ["heic", "heix", "hevc", "hevx", "mif1", "msf1", "avif", "avis"].includes(brand);
+  }
+  if ([".jp2", ".j2k", ".jpf", ".jpx"].includes(extension)) {
+    return startsWith(0x00, 0x00, 0x00, 0x0c, 0x6a, 0x50, 0x20, 0x20);
+  }
+  if (extension === ".psd") {
+    return startsWith(0x38, 0x42, 0x50, 0x53);
+  }
+  if ([".exr"].includes(extension)) {
+    return startsWith(0x76, 0x2f, 0x31, 0x01);
+  }
+  if (extension === ".doc") {
     return startsWith(0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1);
   }
-  if (type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" && name.endsWith(".docx")) {
-    return startsWith(0x50, 0x4b, 0x03, 0x04);
+  if ([".docx", ".pptx", ".xlsx", ".odt", ".ods", ".odp", ".pages", ".numbers", ".key", ".epub"].includes(extension)) {
+    return isZip;
+  }
+  if ([".ppt", ".xls"].includes(extension)) {
+    return startsWith(0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1);
+  }
+  if (extension === ".rtf") {
+    return ascii(0, 5) === "{\\rtf";
+  }
+  if ([".txt", ".csv"].includes(extension)) {
+    try {
+      new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      return true;
+    } catch {
+      return false;
+    }
   }
   return false;
 }
@@ -122,7 +168,7 @@ async function handlePOST(request: Request) {
   const fileBytes = new Uint8Array(await file.arrayBuffer());
   if (!isValidFile(file, fileBytes)) {
     return NextResponse.json(
-      { error: "Use a valid PDF, DOC, DOCX, JPEG, PNG, or WebP file.", code: "UNSUPPORTED_FILE_TYPE" },
+      { error: "This file format is not supported. Choose a common image, PDF, Office, or text document.", code: "UNSUPPORTED_FILE_TYPE" },
       { status: 415 },
     );
   }
