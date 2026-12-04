@@ -9,7 +9,6 @@ if (token && host) {
     defaults: "2026-08-30",
     capture_pageview: "history_change",
     capture_pageleave: true,
-    autocapture: false,
     capture_exceptions: true,
     tracing_headers: [window.location.hostname],
     debug: process.env.NODE_ENV === "development",
@@ -23,7 +22,13 @@ if (token && host) {
             url.pathname,
           )
         ) {
-          return null;
+          if (["$pageview", "$pageleave", "$autocapture", "$snapshot"].includes(event.event)) {
+            return null;
+          }
+          const properties = { ...event.properties };
+          delete properties.$current_url;
+          delete properties.$pathname;
+          return { ...event, properties };
         }
         for (const key of ["email", "token", "code", "otp"]) url.searchParams.delete(key);
         if (url.toString() !== currentUrl) {

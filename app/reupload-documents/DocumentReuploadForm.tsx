@@ -3,6 +3,7 @@
 import Image from "next/image";
 
 import { FormEvent, useEffect, useState } from "react";
+import posthog from "posthog-js";
 import { FiAlertCircle, FiCheckCircle, FiFileText, FiUploadCloud } from "react-icons/fi";
 
 type ReuploadRequest = {
@@ -72,6 +73,10 @@ export default function DocumentReuploadForm({ token }: { token: string }) {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || data.message || "Upload failed. Please try again.");
+      posthog.capture("document_reupload_submitted", {
+        document_kind: request.documentKind,
+        $process_person_profile: false,
+      });
       setSuccess("Your document was received. The academy will review it soon.");
       setRequest(null);
       setFile(null);

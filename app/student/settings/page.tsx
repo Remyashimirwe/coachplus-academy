@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import posthog from "posthog-js";
 import { FiLoader, FiCheckCircle, FiAlertCircle, FiSave, FiCalendar, FiClock, FiUser, FiMail, FiBookOpen } from "react-icons/fi";
 import { DAYS_OF_WEEK, buildPreferredTime, parseTimeSlots } from "@/app/lib/schedule";
 import AccountSettings from "@/app/components/AccountSettings";
@@ -103,6 +104,10 @@ export default function StudentSettingsPage() {
       });
       const data = await res.json();
       if (res.ok) {
+        posthog.capture("student_schedule_saved", {
+          selected_day_count: days.length,
+          has_preferred_time: Boolean(preferredTime),
+        });
         setStatus({ success: true, text: data.message || "Schedule saved!" });
         setProfile((p) => (p ? { ...p, preferredDays: data.preferredDays, preferredTime: data.preferredTime } : p));
       } else {

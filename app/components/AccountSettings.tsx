@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import posthog from "posthog-js";
 import {
   FiLoader,
   FiCheckCircle,
@@ -122,6 +123,7 @@ export default function AccountSettings() {
       });
       const data = await res.json();
       if (res.ok) {
+        posthog.capture("profile_image_updated", { update_type: "saved" });
         setImageStatus({ success: true, text: data.message || "Profile picture saved!" });
         setUser((u) => (u ? { ...u, image: data.user?.image ?? image } : u));
         window.dispatchEvent(new Event("account:updated"));
@@ -147,6 +149,7 @@ export default function AccountSettings() {
       });
       const data = await res.json();
       if (res.ok) {
+        posthog.capture("profile_image_updated", { update_type: "removed" });
         setImage(null);
         setImageStatus({ success: true, text: "Profile picture removed." });
         setUser((u) => (u ? { ...u, image: null } : u));
@@ -173,6 +176,7 @@ export default function AccountSettings() {
       });
       const data = await res.json();
       if (res.ok) {
+        posthog.capture("profile_name_updated");
         setNameStatus({ success: true, text: data.message || "Name updated!" });
         setUser((u) => (u ? { ...u, name: editName.trim() } : u));
         window.dispatchEvent(new Event("account:updated"));
@@ -206,6 +210,7 @@ export default function AccountSettings() {
       });
       const data = await res.json();
       if (res.ok) {
+        posthog.capture("password_changed");
         setPasswordStatus({ success: true, text: data.message || "Password updated!" });
         setCurrentPassword("");
         setNewPassword("");
