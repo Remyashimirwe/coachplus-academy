@@ -16,7 +16,6 @@ import {
   FiX,
 } from "react-icons/fi";
 import { formatAmount } from "@/app/components/wallet/wallet-format";
-import { formatCommissionPercent } from "@/app/lib/wallet-money";
 
 type WalletTransaction = {
   id: string;
@@ -241,7 +240,6 @@ export default function AdminWalletDashboard() {
   if (!data) return <div className="rounded-2xl border border-rose-100 bg-white p-6 text-sm text-rose-700">{error || "Wallet dashboard is unavailable."}</div>;
 
   const currency = data.currency;
-  const nominalDepositChargeBps = data.feeRates.developerCommissionBps + data.feeRates.pawaPayProcessingFeeBps;
 
   return (
     <div className="space-y-6 pb-10">
@@ -283,11 +281,6 @@ export default function AdminWalletDashboard() {
           </div>
         ))}
       </section>
-
-      <div className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs leading-relaxed text-blue-900">
-        <p className="font-semibold">Configured deposit rates: {formatCommissionPercent(data.feeRates.pawaPayProcessingFeeBps)}% estimated PawaPay processing + {formatCommissionPercent(data.feeRates.developerCommissionBps)}% system charge = {formatCommissionPercent(nominalDepositChargeBps)}% nominal.</p>
-        <p className="mt-1 text-blue-800">These charges are deducted from the deposit amount before funds become available. PawaPay’s actual fee can vary by your merchant agreement.</p>
-      </div>
 
       <div role="status" className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${data.reconciliation.matches ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-rose-200 bg-rose-50 text-rose-800"}`}>
         <p className="font-semibold">{data.reconciliation.matches ? "Internal wallet balances reconcile with the ledger." : "Internal wallet balance mismatch detected; investigate the ledger before approving payouts."}</p>
