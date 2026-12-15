@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { FiAlertCircle, FiArrowDownLeft, FiArrowLeft, FiCheckCircle } from "react-icons/fi";
+import { FiAlertCircle, FiArrowDownLeft, FiArrowLeft, FiCheckCircle, FiRefreshCw } from "react-icons/fi";
 import { calculatePlatformDepositAmounts, formatCommissionPercent } from "@/app/lib/wallet-money";
 import { amountToMinor, formatAmount } from "@/app/components/wallet/wallet-format";
 import ProviderSelector from "@/app/components/wallet/ProviderSelector";
@@ -16,6 +16,26 @@ type DepositContext = {
   pawaPayProcessingFeeBps: number;
 };
 
+type DepositTransaction = {
+  id: string;
+  status: string;
+  amount: string;
+  netAmount: string;
+  currency: string;
+  pawaPayStatus: string | null;
+  failureCode: string | null;
+  failureMessage: string | null;
+};
+
+type DepositResult = {
+  status: "SUCCESSFUL" | "FAILED" | "REJECTED";
+  amount: string;
+  netAmount: string;
+  currency: string;
+  availableBalance: string | null;
+  failureMessage: string | null;
+};
+
 export default function AdminDepositForm() {
   const [context, setContext] = useState<DepositContext | null>(null);
   const [providers, setProviders] = useState<Provider[]>([]);
@@ -25,7 +45,9 @@ export default function AdminDepositForm() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [activeDeposit, setActiveDeposit] = useState<DepositTransaction | null>(null);
+  const [pawaPayStatus, setPawaPayStatus] = useState("");
+  const [depositResult, setDepositResult] = useState<DepositResult | null>(null);
   const idempotencyKey = useRef("");
 
   const loadContext = useCallback(async () => {
@@ -63,6 +85,85 @@ export default function AdminDepositForm() {
     return () => { cancelled = true; };
   }, [loadContext]);
 
+  useEffect(() => {
+    if (!activeDeposit) return;
+    const depositId = activeDeposit.id;
+
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+
+    async function checkStatus() {
+      try {
+        const response = await fetch(`/api/admin/wallet/transactions/${depositId}/sync`, {
+          method: "POST",
+          cache: "no-store",
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.message || "Unable to check payment status.");
+
+        const transaction = payload.transaction as DepositTransaction;
+        if (cancelled) return;
+        setPawaPayStatus(transaction.pawaPayStatus || transaction.status);
+
+        if (transaction.status === "PROCESSING") {
+          timer = setTimeout(() => { void checkStatus(); }, 5000);
+          return;
+        }
+
+        if (transaction.status === "SUCCESSFUL") {
+          let availableBalance: string | null = null;
+          try {
+            const dashboardResponse = await fetch("/api/admin/wallet", { cache: "no-store" });
+            const dashboard = await dashboardResponse.json();
+            if (dashboardResponse.ok) availableBalance = dashboard.platform.availableBalance;
+          } catch {
+            // The payment remains confirmed even if the balance refresh is temporarily unavailable.
+          }
+          if (cancelled) return;
+          setDepositResult({
+            status: "SUCCESSFUL",
+            amount: transaction.amount,
+            netAmount: transaction.netAmount,
+            currency: transaction.currency,
+            availableBalance,
+            failureMessage: null,
+          });
+          setActiveDeposit(null);
+          setAmount("");
+          setPhoneNumber("");
+          setProvider("");
+          return;
+        }
+
+        if (transaction.status === "FAILED" || transaction.status === "REJECTED") {
+          setDepositResult({
+            status: transaction.status,
+            amount: transaction.amount,
+            netAmount: transaction.netAmount,
+            currency: transaction.currency,
+            availableBalance: null,
+            failureMessage: transaction.failureMessage || transaction.failureCode || "The payment was not completed.",
+          });
+          setActiveDeposit(null);
+          return;
+        }
+
+        timer = setTimeout(() => { void checkStatus(); }, 5000);
+      } catch {
+        if (!cancelled) {
+          setPawaPayStatus("Waiting for PawaPay confirmation");
+          timer = setTimeout(() => { void checkStatus(); }, 8000);
+        }
+      }
+    }
+
+    timer = setTimeout(() => { void checkStatus(); }, 3000);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [activeDeposit]);
+
   const minor = useMemo(() => (context ? amountToMinor(amount, context.decimalPlaces) : null), [amount, context]);
   const depositAmounts = useMemo(
     () => (minor && context ? calculatePlatformDepositAmounts(minor, context.developerCommissionBps, context.pawaPayProcessingFeeBps) : null),
@@ -77,7 +178,7 @@ export default function AdminDepositForm() {
     }
     setSubmitting(true);
     setError("");
-    setNotice("");
+    setDepositResult(null);
     if (!idempotencyKey.current) idempotencyKey.current = crypto.randomUUID();
     try {
       const response = await fetch("/api/admin/wallet/deposits", {
@@ -88,8 +189,9 @@ export default function AdminDepositForm() {
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.message || "Unable to initiate platform deposit.");
       idempotencyKey.current = "";
-      setAmount("");
-      setNotice("Deposit initiated. Platform funds will update only after PawaPay confirms completion.");
+      const transaction = payload.transaction as DepositTransaction;
+      setPawaPayStatus(transaction.pawaPayStatus || transaction.status);
+      setActiveDeposit(transaction);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Unable to initiate platform deposit.");
     } finally {
@@ -115,18 +217,32 @@ export default function AdminDepositForm() {
       </div>
 
       {error && <div role="alert" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"><FiAlertCircle className="mt-0.5 shrink-0" />{error}</div>}
-      {notice && <div role="status" className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"><FiCheckCircle className="mt-0.5 shrink-0" />{notice}</div>}
+
+      {activeDeposit && <div role="status" aria-live="polite" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <div className="flex items-center gap-2 font-semibold"><FiCheckCircle className="animate-pulse" />Waiting for Mobile Money payment</div>
+        <p className="mt-2 text-xs leading-relaxed">Approve the payment prompt on your phone. We are checking with PawaPay automatically; the platform balance will update only after PawaPay confirms success.</p>
+        <p className="mt-2 flex items-center gap-2 text-xs font-medium"><FiRefreshCw className="animate-spin" />Status: {pawaPayStatus || "Waiting for confirmation"}</p>
+      </div>}
+
+      {depositResult && <div role={depositResult.status === "SUCCESSFUL" ? "status" : "alert"} className={`rounded-2xl border p-4 ${depositResult.status === "SUCCESSFUL" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-rose-200 bg-rose-50 text-rose-800"}`}>
+        <div className="flex items-center gap-2 font-semibold"><FiCheckCircle />{depositResult.status === "SUCCESSFUL" ? "Payment complete" : "Payment not completed"}</div>
+        {depositResult.status === "SUCCESSFUL" ? <div className="mt-3 grid gap-2 text-xs sm:grid-cols-3">
+          <p>Amount paid<strong className="mt-1 block text-sm">{formatAmount(depositResult.amount, depositResult.currency, context?.decimalPlaces ?? 0)}</strong></p>
+          <p>Added to platform funds<strong className="mt-1 block text-sm">{formatAmount(depositResult.netAmount, depositResult.currency, context?.decimalPlaces ?? 0)}</strong></p>
+          <p>Available now<strong className="mt-1 block text-sm">{depositResult.availableBalance === null ? "Balance refresh unavailable" : formatAmount(depositResult.availableBalance, depositResult.currency, context?.decimalPlaces ?? 0)}</strong></p>
+        </div> : <p className="mt-2 text-xs">{depositResult.failureMessage}</p>}
+      </div>}
 
       <form onSubmit={submit} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <label className="block text-xs font-medium text-slate-700">
           Amount to charge ({context?.currency})
-          <input required inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder={context?.decimalPlaces ? "0.00" : "0"} className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-[#E91E63]" />
+          <input required disabled={!!activeDeposit} inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder={context?.decimalPlaces ? "0.00" : "0"} className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-[#E91E63] disabled:bg-slate-100" />
         </label>
         <label className="block text-xs font-medium text-slate-700">
           Mobile Money number
-          <input required type="tel" value={phoneNumber} onChange={(event) => setPhoneNumber(event.target.value)} placeholder="Country code + phone number" className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-[#E91E63]" />
+          <input required disabled={!!activeDeposit} type="tel" value={phoneNumber} onChange={(event) => setPhoneNumber(event.target.value)} placeholder="Country code + phone number" className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-[#E91E63] disabled:bg-slate-100" />
         </label>
-        {context && <ProviderSelector label="Choose Mobile Money provider" providers={providers} value={provider} onChange={setProvider} />}
+        {context && <div className={activeDeposit ? "pointer-events-none opacity-50" : ""}><ProviderSelector label="Choose Mobile Money provider" providers={providers} value={provider} onChange={setProvider} /></div>}
 
         {context && (
           <div className="space-y-2 rounded-xl bg-slate-50 p-3.5 text-xs">
@@ -138,8 +254,8 @@ export default function AdminDepositForm() {
 
         {providers.length === 0 && <p className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs text-amber-800">PawaPay deposit providers are not configured. Deposits are unavailable right now.</p>}
 
-        <button type="submit" disabled={submitting || providers.length === 0} className="w-full rounded-xl bg-[#E91E63] px-4 py-3 text-sm font-semibold text-white hover:bg-[#d81b60] disabled:cursor-not-allowed disabled:opacity-50">
-          {submitting ? "Submitting…" : "Start deposit"}
+        <button type="submit" disabled={submitting || !!activeDeposit || providers.length === 0} className="w-full rounded-xl bg-[#E91E63] px-4 py-3 text-sm font-semibold text-white hover:bg-[#d81b60] disabled:cursor-not-allowed disabled:opacity-50">
+          {submitting ? "Starting payment…" : activeDeposit ? "Waiting for payment…" : "Start deposit"}
         </button>
         <p className="text-[11px] leading-relaxed text-slate-500">Configured rates: {formatCommissionPercent(context?.developerCommissionBps ?? 0)}% system charge + {formatCommissionPercent(context?.pawaPayProcessingFeeBps ?? 0)}% estimated PawaPay processing ({formatCommissionPercent((context?.developerCommissionBps ?? 0) + (context?.pawaPayProcessingFeeBps ?? 0))}% nominal total). Both charges are deducted from the amount charged; platform funds update only after PawaPay confirms completion. The PawaPay estimate must match your merchant agreement.</p>
       </form>

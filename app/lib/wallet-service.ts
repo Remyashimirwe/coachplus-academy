@@ -909,9 +909,10 @@ export async function syncWalletTransaction(transactionId: string) {
   assertPawaPayConfigured();
   const transaction = await prisma.walletTransaction.findUnique({ where: { id: transactionId } });
   if (!transaction) throw new WalletServiceError("Wallet transaction not found.", 404);
-  if (transaction.status !== "PROCESSING" || !transaction.pawaPayId || (transaction.type !== "PLATFORM_DEPOSIT" && transaction.type !== "TEACHER_WITHDRAWAL")) {
-    throw new WalletServiceError("Only processing PawaPay transactions can be reconciled.", 409);
+  if (!transaction.pawaPayId || (transaction.type !== "PLATFORM_DEPOSIT" && transaction.type !== "TEACHER_WITHDRAWAL")) {
+    throw new WalletServiceError("Only PawaPay transactions can be reconciled.", 409);
   }
+  if (transaction.status !== "PROCESSING") return transaction;
 
   let status: Record<string, unknown>;
   const retrySubmission = () => transaction.type === "PLATFORM_DEPOSIT"

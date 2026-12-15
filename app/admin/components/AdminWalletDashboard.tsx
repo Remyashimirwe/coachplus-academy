@@ -334,10 +334,9 @@ export default function AdminWalletDashboard() {
                       <p className="break-all font-mono text-[9px] text-slate-400">Journal reference: {ledger.reference}</p>
                       <p className="mt-1 text-[10px] font-medium text-slate-600">{ledger.description}</p>
                       <div className="mt-2 space-y-1">
-                        {ledger.entries.filter((entry) => entry.accountCode !== "PAWAPAY_PROCESSING_FEE_PAYABLE").map((entry) => {
-                          const isCharge = entry.accountCode === "DEVELOPER_COMMISSION_PAYABLE";
-                          return <div key={entry.accountCode} className="flex flex-wrap justify-between gap-2 text-[10px] text-slate-500"><span>{isCharge ? "Charge payable" : entry.accountLabel} <span className="font-mono text-slate-400">({isCharge ? "CHARGE_PAYABLE" : entry.accountCode})</span></span><span>Dr {formatAmount(entry.debitAmount, currency, decimalPlaces)} · Cr {formatAmount(entry.creditAmount, currency, decimalPlaces)}</span></div>;
-                        })}
+                        {ledger.entries.filter((entry) => entry.accountCode !== "PAWAPAY_PROCESSING_FEE_PAYABLE" && entry.accountCode !== "DEVELOPER_COMMISSION_PAYABLE").map((entry) => (
+                          <div key={entry.accountCode} className="flex flex-wrap justify-between gap-2 text-[10px] text-slate-500"><span>{entry.accountLabel} <span className="font-mono text-slate-400">({entry.accountCode})</span></span><span>Dr {formatAmount(entry.debitAmount, currency, decimalPlaces)} · Cr {formatAmount(entry.creditAmount, currency, decimalPlaces)}</span></div>
+                        ))}
                       </div>
                     </div>)}
                   </div>
