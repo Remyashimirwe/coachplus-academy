@@ -11,8 +11,9 @@ export function amountToMinor(input: string, decimalPlaces: number) {
   return minor > BigInt(0) ? minor : null;
 }
 
-export function formatAmount(value: string | bigint, currency: string, decimalPlaces: number) {
+export function formatAmount(value: string | bigint, currency: string, decimalPlaces: number): string {
   const amount = typeof value === "bigint" ? value : BigInt(value || "0");
+  if (amount < BigInt(0)) return `-${formatAmount(-amount, currency, decimalPlaces)}`;
   const scale = BigInt(10) ** BigInt(decimalPlaces);
   const fraction = (amount % scale).toString().padStart(decimalPlaces, "0");
   return new Intl.NumberFormat("en", {

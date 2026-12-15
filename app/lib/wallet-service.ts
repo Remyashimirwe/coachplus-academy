@@ -6,11 +6,14 @@ import { prisma } from "@/app/lib/db";
 import {
   assertPawaPayConfigured,
   assertProviderSupports,
+  getPawaWalletBalance,
   getPawaTransactionStatus,
+  isPawaPayConfigured,
   initiateDeposit,
   initiatePayout,
   PawaPayError,
 } from "@/app/lib/pawapay";
+import { subtractDeveloperCommission } from "@/app/lib/pawapay-wallet-balance";
 import {
   calculatePlatformDepositAmounts,
   calculateWithdrawalAmounts,
@@ -261,7 +264,12 @@ export async function getTeacherWallet(userId: number, cursor?: string) {
 
 export async function getAdminWalletDashboard(cursor?: string) {
   const currency = getWalletCurrency();
-  const [teachers, commission, settings, transactions, pendingCount, accountingSnapshot] = await Promise.all([
+  const pawaPayBalancePromise = isPawaPayConfigured()
+    ? getPawaWalletBalance()
+      .then(({ balance, checkedAt }) => ({ status: "AVAILABLE" as const, balance, checkedAt }))
+      .catch(() => ({ status: "UNAVAILABLE" as const, balance: null, checkedAt: null }))
+    : Promise.resolve({ status: "NOT_CONFIGURED" as const, balance: null, checkedAt: null });
+  const [teachers, commission, settings, transactions, pendingCount, accountingSnapshot, pawaPayBalance] = await Promise.all([
     prisma.teacher.findMany({
       orderBy: { user: { name: "asc" } },
       select: {
@@ -272,6 +280,7 @@ export async function getAdminWalletDashboard(cursor?: string) {
       },
     }),
     prisma.developerCommissionLedger.aggregate({
+      where: { currency },
       _sum: { amount: true },
     }),
     getWalletSettings(),
@@ -300,6 +309,7 @@ export async function getAdminWalletDashboard(cursor?: string) {
       ]);
       return { platform, ledgerBalances };
     }, { ...WALLET_TRANSACTION_OPTIONS, isolationLevel: "RepeatableRead" }),
+    pawaPayBalancePromise,
   ]);
   const { platform, ledgerBalances } = accountingSnapshot;
   const hasMore = transactions.length > 50;
@@ -315,9 +325,17 @@ export async function getAdminWalletDashboard(cursor?: string) {
   const platformAvailable = platform?.availableBalance ?? BigInt(0);
   const platformPending = platform?.pendingBalance ?? BigInt(0);
   const platformFees = platform?.feeBalance ?? BigInt(0);
+  const developerCommissionPayable = commission._sum.amount ?? BigInt(0);
 
   return {
     currency,
+    pawaPayBalance: {
+      status: pawaPayBalance.status,
+      availableAfterCharges: pawaPayBalance.balance === null
+        ? null
+        : amountValue(subtractDeveloperCommission(pawaPayBalance.balance, developerCommissionPayable)),
+      checkedAt: pawaPayBalance.checkedAt,
+    },
     platform: {
       availableBalance: amountValue(platformAvailable),
       pendingBalance: amountValue(platformPending),
@@ -330,7 +348,7 @@ export async function getAdminWalletDashboard(cursor?: string) {
       ledgerFeeBalance: amountValue(ledgerFees),
     },
     teacherLiability: amountValue(teacherLiability),
-    developerCommissionPayable: amountValue(commission._sum.amount ?? BigInt(0)),
+    developerCommissionPayable: amountValue(developerCommissionPayable),
     feeRates: getWalletFeeRates(),
     pendingCount,
     teachers: teachers.map((teacher) => ({

@@ -1,6 +1,7 @@
 import "server-only";
 
-import { getWalletCurrency } from "@/app/lib/wallet-money";
+import { currencyDecimalPlaces, getWalletCurrency } from "@/app/lib/wallet-money";
+import { sumPawaPayWalletBalances } from "@/app/lib/pawapay-wallet-balance";
 import { hasProviderOperation, type PawaOperation } from "@/app/lib/pawapay-provider-config";
 
 const DEFAULT_BASE_URL = "https://api.sandbox.pawapay.io";
@@ -43,6 +44,12 @@ function getToken() {
   return process.env.PAWAPAY_API_TOKEN!.trim();
 }
 
+function getCountry() {
+  const country = process.env.PAWAPAY_COUNTRY?.trim().toUpperCase() || "RWA";
+  if (!/^[A-Z]{3}$/.test(country)) throw new PawaPayError("PAWAPAY_COUNTRY must be a three-letter ISO country code.", 503);
+  return country;
+}
+
 async function requestPawaPay(path: string, init?: RequestInit): Promise<Record<string, unknown>> {
   const response = await fetch(`${getBaseUrl()}${path}`, {
     ...init,
@@ -83,8 +90,7 @@ export async function getPawaProviders() {
   assertPawaPayConfigured();
   if (providerCache && providerCache.expiresAt > Date.now()) return providerCache.providers;
 
-  const country = (process.env.PAWAPAY_COUNTRY?.trim().toUpperCase() || "RWA");
-  if (!/^[A-Z]{3}$/.test(country)) throw new PawaPayError("PAWAPAY_COUNTRY must be a three-letter ISO country code.", 503);
+  const country = getCountry();
   const currency = getWalletCurrency();
   const configuration = await requestPawaPay("/v2/active-conf");
   const countries = Array.isArray(configuration.countries) ? configuration.countries : [];
@@ -106,6 +112,18 @@ export async function getPawaProviders() {
 
   providerCache = { expiresAt: Date.now() + PROVIDER_CACHE_MS, providers };
   return providers;
+}
+
+export async function getPawaWalletBalance() {
+  assertPawaPayConfigured();
+  const country = getCountry();
+  const currency = getWalletCurrency();
+  const response = await requestPawaPay(`/v2/wallet-balances?country=${encodeURIComponent(country)}`);
+  const balance = sumPawaPayWalletBalances(response, country, currency, currencyDecimalPlaces(currency));
+  if (balance === null) {
+    throw new PawaPayError(`No PawaPay wallet balance is configured for ${country}/${currency}.`, 502);
+  }
+  return { balance, country, currency, checkedAt: new Date().toISOString() };
 }
 
 export async function assertProviderSupports(providerCode: string, operation: PawaOperation) {

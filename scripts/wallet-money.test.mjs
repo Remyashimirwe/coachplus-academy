@@ -10,6 +10,8 @@ import {
   parseCommissionBasisPoints,
   parseMoneyToMinorUnits,
 } from "../app/lib/wallet-money.ts";
+import { sumPawaPayWalletBalances, subtractDeveloperCommission } from "../app/lib/pawapay-wallet-balance.ts";
+import { formatAmount } from "../app/components/wallet/wallet-format.ts";
 
 test("parses and formats currencies using their minor units", () => {
   assert.equal(parseMoneyToMinorUnits("1200", "RWF"), 1200n);
@@ -64,4 +66,30 @@ test("grosses up platform deposits so PawaPay fees are covered by the payer", ()
     pawaPayProcessingFeeAmount: 3n,
     totalRequestedAmount: 104n,
   });
+});
+
+test("uses the matching PawaPay wallet balances less unpaid developer commission", () => {
+  const balance = sumPawaPayWalletBalances({
+    balances: [
+      { country: "RWA", currency: "RWF", provider: "MTN_MOMO_RWA", balance: "10000" },
+      { country: "RWA", currency: "RWF", provider: "AIRTEL_RWA", balance: "50" },
+      { country: "UGA", currency: "UGX", provider: "", balance: "900000" },
+      { country: "RWA", currency: "USD", provider: "", balance: "100.00" },
+    ],
+  }, "RWA", "RWF", 0);
+
+  assert.equal(balance, 10_050n);
+  assert.equal(subtractDeveloperCommission(balance, 50n), 10_000n);
+  assert.equal(formatAmount(subtractDeveloperCommission(50n, 100n), "RWF", 0), "-RWF 50");
+});
+
+test("parses decimal wallet balances exactly and rejects missing or invalid matches", () => {
+  assert.equal(sumPawaPayWalletBalances({
+    balances: [{ country: "USA", currency: "USD", provider: "", balance: "12.34" }],
+  }, "USA", "USD", 2), 1_234n);
+  assert.equal(sumPawaPayWalletBalances({ balances: [] }, "RWA", "RWF", 0), null);
+  assert.throws(() => sumPawaPayWalletBalances({
+    balances: [{ country: "RWA", currency: "RWF", balance: "12.5" }],
+  }, "RWA", "RWF", 0), /unsupported precision/);
+  assert.throws(() => sumPawaPayWalletBalances({ balances: "invalid" }, "RWA", "RWF", 0), /invalid wallet balance response/);
 });

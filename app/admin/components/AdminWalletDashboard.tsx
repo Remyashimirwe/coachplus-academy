@@ -59,6 +59,7 @@ type TeacherWallet = {
 
 type AdminWalletData = {
   currency: string;
+  pawaPayBalance: { status: "AVAILABLE" | "UNAVAILABLE" | "NOT_CONFIGURED"; availableAfterCharges: string | null; checkedAt: string | null };
   platform: { availableBalance: string; pendingBalance: string };
   reconciliation: { matches: boolean; ledgerAvailableBalance: string; ledgerPendingBalance: string };
   teacherLiability: string;
@@ -263,21 +264,34 @@ export default function AdminWalletDashboard() {
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {[
-          { label: "Platform available", value: data.platform.availableBalance, icon: FiDollarSign, tone: "bg-pink-50 text-[#E91E63]" },
-          { label: "Payouts reserved", value: data.platform.pendingBalance, icon: FiClock, tone: "bg-amber-50 text-amber-600" },
-          { label: "Teacher liabilities", value: data.teacherLiability, icon: FiUsers, tone: "bg-blue-50 text-blue-600" },
+          {
+            label: "Platform available",
+            value: data.pawaPayBalance.availableAfterCharges,
+            detail: data.pawaPayBalance.status === "AVAILABLE"
+              ? data.pawaPayBalance.checkedAt
+                ? `PawaPay wallet balance less unpaid charges · checked ${new Date(data.pawaPayBalance.checkedAt).toLocaleString()}`
+                : "PawaPay wallet balance less unpaid charges."
+              : data.pawaPayBalance.status === "NOT_CONFIGURED"
+                ? "Configure PawaPay API access to load the live balance."
+                : "PawaPay balance unavailable; the internal ledger is not shown as live funds.",
+            icon: FiDollarSign,
+            tone: "bg-pink-50 text-[#E91E63]",
+          },
+          { label: "Payouts reserved", value: data.platform.pendingBalance, detail: "Internal pending payout reserves", icon: FiClock, tone: "bg-amber-50 text-amber-600" },
+          { label: "Teacher liabilities", value: data.teacherLiability, detail: "Teacher wallet balances and reserves", icon: FiUsers, tone: "bg-blue-50 text-blue-600" },
         ].map((item) => (
           <div key={item.label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className={`mb-4 flex size-10 items-center justify-center rounded-xl ${item.tone}`}><item.icon className="size-5" /></div>
             <p className="text-xs font-medium text-slate-500">{item.label}</p>
-            <p className="mt-1 text-xl font-semibold text-slate-900">{formatAmount(item.value, currency, decimalPlaces)}</p>
+            <p className="mt-1 text-xl font-semibold text-slate-900">{item.value === null ? "Unavailable" : formatAmount(item.value, currency, decimalPlaces)}</p>
+            <p className="mt-1 text-[10px] leading-relaxed text-slate-400">{item.detail}</p>
           </div>
         ))}
       </section>
 
       <div role="status" className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${data.reconciliation.matches ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-rose-200 bg-rose-50 text-rose-800"}`}>
-        <p className="font-semibold">{data.reconciliation.matches ? "Platform balances reconcile with the ledger." : "Platform balance mismatch detected; investigate the ledger before approving payouts."}</p>
-        <p>Available {formatAmount(data.platform.availableBalance, currency, decimalPlaces)} / ledger {formatAmount(data.reconciliation.ledgerAvailableBalance, currency, decimalPlaces)} · Reserved {formatAmount(data.platform.pendingBalance, currency, decimalPlaces)} / ledger {formatAmount(data.reconciliation.ledgerPendingBalance, currency, decimalPlaces)}</p>
+        <p className="font-semibold">{data.reconciliation.matches ? "Internal wallet balances reconcile with the ledger." : "Internal wallet balance mismatch detected; investigate the ledger before approving payouts."}</p>
+        <p>Internal available {formatAmount(data.platform.availableBalance, currency, decimalPlaces)} / ledger {formatAmount(data.reconciliation.ledgerAvailableBalance, currency, decimalPlaces)} · Reserved {formatAmount(data.platform.pendingBalance, currency, decimalPlaces)} / ledger {formatAmount(data.reconciliation.ledgerPendingBalance, currency, decimalPlaces)}</p>
       </div>
 
       <section className="grid items-start gap-5 xl:grid-cols-3">
