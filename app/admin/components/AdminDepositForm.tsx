@@ -66,7 +66,6 @@ export default function AdminDepositForm() {
     () => (minor && context ? calculatePlatformDepositAmounts(minor, context.developerCommissionBps) : null),
     [minor, context],
   );
-  const developerCommission = depositAmounts?.developerCommissionAmount ?? BigInt(0);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -130,7 +129,7 @@ export default function AdminDepositForm() {
         {context && (
           <div className="space-y-2 rounded-xl bg-slate-50 p-3.5 text-xs">
             <div className="flex justify-between gap-3 text-slate-600"><span>Platform funding</span><strong className="text-slate-900">{minor ? formatAmount(minor, context.currency, context.decimalPlaces) : "—"}</strong></div>
-            <div className="flex justify-between gap-3 text-slate-600"><span>Developer commission</span><strong className="text-slate-900">{minor ? formatAmount(developerCommission, context.currency, context.decimalPlaces) : "—"}</strong></div>
+            <div className="flex justify-between gap-3 text-slate-600"><span>Charge</span><strong className="text-slate-900">{minor ? formatAmount(depositAmounts?.developerCommissionAmount ?? BigInt(0), context.currency, context.decimalPlaces) : "—"}</strong></div>
             <div className="flex justify-between gap-3 border-t border-slate-200 pt-2 font-semibold text-slate-900"><span>Total requested</span><strong>{depositAmounts ? formatAmount(depositAmounts.totalRequestedAmount, context.currency, context.decimalPlaces) : "—"}</strong></div>
           </div>
         )}
@@ -140,7 +139,7 @@ export default function AdminDepositForm() {
         <button type="submit" disabled={submitting || providers.length === 0} className="w-full rounded-xl bg-[#E91E63] px-4 py-3 text-sm font-semibold text-white hover:bg-[#d81b60] disabled:cursor-not-allowed disabled:opacity-50">
           {submitting ? "Submitting…" : "Start deposit"}
         </button>
-        <p className="text-[11px] leading-relaxed text-slate-500">The developer commission is included in the requested total. PawaPay applies any processing fees under your merchant agreement. Platform funds update only after PawaPay confirms completion.</p>
+        <p className="text-[11px] leading-relaxed text-slate-500">The system-calculated charge is included in the requested total. PawaPay applies any processing fees under your merchant agreement. Platform funds update only after PawaPay confirms completion.</p>
       </form>
     </div>
   );
