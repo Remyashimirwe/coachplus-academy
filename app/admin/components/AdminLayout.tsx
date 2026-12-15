@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   FiGrid,
@@ -14,6 +13,7 @@ import {
   FiCalendar,
   FiFlag,
   FiFileText,
+  FiDollarSign,
 } from "react-icons/fi";
 import DashboardLayout from "@/app/components/DashboardLayout";
 
@@ -22,6 +22,7 @@ const baseNavItems = [
   { id: "users-add", label: "Invite User", icon: FiUserPlus, href: "/admin/users/add" },
   { id: "users-assign", label: "Assign Student", icon: FiUserCheck, href: "/admin/users/assign" },
   { id: "attendance", label: "View Attendance", icon: FiCalendar, href: "/admin/attendance" },
+  { id: "wallet", label: "Wallet Management", icon: FiDollarSign, href: "/admin/wallet" },
   { id: "programs", label: "Manage Learning", icon: FiBook, href: "/admin/programs" },
   { id: "requests", label: "Teacher Requests", icon: FiMessageSquare, href: "/admin/requests" },
   { id: "teachers", label: "Teacher Applications", icon: FiUsers, href: "/admin/teachers" },
@@ -31,7 +32,10 @@ const baseNavItems = [
   { id: "settings", label: "Settings", icon: FiSettings, href: "/admin/settings" },
 ];
 
-export default function AdminLayout({ children, user }: { children: React.ReactNode, user: any }) {
+export default function AdminLayout({ children, user }: {
+  children: React.ReactNode;
+  user: { name: string; role: string; email: string; image?: string | null };
+}) {
   const pathname = usePathname();
   const isLoginPage = pathname === "/admin/login";
   const [pendingCount, setPendingCount] = useState(0);

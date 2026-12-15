@@ -12,6 +12,28 @@ enum Role {
   STUDENT
 }
 
+enum WalletTransactionType {
+  PLATFORM_DEPOSIT
+  TEACHER_EARNING
+  TEACHER_WITHDRAWAL
+}
+
+enum WalletTransactionStatus {
+  PENDING
+  PROCESSING
+  SUCCESSFUL
+  FAILED
+  REJECTED
+}
+
+enum LedgerAccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  REVENUE
+  EXPENSE
+}
+
 model User {
   id                   Int       @id @default(autoincrement())
   email                String    @unique
@@ -23,6 +45,16 @@ model User {
   inviteToken          String?   @unique
   inviteTokenExpiresAt DateTime?
   createdAt            DateTime  @default(now())
+
+  // Wallet protection: a 6-digit passcode is stored as a peppered bcrypt hash.
+  // Unlocking the wallet also requires the account password, and repeated
+  // failures trigger a temporary lockout. The timestamp invalidates any
+  // previously issued unlock cookies when the passcode changes.
+  walletPasscodeHash            String?
+  walletPasscodeUpdatedAt       DateTime? @db.Timestamptz(6)
+  walletSessionVersion          Int       @default(0)
+  walletFailedPasscodeAttempts  Int       @default(0)
+  walletLockedUntil             DateTime? @db.Timestamptz(6)
 
   // ── Email verification ──────────────────────────────────────────────
   // A 6-digit code is emailed (via Resend) the first time an account signs
@@ -40,6 +72,57 @@ model User {
   studentProfile Student? @relation("UserToStudent")
   notifications  Notification[]
   deviceTokens   DeviceToken[]
+  walletTransactionsCreated WalletTransaction[] @relation("WalletTransactionCreator")
+  walletTransactionsReviewed WalletTransaction[] @relation("WalletTransactionReviewer")
+  walletSecurityEvents WalletSecurityEvent[]
+  walletCredentials WalletCredential[]
+  walletDevicePairings WalletDevicePairing[]
+}
+
+model WalletSecurityEvent {
+  id        String   @id @default(uuid())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action    String
+  detail    String?
+  ipHash    String?  @db.VarChar(64)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}
+
+// A WebAuthn (passkey) credential used to unlock the wallet with the device's
+// fingerprint, face, or screen-lock PIN. Only the public key is stored.
+model WalletCredential {
+  id           String    @id @default(uuid())
+  userId       Int
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialId String    @unique // base64url credential ID
+  publicKey    Bytes
+  counter      BigInt    @default(0)
+  transports   String    @default("")
+  deviceLabel  String    @default("")
+  deviceType   String    @default("singleDevice")
+  backedUp     Boolean   @default(false)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+  lastUsedAt   DateTime? @db.Timestamptz(6)
+
+  @@index([userId])
+}
+
+// Short-lived, single-use tokens encoded in a QR code so a phone that is
+// already signed in to the account can enrol its own biometrics.
+model WalletDevicePairing {
+  id        String    @id @default(uuid())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime  @db.Timestamptz(6)
+  usedAt    DateTime? @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@index([userId])
 }
 
 model Teacher {
@@ -63,6 +146,8 @@ model Teacher {
   reports            Report[]
   developmentReports DevelopmentReport[]
   ratings            TeacherRating[]
+  wallet             Wallet?
+  walletTransactions WalletTransaction[]
 }
 
 model Student {
@@ -347,6 +432,115 @@ model Setting {
   id    Int    @id @default(autoincrement())
   key   String @unique
   value String
+}
+
+model Wallet {
+  id                String   @id @default(uuid())
+  teacherId         Int      @unique
+  teacher           Teacher  @relation(fields: [teacherId], references: [id], onDelete: Restrict)
+  currency          String   @db.VarChar(3)
+  availableBalance  BigInt   @default(0)
+  pendingBalance    BigInt   @default(0)
+  totalEarned       BigInt   @default(0)
+  totalWithdrawn    BigInt   @default(0)
+  createdAt         DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @db.Timestamptz(6)
+}
+
+model PlatformWallet {
+  id                String   @id @default("platform")
+  currency          String   @db.VarChar(3)
+  availableBalance  BigInt   @default(0)
+  pendingBalance    BigInt   @default(0)
+  feeBalance        BigInt   @default(0)
+  createdAt         DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @db.Timestamptz(6)
+}
+
+model WalletTransaction {
+  id                String                  @id @default(uuid())
+  idempotencyKey    String                  @unique
+  type              WalletTransactionType
+  status            WalletTransactionStatus @default(PENDING)
+  teacherId         Int?
+  teacher           Teacher?                @relation(fields: [teacherId], references: [id], onDelete: Restrict)
+  createdById       Int?
+  createdBy         User?                   @relation("WalletTransactionCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  reviewedById      Int?
+  reviewedBy        User?                   @relation("WalletTransactionReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  amount            BigInt
+  // Retained for legacy wallet rows; new transactions use the explicit fee fields below.
+  feeAmount         BigInt                  @default(0)
+  pawaPayProcessingFeeAmount BigInt         @default(0)
+  developerCommissionAmount BigInt          @default(0)
+  developerCommissionRateBps Int            @default(0)
+  pawaPayProcessingFeeRateBps Int            @default(0)
+  netAmount         BigInt
+  currency          String                  @db.VarChar(3)
+  provider          String?
+  phoneNumber       String?
+  pawaPayId         String?                 @unique
+  providerTransactionId String?
+  pawaPayStatus     String?
+  failureCode       String?
+  failureMessage    String?
+  description       String?
+  approvedAt        DateTime?               @db.Timestamptz(6)
+  completedAt       DateTime?               @db.Timestamptz(6)
+  createdAt         DateTime                @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime                @updatedAt @db.Timestamptz(6)
+  ledgerTransactions LedgerTransaction[]
+  developerCommissionLedger DeveloperCommissionLedger?
+
+  @@index([teacherId, createdAt])
+  @@index([status, createdAt])
+  @@index([type, createdAt])
+}
+
+model DeveloperCommissionLedger {
+  id                  String           @id @default(uuid())
+  walletTransactionId String           @unique
+  walletTransaction   WalletTransaction @relation(fields: [walletTransactionId], references: [id], onDelete: Restrict)
+  amount              BigInt
+  rateBps             Int
+  currency            String           @db.VarChar(3)
+  createdAt           DateTime         @default(now()) @db.Timestamptz(6)
+
+  @@index([createdAt])
+}
+
+model LedgerAccount {
+  code      String            @id
+  type      LedgerAccountType
+  label     String
+  createdAt DateTime          @default(now()) @db.Timestamptz(6)
+  entries   LedgerEntry[]
+}
+
+model LedgerTransaction {
+  id                  String             @id @default(uuid())
+  reference           String             @unique @default(uuid())
+  walletTransactionId String?
+  walletTransaction   WalletTransaction? @relation(fields: [walletTransactionId], references: [id], onDelete: Restrict)
+  description         String
+  createdAt           DateTime           @default(now()) @db.Timestamptz(6)
+  entries             LedgerEntry[]
+
+  @@index([walletTransactionId, createdAt])
+}
+
+model LedgerEntry {
+  id                  String          @id @default(uuid())
+  ledgerTransactionId String
+  ledgerTransaction   LedgerTransaction @relation(fields: [ledgerTransactionId], references: [id], onDelete: Restrict)
+  accountCode         String
+  account              LedgerAccount   @relation(fields: [accountCode], references: [code], onDelete: Restrict)
+  debitAmount         BigInt           @default(0)
+  creditAmount        BigInt           @default(0)
+  createdAt           DateTime         @default(now()) @db.Timestamptz(6)
+
+  @@unique([ledgerTransactionId, accountCode])
+  @@index([accountCode, createdAt])
 }
 
 model RealtimeDemo {
