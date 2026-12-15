@@ -22,6 +22,7 @@ type WalletTransaction = {
   type: string;
   status: string;
   amount: string;
+  pawaPayProcessingFeeAmount: string;
   developerCommissionAmount: string;
   netAmount: string;
   currency: string;
@@ -307,7 +308,7 @@ export default function AdminWalletDashboard() {
               <article key={transaction.id} className="rounded-xl border border-slate-100 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h3 className="text-sm font-semibold text-slate-900">{transactionLabel(transaction.type)}</h3><span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${statusStyle(transaction.status)}`}>{transaction.status}</span>{transaction.pawaPayStatus && <span className="text-[10px] text-slate-400">PawaPay: {transaction.pawaPayStatus}</span>}</div><p className="mt-1 text-[11px] text-slate-500">{transaction.teacher ? `${transaction.teacher.name} · ${transaction.teacher.email}` : "CoachPlus platform"} · {new Date(transaction.createdAt).toLocaleString()}</p></div>
-                  <div className="text-right"><p className="text-sm font-semibold text-slate-900">{formatAmount(transaction.amount, currency, decimalPlaces)}</p>{transaction.developerCommissionAmount !== "0" && <p className="mt-0.5 text-[10px] text-slate-500">Charge {formatAmount(transaction.developerCommissionAmount, currency, decimalPlaces)}</p>}{transaction.type === "TEACHER_WITHDRAWAL" && <p className="mt-0.5 text-[10px] text-slate-500">Teacher receives {formatAmount(transaction.netAmount, currency, decimalPlaces)}</p>}</div>
+                  <div className="text-right"><p className="text-sm font-semibold text-slate-900">{formatAmount(transaction.amount, currency, decimalPlaces)}</p>{(BigInt(transaction.developerCommissionAmount) + (transaction.type === "PLATFORM_DEPOSIT" ? BigInt(transaction.pawaPayProcessingFeeAmount) : BigInt(0))) !== BigInt(0) && <p className="mt-0.5 text-[10px] text-slate-500">Charge {formatAmount(BigInt(transaction.developerCommissionAmount) + (transaction.type === "PLATFORM_DEPOSIT" ? BigInt(transaction.pawaPayProcessingFeeAmount) : BigInt(0)), currency, decimalPlaces)}</p>}{transaction.type === "TEACHER_WITHDRAWAL" && <p className="mt-0.5 text-[10px] text-slate-500">Teacher receives {formatAmount(transaction.netAmount, currency, decimalPlaces)}</p>}</div>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
                   <div className="min-w-0 space-y-1 text-[10px] text-slate-500"><p>{transaction.provider ? `${transaction.provider}${transaction.phoneNumber ? ` · ${transaction.phoneNumber}` : ""}` : transaction.description || "Internal ledger transaction"}</p>{transaction.pawaPayId && <p className="break-all">PawaPay reference: <span className="font-mono text-slate-600">{transaction.pawaPayId}</span></p>}{transaction.providerTransactionId && <p className="break-all">Provider transaction ID: <span className="font-mono text-slate-600">{transaction.providerTransactionId}</span></p>}{transaction.failureMessage && <p className="text-rose-600">{transaction.failureCode ? `${transaction.failureCode}: ` : ""}{transaction.failureMessage}</p>}</div>

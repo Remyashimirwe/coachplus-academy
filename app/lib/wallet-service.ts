@@ -148,6 +148,7 @@ async function getWalletSettings() {
 function getWalletFeeRates() {
   return {
     developerCommissionBps: walletCommissionBasisPoints(process.env.DEVELOPER_COMMISSION_PERCENT?.trim() || "0"),
+    pawaPayProcessingFeeBps: walletCommissionBasisPoints(process.env.PAWAPAY_PROCESSING_FEE_PERCENT?.trim() || "0"),
   };
 }
 
@@ -451,7 +452,7 @@ async function recordPawaStatus(transactionId: string, pawaStatus: string, paylo
 
       if (transaction.type === "PLATFORM_DEPOSIT") {
         await ensurePlatformWallet(tx);
-        const totalFees = transaction.pawaPayProcessingFeeAmount + transaction.developerCommissionAmount;
+        const totalFees = transaction.developerCommissionAmount;
         await tx.platformWallet.update({
           where: { id: "platform" },
           data: {
@@ -465,7 +466,6 @@ async function recordPawaStatus(transactionId: string, pawaStatus: string, paylo
           { code: "PLATFORM_CASH_FEE_HOLDING", label: "Platform cash held for payment fees", type: LedgerAccountType.ASSET, debit: totalFees, credit: BigInt(0) },
           { code: "PLATFORM_FUNDING", label: "Platform funding", type: LedgerAccountType.EQUITY, debit: BigInt(0), credit: transaction.amount },
           { code: "DEVELOPER_COMMISSION_PAYABLE", label: "Developer commission payable", type: LedgerAccountType.LIABILITY, debit: BigInt(0), credit: transaction.developerCommissionAmount },
-          { code: "PAWAPAY_PROCESSING_FEE_PAYABLE", label: "PawaPay processing fee payable", type: LedgerAccountType.LIABILITY, debit: BigInt(0), credit: transaction.pawaPayProcessingFeeAmount },
         ]);
         return;
       }
@@ -627,7 +627,7 @@ export async function createPlatformDeposit(input: {
   if (prior) return prior;
 
   const feeRates = getWalletFeeRates();
-  const depositAmounts = calculatePlatformDepositAmounts(amount, feeRates.developerCommissionBps);
+  const depositAmounts = calculatePlatformDepositAmounts(amount, feeRates.developerCommissionBps, feeRates.pawaPayProcessingFeeBps);
   const transactionId = randomUUID();
   let transaction;
   try {
@@ -638,10 +638,10 @@ export async function createPlatformDeposit(input: {
         type: WalletTransactionType.PLATFORM_DEPOSIT,
         status: WalletTransactionStatus.PROCESSING,
         amount,
-        pawaPayProcessingFeeAmount: BigInt(0),
+        pawaPayProcessingFeeAmount: depositAmounts.pawaPayProcessingFeeAmount,
         developerCommissionAmount: depositAmounts.developerCommissionAmount,
         developerCommissionRateBps: feeRates.developerCommissionBps,
-        pawaPayProcessingFeeRateBps: 0,
+        pawaPayProcessingFeeRateBps: feeRates.pawaPayProcessingFeeBps,
         netAmount: amount,
         currency,
         phoneNumber,

@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { FiAlertCircle, FiArrowDownLeft, FiArrowLeft, FiCheckCircle } from "react-icons/fi";
-import { calculatePlatformDepositAmounts } from "@/app/lib/wallet-money";
+import { calculatePlatformDepositAmounts, formatCommissionPercent } from "@/app/lib/wallet-money";
 import { amountToMinor, formatAmount } from "@/app/components/wallet/wallet-format";
 import ProviderSelector from "@/app/components/wallet/ProviderSelector";
 
@@ -13,6 +13,7 @@ type DepositContext = {
   currency: string;
   decimalPlaces: number;
   developerCommissionBps: number;
+  pawaPayProcessingFeeBps: number;
 };
 
 export default function AdminDepositForm() {
@@ -40,6 +41,7 @@ export default function AdminDepositForm() {
       currency: dashboard.currency,
       decimalPlaces: providerPayload.decimalPlaces ?? 0,
       developerCommissionBps: dashboard.feeRates.developerCommissionBps,
+      pawaPayProcessingFeeBps: dashboard.feeRates.pawaPayProcessingFeeBps,
       providers: (providerPayload.providers ?? []).filter((item: Provider) => item.deposit),
     };
   }, []);
@@ -63,7 +65,7 @@ export default function AdminDepositForm() {
 
   const minor = useMemo(() => (context ? amountToMinor(amount, context.decimalPlaces) : null), [amount, context]);
   const depositAmounts = useMemo(
-    () => (minor && context ? calculatePlatformDepositAmounts(minor, context.developerCommissionBps) : null),
+    () => (minor && context ? calculatePlatformDepositAmounts(minor, context.developerCommissionBps, context.pawaPayProcessingFeeBps) : null),
     [minor, context],
   );
 
@@ -129,7 +131,7 @@ export default function AdminDepositForm() {
         {context && (
           <div className="space-y-2 rounded-xl bg-slate-50 p-3.5 text-xs">
             <div className="flex justify-between gap-3 text-slate-600"><span>Platform funding</span><strong className="text-slate-900">{minor ? formatAmount(minor, context.currency, context.decimalPlaces) : "—"}</strong></div>
-            <div className="flex justify-between gap-3 text-slate-600"><span>Charge</span><strong className="text-slate-900">{minor ? formatAmount(depositAmounts?.developerCommissionAmount ?? BigInt(0), context.currency, context.decimalPlaces) : "—"}</strong></div>
+            <div className="flex justify-between gap-3 text-slate-600"><span>Charge</span><strong className="text-slate-900">{minor ? formatAmount((depositAmounts?.developerCommissionAmount ?? BigInt(0)) + (depositAmounts?.pawaPayProcessingFeeAmount ?? BigInt(0)), context.currency, context.decimalPlaces) : "—"}</strong></div>
             <div className="flex justify-between gap-3 border-t border-slate-200 pt-2 font-semibold text-slate-900"><span>Total requested</span><strong>{depositAmounts ? formatAmount(depositAmounts.totalRequestedAmount, context.currency, context.decimalPlaces) : "—"}</strong></div>
           </div>
         )}
@@ -139,7 +141,7 @@ export default function AdminDepositForm() {
         <button type="submit" disabled={submitting || providers.length === 0} className="w-full rounded-xl bg-[#E91E63] px-4 py-3 text-sm font-semibold text-white hover:bg-[#d81b60] disabled:cursor-not-allowed disabled:opacity-50">
           {submitting ? "Submitting…" : "Start deposit"}
         </button>
-        <p className="text-[11px] leading-relaxed text-slate-500">The system-calculated charge is included in the requested total. PawaPay applies any processing fees under your merchant agreement. Platform funds update only after PawaPay confirms completion.</p>
+        <p className="text-[11px] leading-relaxed text-slate-500">The charge includes the system charge and the configured PawaPay processing rate ({formatCommissionPercent(context?.pawaPayProcessingFeeBps ?? 0)}%). This rate must match your merchant agreement. Platform funds update only after PawaPay confirms completion.</p>
       </form>
     </div>
   );
