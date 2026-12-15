@@ -10,7 +10,7 @@ const FROM_EMAIL = process.env.EMAIL_FROM || `${BRAND_NAME} <admin@coachplusacad
 // would hide the logo for the largest share of recipients. A remote <img> is
 // rendered by Gmail, Outlook and Apple Mail alike — it only needs the reader
 // to have images enabled, which is the normal state for OTP mail.
-const LOGO_URL = `${APP_URL}/logo.png`;
+const LOGO_URL = `${APP_URL}/festive.png`;
 
 let resend: Resend | null = null;
 function getResendClient() {

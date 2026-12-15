@@ -13,7 +13,7 @@ export function pageMetadata({
 }): Metadata {
   const url = new URL(path, SITE_URL).toString();
   const fullTitle = `${title} | ${BRAND_NAME}`;
-  const logoUrl = new URL("/logo.png", SITE_URL).toString();
+  const logoUrl = new URL("/festive.png", SITE_URL).toString();
 
   return {
     title,

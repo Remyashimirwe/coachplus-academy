@@ -24,20 +24,20 @@ export const metadata: Metadata = {
   },
   description: siteDescription,
   icons: {
-    icon: "/favicon-v2.png",
-    shortcut: "/favicon-v2.png",
-    apple: "/logo.png",
+    icon: "/festive.png",
+    shortcut: "/festive.png",
+    apple: "/festive.png",
   },
   openGraph: {
     type: "website",
     siteName: BRAND_NAME,
     description: siteDescription,
-    images: [{ url: "/logo.png", alt: `${BRAND_NAME} logo` }],
+    images: [{ url: "/festive.png", alt: `${BRAND_NAME} logo` }],
   },
   twitter: {
     card: "summary_large_image",
     description: siteDescription,
-    images: ["/logo.png"],
+    images: ["/festive.png"],
   },
 };
 
@@ -59,7 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 "@id": `${SITE_URL}/#organization`,
                 name: BRAND_NAME,
                 url: SITE_URL,
-                logo: `${SITE_URL}/logo.svg`,
+                logo: `${SITE_URL}/festive.png`,
                 description: siteDescription,
                 areaServed: { "@type": "Country", name: "Rwanda" },
               },

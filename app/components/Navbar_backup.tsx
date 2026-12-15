@@ -153,7 +153,7 @@ export default function Navbar() {
           <div className="relative">
             <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] opacity-0 blur transition duration-300 group-hover:opacity-100" />
             <img
-              src="/logo.png"
+              src="/festive.png"
               alt="CoachPlus Academy"
               className="relative h-10 w-auto rounded-2xl object-contain shadow-sm transition-transform group-hover:scale-105 sm:h-12"
             />

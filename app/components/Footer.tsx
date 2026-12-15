@@ -52,7 +52,7 @@ export default function Footer() {
           <div>
             <Link href="/" className="group flex items-center gap-3 font-normal w-fit">
               <Image
-                src="/logo.png"
+                src="/festive.png"
                 alt="CoachPlus Academy"
                 width={40}
                 height={40}
