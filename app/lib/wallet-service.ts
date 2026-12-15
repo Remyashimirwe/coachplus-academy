@@ -266,9 +266,16 @@ export async function getAdminWalletDashboard(cursor?: string) {
   const currency = getWalletCurrency();
   const pawaPayBalancePromise = isPawaPayConfigured()
     ? getPawaWalletBalance()
-      .then(({ balance, checkedAt }) => ({ status: "AVAILABLE" as const, balance, checkedAt }))
-      .catch(() => ({ status: "UNAVAILABLE" as const, balance: null, checkedAt: null }))
-    : Promise.resolve({ status: "NOT_CONFIGURED" as const, balance: null, checkedAt: null });
+      .then(({ balance, checkedAt }) => ({ status: "AVAILABLE" as const, balance, checkedAt, message: null }))
+      .catch((error: unknown) => ({
+        status: "UNAVAILABLE" as const,
+        balance: null,
+        checkedAt: null,
+        message: error instanceof Error
+          ? error.message.slice(0, 240)
+          : "PawaPay balance request failed. Check the API host, access, and response.",
+      }))
+    : Promise.resolve({ status: "NOT_CONFIGURED" as const, balance: null, checkedAt: null, message: null });
   const [teachers, commission, settings, transactions, pendingCount, accountingSnapshot, pawaPayBalance] = await Promise.all([
     prisma.teacher.findMany({
       orderBy: { user: { name: "asc" } },
@@ -331,6 +338,7 @@ export async function getAdminWalletDashboard(cursor?: string) {
     currency,
     pawaPayBalance: {
       status: pawaPayBalance.status,
+      message: pawaPayBalance.message,
       availableAfterCharges: pawaPayBalance.balance === null
         ? null
         : amountValue(subtractDeveloperCommission(pawaPayBalance.balance, developerCommissionPayable)),

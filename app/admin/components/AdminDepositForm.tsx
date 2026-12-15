@@ -141,7 +141,7 @@ export default function AdminDepositForm() {
         <button type="submit" disabled={submitting || providers.length === 0} className="w-full rounded-xl bg-[#E91E63] px-4 py-3 text-sm font-semibold text-white hover:bg-[#d81b60] disabled:cursor-not-allowed disabled:opacity-50">
           {submitting ? "Submitting…" : "Start deposit"}
         </button>
-        <p className="text-[11px] leading-relaxed text-slate-500">The charge includes the system charge and the configured PawaPay processing rate ({formatCommissionPercent(context?.pawaPayProcessingFeeBps ?? 0)}%). This rate must match your merchant agreement. Platform funds update only after PawaPay confirms completion.</p>
+        <p className="text-[11px] leading-relaxed text-slate-500">Configured rates: {formatCommissionPercent(context?.developerCommissionBps ?? 0)}% system charge + {formatCommissionPercent(context?.pawaPayProcessingFeeBps ?? 0)}% estimated PawaPay processing ({formatCommissionPercent((context?.developerCommissionBps ?? 0) + (context?.pawaPayProcessingFeeBps ?? 0))}% nominal total). The exact charge is shown above; the PawaPay rate must match your merchant agreement. Platform funds update only after PawaPay confirms completion.</p>
       </form>
     </div>
   );
