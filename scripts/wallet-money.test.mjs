@@ -39,11 +39,12 @@ test("calculates and rounds commissions to the smallest currency unit", () => {
   assert.throws(() => parseCommissionBasisPoints("100"), /99.99/);
 });
 
-test("applies only the developer commission to platform deposits and teacher withdrawals", () => {
+test("calculates platform deposit charges from the payer amount and teacher withdrawal commission", () => {
   assert.deepEqual(calculatePlatformDepositAmounts(10_000n, 50), {
     developerCommissionAmount: 50n,
     pawaPayProcessingFeeAmount: 0n,
-    totalRequestedAmount: 10_050n,
+    netAmount: 9_950n,
+    totalRequestedAmount: 10_000n,
   });
   assert.deepEqual(calculateWithdrawalAmounts(10_000n, 50), {
     developerCommissionAmount: 50n,
@@ -55,16 +56,24 @@ test("applies only the developer commission to platform deposits and teacher wit
   });
 });
 
-test("grosses up platform deposits so PawaPay fees are covered by the payer", () => {
+test("deducts configured deposit charges from the amount PawaPay collects", () => {
+  assert.deepEqual(calculatePlatformDepositAmounts(10_000n, 100, 200), {
+    developerCommissionAmount: 100n,
+    pawaPayProcessingFeeAmount: 200n,
+    netAmount: 9_700n,
+    totalRequestedAmount: 10_000n,
+  });
   assert.deepEqual(calculatePlatformDepositAmounts(10_000n, 50, 310), {
     developerCommissionAmount: 50n,
-    pawaPayProcessingFeeAmount: 322n,
-    totalRequestedAmount: 10_372n,
+    pawaPayProcessingFeeAmount: 310n,
+    netAmount: 9_640n,
+    totalRequestedAmount: 10_000n,
   });
   assert.deepEqual(calculatePlatformDepositAmounts(101n, 0, 310), {
     developerCommissionAmount: 0n,
     pawaPayProcessingFeeAmount: 3n,
-    totalRequestedAmount: 104n,
+    netAmount: 98n,
+    totalRequestedAmount: 101n,
   });
 });
 

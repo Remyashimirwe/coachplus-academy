@@ -6,14 +6,11 @@ import { prisma } from "@/app/lib/db";
 import {
   assertPawaPayConfigured,
   assertProviderSupports,
-  getPawaWalletBalance,
   getPawaTransactionStatus,
-  isPawaPayConfigured,
   initiateDeposit,
   initiatePayout,
   PawaPayError,
 } from "@/app/lib/pawapay";
-import { subtractDeveloperCommission } from "@/app/lib/pawapay-wallet-balance";
 import {
   calculatePlatformDepositAmounts,
   calculateWithdrawalAmounts,
@@ -155,6 +152,19 @@ function getWalletFeeRates() {
   };
 }
 
+function formatPlatformDepositRequestAmount(transaction: {
+  amount: bigint;
+  netAmount: bigint;
+  pawaPayProcessingFeeAmount: bigint;
+  developerCommissionAmount: bigint;
+  currency: string;
+}) {
+  const amount = transaction.netAmount === transaction.amount
+    ? transaction.amount + transaction.pawaPayProcessingFeeAmount + transaction.developerCommissionAmount
+    : transaction.amount;
+  return formatPawaAmount(amount, transaction.currency);
+}
+
 function publicTransaction(transaction: {
   id: string;
   type: WalletTransactionType;
@@ -264,19 +274,7 @@ export async function getTeacherWallet(userId: number, cursor?: string) {
 
 export async function getAdminWalletDashboard(cursor?: string) {
   const currency = getWalletCurrency();
-  const pawaPayBalancePromise = isPawaPayConfigured()
-    ? getPawaWalletBalance()
-      .then(({ balance, checkedAt }) => ({ status: "AVAILABLE" as const, balance, checkedAt, message: null }))
-      .catch((error: unknown) => ({
-        status: "UNAVAILABLE" as const,
-        balance: null,
-        checkedAt: null,
-        message: error instanceof Error
-          ? error.message.slice(0, 240)
-          : "PawaPay balance request failed. Check the API host, access, and response.",
-      }))
-    : Promise.resolve({ status: "NOT_CONFIGURED" as const, balance: null, checkedAt: null, message: null });
-  const [teachers, commission, settings, transactions, pendingCount, accountingSnapshot, pawaPayBalance] = await Promise.all([
+  const [teachers, commission, settings, transactions, pendingCount, accountingSnapshot] = await Promise.all([
     prisma.teacher.findMany({
       orderBy: { user: { name: "asc" } },
       select: {
@@ -316,7 +314,6 @@ export async function getAdminWalletDashboard(cursor?: string) {
       ]);
       return { platform, ledgerBalances };
     }, { ...WALLET_TRANSACTION_OPTIONS, isolationLevel: "RepeatableRead" }),
-    pawaPayBalancePromise,
   ]);
   const { platform, ledgerBalances } = accountingSnapshot;
   const hasMore = transactions.length > 50;
@@ -336,14 +333,6 @@ export async function getAdminWalletDashboard(cursor?: string) {
 
   return {
     currency,
-    pawaPayBalance: {
-      status: pawaPayBalance.status,
-      message: pawaPayBalance.message,
-      availableAfterCharges: pawaPayBalance.balance === null
-        ? null
-        : amountValue(subtractDeveloperCommission(pawaPayBalance.balance, developerCommissionPayable)),
-      checkedAt: pawaPayBalance.checkedAt,
-    },
     platform: {
       availableBalance: amountValue(platformAvailable),
       pendingBalance: amountValue(platformPending),
@@ -479,18 +468,20 @@ async function recordPawaStatus(transactionId: string, pawaStatus: string, paylo
       if (transaction.type === "PLATFORM_DEPOSIT") {
         await ensurePlatformWallet(tx);
         const totalFees = transaction.developerCommissionAmount;
+        const netDeposit = transaction.netAmount !== transaction.amount;
         await tx.platformWallet.update({
           where: { id: "platform" },
           data: {
-            availableBalance: { increment: transaction.amount },
+            availableBalance: { increment: transaction.netAmount },
             feeBalance: { increment: totalFees },
           },
         });
         await recordDeveloperCommission(tx, transaction);
         await postLedger(tx, transaction.id, "Completed PawaPay platform deposit", [
-          { code: "PLATFORM_CASH_AVAILABLE", label: "Platform available cash", type: LedgerAccountType.ASSET, debit: transaction.amount, credit: BigInt(0) },
+          { code: "PLATFORM_CASH_AVAILABLE", label: "Platform available cash", type: LedgerAccountType.ASSET, debit: transaction.netAmount, credit: BigInt(0) },
           { code: "PLATFORM_CASH_FEE_HOLDING", label: "Platform cash held for payment fees", type: LedgerAccountType.ASSET, debit: totalFees, credit: BigInt(0) },
-          { code: "PLATFORM_FUNDING", label: "Platform funding", type: LedgerAccountType.EQUITY, debit: BigInt(0), credit: transaction.amount },
+          ...(netDeposit ? [{ code: "PAWAPAY_PROCESSING_FEE_EXPENSE", label: "Estimated PawaPay processing fee", type: LedgerAccountType.EXPENSE, debit: transaction.pawaPayProcessingFeeAmount, credit: BigInt(0) }] : []),
+          { code: "PLATFORM_FUNDING", label: "Platform funding", type: LedgerAccountType.EQUITY, debit: BigInt(0), credit: netDeposit ? transaction.amount - transaction.developerCommissionAmount : transaction.amount },
           { code: "DEVELOPER_COMMISSION_PAYABLE", label: "Developer commission payable", type: LedgerAccountType.LIABILITY, debit: BigInt(0), credit: transaction.developerCommissionAmount },
         ]);
         return;
@@ -570,7 +561,7 @@ async function submitPlatformDeposit(transactionId: string) {
       depositId: transaction.pawaPayId,
       phoneNumber: transaction.phoneNumber,
       provider: transaction.provider,
-      amount: formatPawaAmount(transaction.amount + transaction.pawaPayProcessingFeeAmount + transaction.developerCommissionAmount, transaction.currency),
+      amount: formatPlatformDepositRequestAmount(transaction),
       currency: transaction.currency,
       reference: transaction.id,
     });
@@ -654,6 +645,9 @@ export async function createPlatformDeposit(input: {
 
   const feeRates = getWalletFeeRates();
   const depositAmounts = calculatePlatformDepositAmounts(amount, feeRates.developerCommissionBps, feeRates.pawaPayProcessingFeeBps);
+  if (depositAmounts.netAmount <= BigInt(0)) {
+    throw new WalletServiceError("The deposit amount must be greater than the configured charges.");
+  }
   const transactionId = randomUUID();
   let transaction;
   try {
@@ -668,7 +662,7 @@ export async function createPlatformDeposit(input: {
         developerCommissionAmount: depositAmounts.developerCommissionAmount,
         developerCommissionRateBps: feeRates.developerCommissionBps,
         pawaPayProcessingFeeRateBps: feeRates.pawaPayProcessingFeeBps,
-        netAmount: amount,
+        netAmount: depositAmounts.netAmount,
         currency,
         phoneNumber,
         provider: providerCode,
@@ -925,7 +919,7 @@ export async function syncWalletTransaction(transactionId: string) {
       depositId: transaction.pawaPayId!,
       phoneNumber: transaction.phoneNumber ?? "",
       provider: transaction.provider ?? "",
-      amount: formatPawaAmount(transaction.amount + transaction.pawaPayProcessingFeeAmount + transaction.developerCommissionAmount, transaction.currency),
+      amount: formatPlatformDepositRequestAmount(transaction),
       currency: transaction.currency,
       reference: transaction.id,
     })

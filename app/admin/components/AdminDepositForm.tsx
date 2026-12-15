@@ -119,7 +119,7 @@ export default function AdminDepositForm() {
 
       <form onSubmit={submit} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <label className="block text-xs font-medium text-slate-700">
-          Deposit amount ({context?.currency})
+          Amount to charge ({context?.currency})
           <input required inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder={context?.decimalPlaces ? "0.00" : "0"} className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none focus:border-[#E91E63]" />
         </label>
         <label className="block text-xs font-medium text-slate-700">
@@ -130,9 +130,9 @@ export default function AdminDepositForm() {
 
         {context && (
           <div className="space-y-2 rounded-xl bg-slate-50 p-3.5 text-xs">
-            <div className="flex justify-between gap-3 text-slate-600"><span>Platform funding</span><strong className="text-slate-900">{minor ? formatAmount(minor, context.currency, context.decimalPlaces) : "—"}</strong></div>
+            <div className="flex justify-between gap-3 text-slate-600"><span>Platform funding after charges</span><strong className="text-slate-900">{depositAmounts ? formatAmount(depositAmounts.netAmount, context.currency, context.decimalPlaces) : "—"}</strong></div>
             <div className="flex justify-between gap-3 text-slate-600"><span>Charge</span><strong className="text-slate-900">{minor ? formatAmount((depositAmounts?.developerCommissionAmount ?? BigInt(0)) + (depositAmounts?.pawaPayProcessingFeeAmount ?? BigInt(0)), context.currency, context.decimalPlaces) : "—"}</strong></div>
-            <div className="flex justify-between gap-3 border-t border-slate-200 pt-2 font-semibold text-slate-900"><span>Total requested</span><strong>{depositAmounts ? formatAmount(depositAmounts.totalRequestedAmount, context.currency, context.decimalPlaces) : "—"}</strong></div>
+            <div className="flex justify-between gap-3 border-t border-slate-200 pt-2 font-semibold text-slate-900"><span>Total charged</span><strong>{depositAmounts ? formatAmount(depositAmounts.totalRequestedAmount, context.currency, context.decimalPlaces) : "—"}</strong></div>
           </div>
         )}
 
@@ -141,7 +141,7 @@ export default function AdminDepositForm() {
         <button type="submit" disabled={submitting || providers.length === 0} className="w-full rounded-xl bg-[#E91E63] px-4 py-3 text-sm font-semibold text-white hover:bg-[#d81b60] disabled:cursor-not-allowed disabled:opacity-50">
           {submitting ? "Submitting…" : "Start deposit"}
         </button>
-        <p className="text-[11px] leading-relaxed text-slate-500">Configured rates: {formatCommissionPercent(context?.developerCommissionBps ?? 0)}% system charge + {formatCommissionPercent(context?.pawaPayProcessingFeeBps ?? 0)}% estimated PawaPay processing ({formatCommissionPercent((context?.developerCommissionBps ?? 0) + (context?.pawaPayProcessingFeeBps ?? 0))}% nominal total). The exact charge is shown above; the PawaPay rate must match your merchant agreement. Platform funds update only after PawaPay confirms completion.</p>
+        <p className="text-[11px] leading-relaxed text-slate-500">Configured rates: {formatCommissionPercent(context?.developerCommissionBps ?? 0)}% system charge + {formatCommissionPercent(context?.pawaPayProcessingFeeBps ?? 0)}% estimated PawaPay processing ({formatCommissionPercent((context?.developerCommissionBps ?? 0) + (context?.pawaPayProcessingFeeBps ?? 0))}% nominal total). Both charges are deducted from the amount charged; platform funds update only after PawaPay confirms completion. The PawaPay estimate must match your merchant agreement.</p>
       </form>
     </div>
   );

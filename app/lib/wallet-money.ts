@@ -88,26 +88,17 @@ export function calculateCommission(amount: bigint, basisPoints: number) {
 
 export function calculatePlatformDepositAmounts(amount: bigint, developerCommissionBps: number, pawaPayProcessingFeeBps = 0) {
   const developerCommissionAmount = calculateCommission(amount, developerCommissionBps);
-  const amountBeforePawaPayFee = amount + developerCommissionAmount;
   if (!Number.isInteger(pawaPayProcessingFeeBps) || pawaPayProcessingFeeBps < 0 || pawaPayProcessingFeeBps >= 10_000) {
     throw new Error("PawaPay processing fee must be between 0 and 99.99 percent.");
   }
-
-  const denominator = BigInt(10_000 - pawaPayProcessingFeeBps);
-  let totalRequestedAmount = (amountBeforePawaPayFee * BigInt(10_000) + denominator - BigInt(1)) / denominator;
-  while (totalRequestedAmount - calculateCommission(totalRequestedAmount, pawaPayProcessingFeeBps) < amountBeforePawaPayFee) {
-    totalRequestedAmount += BigInt(1);
-  }
-  while (totalRequestedAmount > amountBeforePawaPayFee) {
-    const lowerAmount = totalRequestedAmount - BigInt(1);
-    if (lowerAmount - calculateCommission(lowerAmount, pawaPayProcessingFeeBps) < amountBeforePawaPayFee) break;
-    totalRequestedAmount = lowerAmount;
-  }
+  const pawaPayProcessingFeeAmount = calculateCommission(amount, pawaPayProcessingFeeBps);
+  const netAmount = amount - developerCommissionAmount - pawaPayProcessingFeeAmount;
 
   return {
     developerCommissionAmount,
-    pawaPayProcessingFeeAmount: calculateCommission(totalRequestedAmount, pawaPayProcessingFeeBps),
-    totalRequestedAmount,
+    pawaPayProcessingFeeAmount,
+    netAmount: netAmount > BigInt(0) ? netAmount : BigInt(0),
+    totalRequestedAmount: amount,
   };
 }
 
