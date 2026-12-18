@@ -640,7 +640,11 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
 
                         const result = await response.json().catch(() => null);
                         if (!response.ok) {
-                          throw new Error(result?.error || "Submission failed. Please try again.");
+                          const submissionError = new Error(result?.error || "Submission failed. Please try again.");
+                          if (typeof result?.field === "string") {
+                            Object.assign(submissionError, { field: result.field });
+                          }
+                          throw submissionError;
                         }
 
                         posthog.capture("teacher_application_submitted", {
@@ -677,6 +681,14 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                             "We couldn't submit your application. Please check your connection and try again.",
                           )} If your application was already received, submitting again is safe.`,
                         );
+                        if (error instanceof Error && "field" in error && typeof error.field === "string") {
+                          const fieldContainer = formEl.querySelector<HTMLElement>(`[name="${error.field}"]`) ?? formEl.querySelector<HTMLElement>(`#${error.field}`);
+                          const focusTarget = fieldContainer?.matches("input, select, textarea, button")
+                            ? fieldContainer
+                            : fieldContainer?.querySelector<HTMLElement>("input, select, textarea, button");
+                          fieldContainer?.scrollIntoView({ behavior: "smooth", block: "center" });
+                          focusTarget?.focus({ preventScroll: true });
+                        }
                       }
                     }}
                     className="space-y-10 md:space-y-12"
@@ -807,7 +819,7 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                         </select>
                       </Field>
 
-                      <div className="space-y-4" data-error={selectionErrors.subjects}>
+                      <div id="subjects" className="space-y-4" data-error={selectionErrors.subjects}>
                         <div className="flex items-center justify-between">
                           <label className={`text-xs font-semibold flex items-center gap-2 ${selectionErrors.subjects ? 'text-red-500' : 'text-slate-700'}`}>
                             Programs &amp; Subjects You Can Teach *
@@ -959,10 +971,10 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                       </Field>
                       <div className="space-y-3">
                         <label className="text-xs font-semibold text-slate-700">{t(locale, "Are you able to teach online? *")}</label>
-                        <div className="flex gap-6">
+                        <div id="teachOnline" className="flex gap-6">
                           {["Yes", "No"].map(option => (
                             <label key={option} className="flex items-center gap-2 cursor-pointer group">
-                              <input type="radio" name="teachOnline" value={option} checked={teachOnline === option} onChange={() => setTeachOnline(option)} className="size-5 accent-[#E91E63]" />
+                              <input type="radio" name="teachOnline" value={option} required checked={teachOnline === option} onChange={() => setTeachOnline(option)} className="size-5 accent-[#E91E63]" />
                               <span className="text-slate-600 font-medium group-hover:text-[#E91E63] transition-colors">{option}</span>
                             </label>
                           ))}
@@ -995,7 +1007,7 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                         </select>
                       </Field>
                       
-                      <div className="space-y-4" data-error={selectionErrors.days || selectionErrors.dayTimes}>
+                      <div id="availableDays" className="space-y-4" data-error={selectionErrors.days || selectionErrors.dayTimes}>
                         <div className="flex items-center justify-between">
                           <label className={`text-xs font-semibold flex items-center gap-2 ${selectionErrors.days || selectionErrors.dayTimes ? 'text-red-500' : 'text-slate-700'}`}>
                             Available Days &amp; Time *

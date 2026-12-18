@@ -5,6 +5,7 @@ import { sendApplicationReceivedEmail } from "@/app/lib/email";
 import { isUnavailableError } from "@/app/lib/publicError";
 import { enforceRateLimit, rateLimitPolicies } from "@/app/lib/rate-limit";
 import { withApiObservability } from "@/app/lib/api-observability";
+import { validateTeacherApplicationPayload } from "@/app/lib/teacher-application-validation";
 
 export const maxDuration = 30;
 
@@ -17,6 +18,12 @@ async function handlePOST(request: Request) {
     } catch {
       return NextResponse.json(
         { error: "We couldn't read the application data. Please refresh the page and try again." },
+        { status: 400 },
+      );
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json(
+        { error: "Please submit valid application details." },
         { status: 400 },
       );
     }
@@ -71,68 +78,8 @@ async function handlePOST(request: Request) {
     }));
     if (limited) return limited;
 
-    if (typeof fullName !== "string" || fullName.trim().length < 2) {
-      return NextResponse.json(
-        { error: "Please enter your full name." },
-        { status: 400 }
-      );
-    }
-    if (
-      typeof email !== "string" ||
-      !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())
-    ) {
-      return NextResponse.json(
-        { error: "Please enter a valid email address." },
-        { status: 400 }
-      );
-    }
-    if (typeof phone !== "string" || phone.trim().length < 5) {
-      return NextResponse.json(
-        { error: "Please enter your phone number." },
-        { status: 400 }
-      );
-    }
-
-    const requiredFields: Record<string, unknown> = {
-      country, province, district, sector, cell, village,
-      educationLevel, fieldOfStudy, institution, graduationYear,
-      experienceYears, expDescription, methods, difficultStudents,
-      engagement, onlinePlatforms, employmentType, startDate,
-      whyTeach, whySelect, contribution,
-    };
-    const missingField = Object.entries(requiredFields).find(
-      ([, value]) => typeof value !== "string" || !value.trim(),
-    );
-    if (missingField) {
-      return NextResponse.json(
-        { error: "Please complete all required application fields." },
-        { status: 400 },
-      );
-    }
-    if (!Array.isArray(subjects) || subjects.length === 0 || subjects.some((subject: unknown) => typeof subject !== "string" || !subject.trim())) {
-      return NextResponse.json(
-        { error: "Select at least one subject before submitting." },
-        { status: 400 },
-      );
-    }
-    if (agreedToTerms !== true) {
-      return NextResponse.json(
-        { error: "Please accept the terms and conditions before submitting." },
-        { status: 400 },
-      );
-    }
-    const requiredDocumentKinds = ["photo", "idPassport", "resume", "coverLetter", "academicCertificates", "criminalRecord"];
-    const submittedDocumentKinds = new Set(
-      Array.isArray(documents)
-        ? documents.filter((doc: any) => doc && typeof doc.kind === "string" && typeof doc.url === "string" && doc.url.trim()).map((doc: any) => doc.kind)
-        : [],
-    );
-    if (requiredDocumentKinds.some((kind) => !submittedDocumentKinds.has(kind))) {
-      return NextResponse.json(
-        { error: "Upload all required application documents before submitting." },
-        { status: 400 },
-      );
-    }
+    const validationError = validateTeacherApplicationPayload(body);
+    if (validationError) return NextResponse.json(validationError, { status: 400 });
 
     if (typeof submissionId !== "string" || submissionId.length < 16 || submissionId.length > 100) {
       return NextResponse.json({ error: "Invalid submission ID. Please refresh and try again." }, { status: 400 });
@@ -169,10 +116,10 @@ async function handlePOST(request: Request) {
         sector: sector ?? "",
         cell: cell ?? "",
         village: village ?? "",
-        linkedin: linkedin ?? null,
-        instagram: instagram ?? null,
-        youtube: youtube ?? null,
-        otherSocial: otherSocial ?? null,
+        linkedin: typeof linkedin === "string" && linkedin.trim() ? linkedin.trim() : null,
+        instagram: typeof instagram === "string" && instagram.trim() ? instagram.trim() : null,
+        youtube: typeof youtube === "string" && youtube.trim() ? youtube.trim() : null,
+        otherSocial: typeof otherSocial === "string" && otherSocial.trim() ? otherSocial.trim() : null,
         educationLevel: educationLevel ?? "",
         fieldOfStudy: fieldOfStudy ?? "",
         institution: institution ?? "",
@@ -193,7 +140,7 @@ async function handlePOST(request: Request) {
         availableDays: availableDays ?? "",
         availableHours: availableHours ?? "",
         startDate: startDate ?? "",
-        portfolioUrl: portfolioUrl ?? null,
+        portfolioUrl: typeof portfolioUrl === "string" && portfolioUrl.trim() ? portfolioUrl.trim() : null,
         whyTeach: whyTeach ?? "",
         whySelect: whySelect ?? "",
         contribution: contribution ?? "",
