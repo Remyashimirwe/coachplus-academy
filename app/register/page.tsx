@@ -17,6 +17,7 @@ import {
   FiCheckCircle,
 } from "react-icons/fi";
 import OtpStep from "@/app/components/OtpStep";
+import SocialAuthButtons from "@/app/components/SocialAuthButtons";
 import { t, useSiteLocale } from "@/app/lib/site-i18n";
 
 const ROLES = [
@@ -91,8 +92,15 @@ export default function RegisterPage() {
     }
   }
 
-  function finishLogin() {
-    router.push(role === "TEACHER" ? "/teacher" : "/student");
+  function finishLogin(info: {
+    isFirstLogin?: boolean;
+    onboardingComplete?: boolean;
+  }) {
+    if (info.onboardingComplete === false) {
+      router.push("/onboarding");
+    } else {
+      router.push(role === "TEACHER" ? "/teacher" : "/student");
+    }
     router.refresh();
   }
 
@@ -162,6 +170,10 @@ export default function RegisterPage() {
                   <p className="text-slate-500 mt-1 text-sm">
                     {t(locale, "Join CoachPlus Academy in a couple of minutes")}
                   </p>
+                </div>
+
+                <div className="mb-6">
+                  <SocialAuthButtons />
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-5">

@@ -60,6 +60,7 @@ async function handlePOST(request: Request) {
       name: user.name,
       role: user.role,
       isFirstLogin: user.isFirstLogin,
+      onboardingComplete: user.onboardingComplete,
       profileId: user.teacherProfile?.id ?? user.studentProfile?.id,
       teacherId: user.teacherProfile?.id ?? null,
       studentId: user.studentProfile?.id ?? null,
@@ -112,6 +113,7 @@ async function handlePOST(request: Request) {
       role: user.role,
       name: user.name,
       isFirstLogin: user.isFirstLogin,
+      onboardingComplete: user.onboardingComplete,
     });
 
     return NextResponse.json({

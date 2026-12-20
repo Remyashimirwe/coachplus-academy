@@ -67,6 +67,7 @@ export async function signToken(user: {
   role: string;
   name: string;
   isFirstLogin?: boolean;
+  onboardingComplete?: boolean;
 }) {
   return await encrypt({ user }, MOBILE_TOKEN_TTL);
 }
@@ -112,7 +113,7 @@ export async function getSession() {
   return await decrypt(session);
 }
 
-export async function login(user: { id: number; email: string; role: string; name: string; isFirstLogin?: boolean }) {
+export async function login(user: { id: number; email: string; role: string; name: string; isFirstLogin?: boolean; onboardingComplete?: boolean }) {
   const expires = new Date(Date.now() + 2 * 60 * 60 * 1000);
   const session = await encrypt({ user, expires });
   const cookieStore = await cookies();

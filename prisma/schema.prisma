@@ -42,6 +42,10 @@ model User {
   image                String? // Profile picture (URL or data URL)
   role                 Role
   isFirstLogin         Boolean   @default(true)
+  // False for accounts created by self sign-up (email or social login) until
+  // they choose how they will use CoachPlus (and, for students, pick a support
+  // area). Existing accounts migrate with `true` so nobody is interrupted.
+  onboardingComplete   Boolean   @default(true)
   inviteToken          String?   @unique
   inviteTokenExpiresAt DateTime?
   createdAt            DateTime  @default(now())
@@ -77,6 +81,26 @@ model User {
   walletSecurityEvents WalletSecurityEvent[]
   walletCredentials WalletCredential[]
   walletDevicePairings WalletDevicePairing[]
+  oauthSessions  OAuthSession[]
+}
+
+// Short-lived state for the Google/Apple OAuth redirect flow. The Flutter app
+// starts a session (mode "app") and polls `/api/auth/oauth/poll`; the website
+// starts one (mode "web") and the callback sets a session cookie directly.
+model OAuthSession {
+  state     String   @id
+  provider  String
+  mode      String   @default("app") // "app" | "web"
+  next      String? // internal website path to return to after web sign-in
+  status    String   @default("pending") // "pending" | "completed" | "failed"
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  error     String?
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([expiresAt])
+  @@index([userId])
 }
 
 model WalletSecurityEvent {

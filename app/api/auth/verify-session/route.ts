@@ -87,17 +87,20 @@ async function handlePOST(request: Request) {
       role: user.role,
       name: user.name,
       isFirstLogin: user.isFirstLogin,
+      onboardingComplete: user.onboardingComplete,
     });
 
     return NextResponse.json({
       ok: true,
       isFirstLogin: user.isFirstLogin,
+      onboardingComplete: user.onboardingComplete,
       role: user.role,
       user: {
         id: user.id,
         email: user.email,
         name: user.name,
         role: user.role,
+        onboardingComplete: user.onboardingComplete,
       },
     });
   } catch (error) {

@@ -22,7 +22,11 @@ type Props = {
   purpose?: "login" | "register" | "password_reset";
   /** Called once the code is accepted. The code itself is echoed back because
    *  the password-reset flow redeems it on the following screen. */
-  onVerified: (info: { isFirstLogin: boolean; code: string }) => void;
+  onVerified: (info: {
+    isFirstLogin: boolean;
+    onboardingComplete?: boolean;
+    code: string;
+  }) => void;
   /** Lets the user go back and correct their email or password. */
   onBack: () => void;
 };
@@ -97,7 +101,11 @@ export default function OtpStep({ email, role, purpose = "login", onVerified, on
             });
           }
         }
-        onVerified({ isFirstLogin: data.isFirstLogin === true, code: trimmed });
+        onVerified({
+          isFirstLogin: data.isFirstLogin === true,
+          onboardingComplete: data.onboardingComplete !== false,
+          code: trimmed,
+        });
       } catch {
         setError(t(locale, "Something went wrong. Please try again."));
         setVerifying(false);

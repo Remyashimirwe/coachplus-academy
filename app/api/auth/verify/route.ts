@@ -82,6 +82,7 @@ async function issueToken(user: {
   name: string;
   role: string;
   isFirstLogin: boolean;
+  onboardingComplete: boolean;
   teacherProfile?: { id: number } | null;
   studentProfile?: { id: number } | null;
 }) {
@@ -91,6 +92,7 @@ async function issueToken(user: {
     role: user.role,
     name: user.name,
     isFirstLogin: user.isFirstLogin,
+    onboardingComplete: user.onboardingComplete,
   });
 
   return {
@@ -101,6 +103,7 @@ async function issueToken(user: {
       name: user.name,
       role: user.role,
       isFirstLogin: user.isFirstLogin,
+      onboardingComplete: user.onboardingComplete,
       profileId: user.teacherProfile?.id ?? user.studentProfile?.id,
       teacherId: user.teacherProfile?.id ?? null,
       studentId: user.studentProfile?.id ?? null,

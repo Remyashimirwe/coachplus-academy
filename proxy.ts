@@ -80,6 +80,7 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/admin") ||
     pathname.startsWith("/teacher") ||
     pathname.startsWith("/student") ||
+    pathname === "/onboarding" ||
     pathname === "/setup-password";
   const session = request.cookies.get("session")?.value;
 
@@ -120,6 +121,24 @@ export async function proxy(request: NextRequest) {
       ) {
         return NextResponse.redirect(
           new URL(localePath(locale, "/setup-password"), request.url),
+        );
+      }
+
+      const needsOnboarding = payload.user.onboardingComplete === false;
+      if (
+        needsOnboarding &&
+        pathname !== "/onboarding" &&
+        !pathname.startsWith("/setup-password")
+      ) {
+        return NextResponse.redirect(
+          new URL(localePath(locale, "/onboarding"), request.url),
+        );
+      }
+      if (!needsOnboarding && pathname === "/onboarding") {
+        const destination =
+          role === "ADMIN" ? "/admin" : role === "TEACHER" ? "/teacher" : "/student";
+        return NextResponse.redirect(
+          new URL(localePath(locale, destination), request.url),
         );
       }
     } catch {

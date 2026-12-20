@@ -17,6 +17,7 @@ import {
 } from "react-icons/fi";
 import Link from "next/link";
 import OtpStep from "@/app/components/OtpStep";
+import SocialAuthButtons from "@/app/components/SocialAuthButtons";
 import { t, useSiteLocale } from "@/app/lib/site-i18n";
 
 const roles = [
@@ -41,8 +42,20 @@ export default function LoginPage() {
   const destination = () =>
     role === "ADMIN" ? "/admin" : role === "TEACHER" ? "/teacher" : "/student";
 
-  const finishLogin = ({ isFirstLogin }: { isFirstLogin: boolean }) => {
-    router.push(isFirstLogin ? "/setup-password" : destination());
+  const finishLogin = ({
+    isFirstLogin,
+    onboardingComplete,
+  }: {
+    isFirstLogin: boolean;
+    onboardingComplete?: boolean;
+  }) => {
+    if (isFirstLogin) {
+      router.push("/setup-password");
+    } else if (onboardingComplete === false) {
+      router.push("/onboarding");
+    } else {
+      router.push(destination());
+    }
     router.refresh();
   };
 
@@ -83,7 +96,10 @@ export default function LoginPage() {
           authentication_method: "password_fallback",
         });
       }
-      finishLogin({ isFirstLogin: data.isFirstLogin === true });
+      finishLogin({
+        isFirstLogin: data.isFirstLogin === true,
+        onboardingComplete: data.onboardingComplete !== false,
+      });
     } catch (err) {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -147,6 +163,10 @@ export default function LoginPage() {
               />
             ) : (
               <>
+            <div className="mb-7">
+              <SocialAuthButtons compact />
+            </div>
+
             {/* Role Selection */}
             <div className="grid grid-cols-2 gap-3 mb-7">
               {roles.map((r) => {

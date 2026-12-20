@@ -151,8 +151,10 @@ async function handlePOST(request: Request) {
         passwordHash,
         role: "STUDENT",
         // The password is set by the person themselves, not accepted via an
-        // admin invite, so this is not a first login.
+        // admin invite, so this is not a first login. Onboarding still runs
+        // after the email code is verified.
         isFirstLogin: false,
+        onboardingComplete: false,
         emailVerified: false,
         studentProfile: { create: { phone } },
       },
@@ -174,6 +176,7 @@ async function handlePOST(request: Request) {
           name: user.name,
           role: user.role,
           isFirstLogin: user.isFirstLogin,
+          onboardingComplete: user.onboardingComplete,
           profileId: user.studentProfile?.id ?? null,
           teacherId: user.teacherProfile?.id ?? null,
           studentId: user.studentProfile?.id ?? null,
