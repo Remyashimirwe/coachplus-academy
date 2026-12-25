@@ -184,6 +184,7 @@ model Teacher {
   courses            Course[] @relation("CourseTeacher")
   availabilities     TeacherAvailability[]
   availabilityExceptions AvailabilityException[]
+  tutorProfile       TutorProfile?
 }
 
 model Student {
@@ -212,6 +213,7 @@ model Student {
   enrollments       CourseEnrollment[] @relation("EnrollmentStudent")
   submissions       AssignmentSubmission[] @relation("SubmissionStudent")
   progress          StudentCourseProgress[]
+  reviews           TutorReview[]
 }
 
 model Attendance {
@@ -874,4 +876,93 @@ model StudentCourseProgress {
   completedAt    DateTime?
 
   @@unique([studentId, lessonId])
+}
+
+// ── Tutor marketplace profiles (Milestone 3) ─────────────────────────
+
+model TutorProfile {
+  id                Int      @id @default(autoincrement())
+  teacherId         Int      @unique
+  teacher           Teacher  @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  bio               String   @default("")
+  headline          String   @default("")
+  pricePerLesson    BigInt   @default(0) // minor units, e.g. 5000 RWF
+  lessonDurationMinutes Int  @default(50)
+  rating            Decimal  @default(5.0) // 1-5 stars
+  reviewCount       Int      @default(0)
+  studentCount      Int      @default(0)
+  lessonCount       Int      @default(0)
+  experienceLabel   String   @default("")
+  introVideoUrl     String?
+  introVideoDuration String @default("1:24")
+  deliveryModes     String   @default("Online") // comma-separated: "Online,Home coaching,Physical class"
+  country           String   @default("Rwanda")
+  countryFlag       String   @default("🌍")
+  isSuperTutor      Boolean  @default(false)
+  isProfessionalTutor Boolean @default(false)
+  freeSwitchCount   Int      @default(2)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  languages         TutorLanguage[]
+  educations        TutorEducation[]
+  specialties       TutorSpecialty[]
+  reviews           TutorReview[]
+
+  @@index([teacherId])
+  @@index([rating])
+  @@index([pricePerLesson])
+}
+
+model TutorLanguage {
+  id          Int      @id @default(autoincrement())
+  profileId   Int
+  profile     TutorProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  name        String   // e.g. "English", "French", "Kinyarwanda"
+  level       String   @default("Fluent") // "Native" | "Fluent" | "Conversational" | "Beginner"
+  createdAt   DateTime @default(now())
+
+  @@index([profileId])
+}
+
+model TutorEducation {
+  id           Int      @id @default(autoincrement())
+  profileId    Int
+  profile      TutorProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  period       String   @default("") // e.g. "2016 – 2020"
+  institution  String   @default("")
+  qualification String  @default("")
+  verified     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@index([profileId])
+}
+
+model TutorSpecialty {
+  id        Int      @id @default(autoincrement())
+  profileId Int
+  profile   TutorProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  name      String   // e.g. "Mathematics", "Exam Prep", "IB & Cambridge"
+  createdAt DateTime @default(now())
+
+  @@index([profileId])
+  @@unique([profileId, name])
+}
+
+model TutorReview {
+  id             Int      @id @default(autoincrement())
+  profileId      Int
+  profile        TutorProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  studentId      Int?
+  student        Student? @relation(fields: [studentId], references: [id])
+  author         String   @default("Student")
+  rating         Int      // 1-5 stars
+  comment        String   @default("")
+  countryFlag    String   @default("🌍")
+  dateLabel      String   @default("Recently")
+  lessonsWithTutor Int   @default(0)
+  createdAt      DateTime @default(now())
+
+  @@index([profileId, createdAt])
+  @@index([studentId])
 }
