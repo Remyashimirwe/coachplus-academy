@@ -82,6 +82,11 @@ model User {
   walletCredentials WalletCredential[]
   walletDevicePairings WalletDevicePairing[]
   oauthSessions  OAuthSession[]
+  messagesSent   Message[]   @relation("MessageSender")
+  messagesReceived Message[] @relation("MessageRecipient")
+  conversationsA Conversation[] @relation("ConversationPeerA")
+  conversationsB Conversation[] @relation("ConversationPeerB")
+  withdrawalsReviewed Withdrawal[] @relation("WithdrawalReviewer")
 }
 
 // Short-lived state for the Google/Apple OAuth redirect flow. The Flutter app
@@ -172,6 +177,13 @@ model Teacher {
   ratings            TeacherRating[]
   wallet             Wallet?
   walletTransactions WalletTransaction[]
+  bookingsAsTeacher  Booking[] @relation("BookingTeacher")
+  subscriptions      Subscription[] @relation("SubscriptionTeacher")
+  withdrawals        Withdrawal[] @relation("WithdrawalTeacher")
+  payoutAccounts     PayoutAccount[] @relation("PayoutAccountTeacher")
+  courses            Course[] @relation("CourseTeacher")
+  availabilities     TeacherAvailability[]
+  availabilityExceptions AvailabilityException[]
 }
 
 model Student {
@@ -193,6 +205,13 @@ model Student {
   selfAttendances  StudentAttendance[]
   developmentReports DevelopmentReport[]
   teacherRatings   TeacherRating[]
+  bookingsAsStudent Booking[] @relation("BookingStudent")
+  subscriptions     Subscription[] @relation("SubscriptionStudent")
+  creditAccount     LessonCreditAccount? @relation("CreditAccountStudent")
+  creditTransactions LessonCreditTransaction[] @relation("CreditTransactionStudent")
+  enrollments       CourseEnrollment[] @relation("EnrollmentStudent")
+  submissions       AssignmentSubmission[] @relation("SubmissionStudent")
+  progress          StudentCourseProgress[]
 }
 
 model Attendance {
@@ -582,4 +601,277 @@ model ApiRateLimit {
 
   @@id([keyHash, windowStart])
   @@index([windowStart])
+}
+
+// ── Messaging (Milestone 9) ──────────────────────────────────────────
+
+model Conversation {
+  id           Int      @id @default(autoincrement())
+  peerAId      Int
+  peerBId      Int
+  peerA        User     @relation("ConversationPeerA", fields: [peerAId], references: [id])
+  peerB        User     @relation("ConversationPeerB", fields: [peerBId], references: [id])
+  messages     Message[]
+  lastMessageAt DateTime @default(now())
+  createdAt    DateTime @default(now())
+
+  @@index([peerAId, peerBId])
+  @@index([lastMessageAt])
+}
+
+model Message {
+  id              Int      @id @default(autoincrement())
+  conversationId  Int
+  conversation    Conversation @relation(fields: [conversationId], references: [id])
+  senderId        Int
+  sender          User     @relation("MessageSender", fields: [senderId], references: [id])
+  recipientId     Int
+  recipient       User     @relation("MessageRecipient", fields: [recipientId], references: [id])
+  body            String
+  read            Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  @@index([conversationId, createdAt])
+  @@index([recipientId, read])
+}
+
+// ── Booking / Availability (Milestone 5) ─────────────────────────────
+
+model Booking {
+  id             Int      @id @default(autoincrement())
+  studentId      Int
+  student        Student  @relation("BookingStudent", fields: [studentId], references: [id])
+  teacherId      Int
+  teacher        Teacher  @relation("BookingTeacher", fields: [teacherId], references: [id])
+  subject        String   @default("")
+  lessonType     String   @default("trial") // "trial" | "regular"
+  status         String   @default("pending") // "pending" | "confirmed" | "cancelled" | "completed"
+  price          BigInt   @default(0) // minor units
+  currency       String   @db.VarChar(3) @default("RWF")
+  scheduledAt    DateTime
+  durationMinutes Int     @default(50)
+  timezone       String   @default("Africa/Kigali")
+  deliveryMode   String   @default("Online") // "Online" | "Home coaching" | "Physical class"
+  joinUrl        String?  // video classroom URL
+  attended       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([teacherId, scheduledAt])
+  @@index([studentId, status])
+  @@index([status])
+}
+
+model TeacherAvailability {
+  id           Int      @id @default(autoincrement())
+  teacherId    Int
+  teacher      Teacher  @relation(fields: [teacherId], references: [id])
+  dayOfWeek    Int      // 0 = Sunday ... 6 = Saturday
+  startTime    String   // "09:00"
+  endTime      String   // "17:00"
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  @@index([teacherId, dayOfWeek])
+  @@unique([teacherId, dayOfWeek, startTime])
+}
+
+model AvailabilityException {
+  id           Int      @id @default(autoincrement())
+  teacherId    Int
+  teacher      Teacher  @relation(fields: [teacherId], references: [id])
+  date         DateTime
+  reason       String   @default("") // e.g. "Public holiday", "Sick leave"
+  isBlocked    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  @@index([teacherId, date])
+}
+
+// ── Subscription / Credits (Milestone 6) ─────────────────────────────
+
+model Subscription {
+  id              Int      @id @default(autoincrement())
+  studentId       Int
+  student         Student  @relation("SubscriptionStudent", fields: [studentId], references: [id])
+  teacherId       Int
+  teacher         Teacher  @relation("SubscriptionTeacher", fields: [teacherId], references: [id])
+  weeklyLessons   Int      // lessons per week
+  pricePerPeriod  BigInt   // minor units per 28-day period
+  currency        String   @db.VarChar(3) @default("RWF")
+  status          String   @default("active") // "active" | "paused" | "cancelled" | "expired"
+  nextBillingAt   DateTime?
+  credits         Int      @default(0) // current credit balance
+  cycles          SubscriptionCycle[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([studentId, status])
+  @@index([teacherId, status])
+}
+
+model SubscriptionCycle {
+  id              Int      @id @default(autoincrement())
+  subscriptionId  Int
+  subscription    Subscription @relation(fields: [subscriptionId], references: [id])
+  periodStart     DateTime
+  periodEnd       DateTime
+  status          String   @default("pending") // "pending" | "paid" | "failed" | "cancelled"
+  creditsIssued   Int      @default(0)
+  amountPaid      BigInt   @default(0)
+  currency        String   @db.VarChar(3) @default("RWF")
+  pawaPayId       String?
+  createdAt       DateTime @default(now())
+
+  @@index([subscriptionId, status])
+}
+
+model LessonCreditAccount {
+  id        Int      @id @default(autoincrement())
+  studentId Int      @unique
+  student   Student  @relation("CreditAccountStudent", fields: [studentId], references: [id])
+  transactions LessonCreditTransaction[] @relation("CreditTransactionAccount")
+  balance   Int      @default(0) // current credit balance
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([studentId])
+}
+
+model LessonCreditTransaction {
+  id               Int      @id @default(autoincrement())
+  creditAccountId  Int
+  creditAccount    LessonCreditAccount @relation("CreditTransactionAccount", fields: [creditAccountId], references: [id])
+  studentId        Int
+  student          Student @relation("CreditTransactionStudent", fields: [studentId], references: [id])
+  type             String   // "issued" | "reserved" | "consumed" | "refunded"
+  amount           Int      // positive or negative minor
+  reference        String   // bookingId, subscriptionCycleId, etc.
+  description      String   @default("")
+  createdAt        DateTime @default(now())
+
+  @@index([studentId, createdAt])
+  @@index([creditAccountId])
+}
+
+// ── Withdrawals / Payouts (Milestone 8) ──────────────────────────────
+
+model Withdrawal {
+  id            Int      @id @default(autoincrement())
+  teacherId     Int
+  teacher       Teacher  @relation("WithdrawalTeacher", fields: [teacherId], references: [id])
+  amount        BigInt   // minor units
+  currency      String   @db.VarChar(3) @default("RWF")
+  status        String   @default("pending") // "pending" | "approved" | "paid" | "rejected"
+  payoutAccount String   // phone number or account id
+  payoutReference String? // external provider reference
+  adminNote     String?  @default("")
+  reviewedById  Int?
+  reviewedBy    User?    @relation("WithdrawalReviewer", fields: [reviewedById], references: [id])
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([teacherId, status])
+}
+
+model PayoutAccount {
+  id           Int      @id @default(autoincrement())
+  teacherId    Int
+  teacher      Teacher  @relation("PayoutAccountTeacher", fields: [teacherId], references: [id])
+  provider     String   // "MTN" | "Airtel" | "M-Pesa"
+  accountNumber String
+  country      String   @default("RWA")
+  isDefault    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([teacherId])
+}
+
+// ── Learning / Courses (Milestone 10) ────────────────────────────────
+
+model Course {
+  id           Int      @id @default(autoincrement())
+  teacherId    Int
+  teacher      Teacher  @relation("CourseTeacher", fields: [teacherId], references: [id])
+  title        String
+  description  String
+  subject      String
+  level        String   @default("beginner")
+  pricePerLesson BigInt @default(0)
+  durationMinutes Int   @default(50)
+  isPublished  Boolean  @default(false)
+  modules      CourseModule[] @relation("ModuleCourse")
+  enrollments  CourseEnrollment[] @relation("EnrollmentCourse")
+  assignments  Assignment[] @relation("AssignmentCourse")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([teacherId])
+}
+
+model CourseModule {
+  id          Int      @id @default(autoincrement())
+  courseId    Int
+  course      Course   @relation("ModuleCourse", fields: [courseId], references: [id])
+  title       String
+  description String   @default("")
+  sortOrder   Int      @default(0)
+  lessons     CurriculumLesson[] @relation("LessonModule")
+}
+
+model CurriculumLesson {
+  id          Int      @id @default(autoincrement())
+  moduleId    Int
+  module      CourseModule @relation("LessonModule", fields: [moduleId], references: [id])
+  title       String
+  description String   @default("")
+  videoUrl    String?
+  sortOrder   Int      @default(0)
+}
+
+model CourseEnrollment {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  student   Student  @relation("EnrollmentStudent", fields: [studentId], references: [id])
+  courseId  Int
+  course    Course   @relation("EnrollmentCourse", fields: [courseId], references: [id])
+  enrolledAt DateTime @default(now())
+
+  @@unique([studentId, courseId])
+}
+
+model Assignment {
+  id           Int      @id @default(autoincrement())
+  courseId     Int
+  course       Course   @relation("AssignmentCourse", fields: [courseId], references: [id])
+  title        String
+  description  String   @default("")
+  dueDate      DateTime?
+  createdAt    DateTime @default(now())
+  submissions  AssignmentSubmission[] @relation("SubmissionAssignment")
+}
+
+model AssignmentSubmission {
+  id           Int      @id @default(autoincrement())
+  assignmentId Int
+  assignment   Assignment @relation("SubmissionAssignment", fields: [assignmentId], references: [id])
+  studentId    Int
+  student      Student  @relation("SubmissionStudent", fields: [studentId], references: [id])
+  content      String   @default("")
+  fileUrl      String?
+  grade        String?
+  feedback     String?  @default("")
+  submittedAt  DateTime @default(now())
+}
+
+model StudentCourseProgress {
+  id             Int      @id @default(autoincrement())
+  studentId      Int
+  student        Student  @relation(fields: [studentId], references: [id])
+  lessonId       Int
+  completed      Boolean  @default(false)
+  completedAt    DateTime?
+
+  @@unique([studentId, lessonId])
 }
