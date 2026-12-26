@@ -4,6 +4,7 @@ import {
   BOOKING_BUFFER_MINUTES,
   BookingServiceError,
   findConflictingBooking,
+  isCancellationCreditEligible,
   isWithinTutorAvailability,
   parseClockMinutes,
   resolveBookingPrice,
@@ -151,6 +152,17 @@ test("enforces a 12 hour notice window for student reschedules only", () => {
   assert.equal(validateRescheduleNotice(later, "STUDENT", now), null);
   assert.equal(validateRescheduleNotice(soon, "TEACHER", now), null);
   assert.equal(validateRescheduleNotice(soon, "ADMIN", now), null);
+});
+
+test("credits card-paid cancellations by tutors always, and by students only outside the notice window", () => {
+  const now = new Date("2026-12-28T08:00:00.000Z");
+  const soon = new Date("2026-12-28T15:00:00.000Z");
+  const later = new Date("2026-12-29T09:00:00.000Z");
+
+  assert.equal(isCancellationCreditEligible({ scheduledAt: soon, cancelledBy: "TEACHER", now }), true);
+  assert.equal(isCancellationCreditEligible({ scheduledAt: soon, cancelledBy: "ADMIN", now }), true);
+  assert.equal(isCancellationCreditEligible({ scheduledAt: soon, cancelledBy: "STUDENT", now }), false);
+  assert.equal(isCancellationCreditEligible({ scheduledAt: later, cancelledBy: "STUDENT", now }), true);
 });
 
 test("detects overlapping pending/confirmed bookings by real duration", () => {

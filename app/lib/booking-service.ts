@@ -217,6 +217,20 @@ export function findConflictingBooking(
 }
 
 /**
+ * A card-paid lesson cancelled by the tutor or an admin always returns a lesson
+ * credit. A student cancelling inside the notice window forfeits it.
+ */
+export function isCancellationCreditEligible(input: {
+  scheduledAt: Date;
+  cancelledBy: string;
+  now?: Date;
+}) {
+  if (input.cancelledBy !== "STUDENT") return true;
+  const now = input.now ?? new Date();
+  return input.scheduledAt.getTime() - now.getTime() >= STUDENT_RESCHEDULE_MIN_NOTICE_MS;
+}
+
+/**
  * Students cannot move a lesson that starts within the notice window. Teachers
  * and admins are not restricted by this rule.
  */

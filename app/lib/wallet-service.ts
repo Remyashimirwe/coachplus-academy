@@ -506,7 +506,21 @@ async function recordPawaStatus(transactionId: string, pawaStatus: string, paylo
           { code: "PLATFORM_FUNDING", label: "Platform funding", type: LedgerAccountType.EQUITY, debit: BigInt(0), credit: netDeposit ? transaction.amount - transaction.developerCommissionAmount : transaction.amount },
           { code: "DEVELOPER_COMMISSION_PAYABLE", label: "Developer commission payable", type: LedgerAccountType.LIABILITY, debit: BigInt(0), credit: transaction.developerCommissionAmount },
         ]);
-        await settleVerifiedPaymentLinks(tx, transaction);
+        const settled = await settleVerifiedPaymentLinks(tx, transaction);
+        if (transaction.bookingId && settled.booking?.confirmed) {
+          const booking = await tx.booking.findUnique({
+            where: { id: transaction.bookingId },
+            select: { teacherId: true },
+          });
+          if (booking) {
+            await recordLessonEarningPending(tx, {
+              bookingId: transaction.bookingId,
+              teacherId: booking.teacherId,
+              netAmount: transaction.netAmount,
+              currency: transaction.currency,
+            });
+          }
+        }
         return;
       }
 
@@ -928,6 +942,105 @@ export async function createTeacherEarning(input: {
     }
     throw error;
   }
+}
+
+function teacherPendingAccount(teacherId: number) {
+  return { code: `TEACHER_PENDING_${teacherId}`, label: `Teacher ${teacherId} pending lesson earnings`, type: LedgerAccountType.LIABILITY };
+}
+
+export function lessonEarningKey(bookingId: number) {
+  return `lesson-earning:${bookingId}`;
+}
+
+/**
+ * Records a teacher's share of a verified lesson payment as held (pending)
+ * earnings. `netAmount` is the deposit amount after the developer commission and
+ * processing fee were already deducted at deposit, so the commission is never
+ * taken twice. Idempotent per booking.
+ */
+export async function recordLessonEarningPending(
+  tx: TransactionClient,
+  input: { bookingId: number; teacherId: number; netAmount: bigint; currency: string },
+) {
+  if (input.netAmount <= BigInt(0)) return { recorded: false as const, reason: "no_amount" as const };
+  const key = lessonEarningKey(input.bookingId);
+  const existing = await tx.walletTransaction.findUnique({ where: { idempotencyKey: key }, select: { id: true } });
+  if (existing) return { recorded: false as const, reason: "already_recorded" as const };
+
+  await ensureWallet(tx, input.teacherId);
+  const transaction = await tx.walletTransaction.create({
+    data: {
+      idempotencyKey: key,
+      type: WalletTransactionType.TEACHER_EARNING,
+      status: WalletTransactionStatus.PENDING,
+      teacherId: input.teacherId,
+      bookingId: input.bookingId,
+      amount: input.netAmount,
+      feeAmount: BigInt(0),
+      netAmount: input.netAmount,
+      currency: input.currency,
+      description: `Lesson #${input.bookingId} earnings, released after the lesson is completed`,
+    },
+  });
+  const pending = teacherPendingAccount(input.teacherId);
+  await postLedger(tx, transaction.id, `Lesson earnings held for booking #${input.bookingId}`, [
+    { code: "TEACHER_COMPENSATION_EXPENSE", label: "Teacher compensation expense", type: LedgerAccountType.EXPENSE, debit: input.netAmount, credit: BigInt(0) },
+    { code: pending.code, label: pending.label, type: pending.type, debit: BigInt(0), credit: input.netAmount },
+  ]);
+  return { recorded: true as const, transactionId: transaction.id };
+}
+
+async function findLessonEarning(tx: TransactionClient, bookingId: number) {
+  return tx.walletTransaction.findUnique({ where: { idempotencyKey: lessonEarningKey(bookingId) } });
+}
+
+/** Moves held earnings to the teacher's available balance once the lesson is completed. */
+export async function releaseLessonEarning(tx: TransactionClient, input: { bookingId: number }) {
+  const transaction = await findLessonEarning(tx, input.bookingId);
+  if (!transaction || transaction.status !== WalletTransactionStatus.PENDING || !transaction.teacherId) {
+    return { released: false as const, reason: "not_pending" as const };
+  }
+  const changed = await tx.walletTransaction.updateMany({
+    where: { id: transaction.id, status: WalletTransactionStatus.PENDING },
+    data: { status: WalletTransactionStatus.SUCCESSFUL, completedAt: new Date() },
+  });
+  if (changed.count !== 1) return { released: false as const, reason: "not_pending" as const };
+
+  await tx.wallet.update({
+    where: { teacherId: transaction.teacherId },
+    data: { availableBalance: { increment: transaction.netAmount }, totalEarned: { increment: transaction.netAmount } },
+  });
+  const pending = teacherPendingAccount(transaction.teacherId);
+  const available = teacherAvailableAccount(transaction.teacherId);
+  await postLedger(tx, transaction.id, `Lesson #${input.bookingId} completed: earnings released`, [
+    { code: pending.code, label: pending.label, type: pending.type, debit: transaction.netAmount, credit: BigInt(0) },
+    { code: available.code, label: available.label, type: available.type, debit: BigInt(0), credit: transaction.netAmount },
+  ]);
+  return { released: true as const };
+}
+
+/** Cancels held earnings when a paid lesson is cancelled before it is completed. */
+export async function reverseLessonEarning(tx: TransactionClient, input: { bookingId: number }) {
+  const transaction = await findLessonEarning(tx, input.bookingId);
+  if (!transaction || transaction.status !== WalletTransactionStatus.PENDING || !transaction.teacherId) {
+    return { reversed: false as const, reason: "not_pending" as const };
+  }
+  const changed = await tx.walletTransaction.updateMany({
+    where: { id: transaction.id, status: WalletTransactionStatus.PENDING },
+    data: {
+      status: WalletTransactionStatus.FAILED,
+      failureMessage: "The lesson was cancelled before completion.",
+      completedAt: new Date(),
+    },
+  });
+  if (changed.count !== 1) return { reversed: false as const, reason: "not_pending" as const };
+
+  const pending = teacherPendingAccount(transaction.teacherId);
+  await postLedger(tx, transaction.id, `Lesson #${input.bookingId} cancelled: held earnings reversed`, [
+    { code: pending.code, label: pending.label, type: pending.type, debit: transaction.netAmount, credit: BigInt(0) },
+    { code: "TEACHER_COMPENSATION_EXPENSE", label: "Teacher compensation expense", type: LedgerAccountType.EXPENSE, debit: BigInt(0), credit: transaction.netAmount },
+  ]);
+  return { reversed: true as const };
 }
 
 export async function syncWalletTransaction(transactionId: string) {

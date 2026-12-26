@@ -9,7 +9,8 @@ import {
   validateBookingWindow,
   validateRescheduleNotice,
 } from "@/app/lib/booking-service";
-import { refundLessonCreditForBooking } from "@/app/lib/subscription-service";
+import { settleBookingCancellation } from "@/app/lib/booking-cancellation";
+import { releaseLessonEarning } from "@/app/lib/wallet-service";
 import { z } from "zod";
 
 const bookingUpdateSchema = z.object({
@@ -292,10 +293,10 @@ async function handlePATCH(
           data: { ...data, scheduledAt: newStart },
         });
         if (row.status === "cancelled") {
-          await refundLessonCreditForBooking(tx, {
-            studentId: booking.studentId,
-            bookingId,
-          });
+          await settleBookingCancellation(tx, booking, user.role);
+        }
+        if (row.status === "completed") {
+          await releaseLessonEarning(tx, { bookingId });
         }
         return row;
       });
@@ -314,10 +315,10 @@ async function handlePATCH(
           data,
         });
         if (row.status === "cancelled") {
-          await refundLessonCreditForBooking(tx, {
-            studentId: booking.studentId,
-            bookingId,
-          });
+          await settleBookingCancellation(tx, booking, user.role);
+        }
+        if (row.status === "completed") {
+          await releaseLessonEarning(tx, { bookingId });
         }
         return row;
       });
@@ -386,10 +387,7 @@ async function handleDELETE(
         where: { id: bookingId },
         data: { status: "cancelled" },
       });
-      await refundLessonCreditForBooking(tx, {
-        studentId: booking.studentId,
-        bookingId,
-      });
+      await settleBookingCancellation(tx, booking, user.role);
     });
 
     return NextResponse.json({ message: "Booking cancelled" });
