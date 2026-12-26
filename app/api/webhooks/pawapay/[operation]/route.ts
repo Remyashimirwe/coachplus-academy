@@ -7,6 +7,7 @@ import {
   type PawaPayCallbackOperation,
 } from "@/app/lib/pawapay-webhook-payload";
 import { reconcilePawaPayWalletCallback } from "@/app/lib/wallet-service";
+import { applyRefundCallback } from "@/app/lib/refund-service";
 
 type RouteContext = { params: Promise<{ operation: string }> };
 
@@ -24,7 +25,9 @@ export async function GET(_request: Request, { params }: RouteContext) {
     ready: true,
     note: operation === "deposits" || operation === "payouts"
       ? "Callbacks are verified against PawaPay and update matching CoachPlus wallet transactions."
-      : "Callbacks are verified against PawaPay; CoachPlus does not yet store or apply this operation to its ledger.",
+      : operation === "refunds"
+        ? "Callbacks are verified against PawaPay and update matching CoachPlus refund requests."
+        : "Callbacks are verified against PawaPay; CoachPlus does not yet store or apply this operation to its ledger.",
   });
 }
 
@@ -55,8 +58,12 @@ async function handlePOST(request: Request, { params }: RouteContext) {
       return NextResponse.json({ received: true, verified: true, ...result });
     }
 
-    const transactionType = operation === "refunds" ? "REFUND" : "CHECKOUT";
-    const statusPayload = await getPawaTransactionStatus(transactionType, pawaPayId);
+    if (operation === "refunds") {
+      const result = await applyRefundCallback(pawaPayId);
+      return NextResponse.json({ received: true, verified: true, ...result, ledgerUpdated: result.matched });
+    }
+
+    const statusPayload = await getPawaTransactionStatus("CHECKOUT", pawaPayId);
     const status = typeof statusPayload.status === "string" ? statusPayload.status : "UNKNOWN";
     if (status === "NOT_FOUND" || status === "UNKNOWN") {
       return NextResponse.json({ message: "PawaPay could not confirm the callback transaction." }, { status: 502 });

@@ -774,6 +774,46 @@ model LessonCreditTransaction {
   @@index([studentId, reference])
 }
 
+// ── Monetary refund requests (admin approval required) ───────────────
+
+model RefundRequest {
+  id                  Int      @id @default(autoincrement())
+  studentId           Int
+  bookingId           Int
+  // The successful PLATFORM_DEPOSIT being refunded.
+  walletTransactionId String
+  amount              BigInt   // minor units, at most the original deposit
+  currency            String   @db.VarChar(3)
+  reason              String
+  // "requested" | "approved" | "rejected" | "processing" | "completed" | "failed"
+  status              String   @default("requested")
+  decisionNote        String   @default("")
+  decidedByUserId     Int?
+  // refundId sent to PawaPay; stored before the call so a lost response can be reconciled.
+  pawaRefundId        String?  @unique
+  pawaStatus          String?
+  failureMessage      String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  events              RefundRequestEvent[]
+
+  @@index([studentId, status])
+  @@index([status, createdAt])
+  @@index([walletTransactionId])
+}
+
+model RefundRequestEvent {
+  id              Int           @id @default(autoincrement())
+  refundRequestId Int
+  refundRequest   RefundRequest @relation(fields: [refundRequestId], references: [id], onDelete: Restrict)
+  actorUserId     Int?
+  action          String        // "requested" | "approved" | "rejected" | "refund_started" | "refund_completed" | "refund_failed" | ...
+  detail          String        @default("")
+  createdAt       DateTime      @default(now())
+
+  @@index([refundRequestId, createdAt])
+}
+
 // ── Withdrawals / Payouts (Milestone 8) ──────────────────────────────
 
 model Withdrawal {

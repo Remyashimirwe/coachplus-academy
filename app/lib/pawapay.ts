@@ -179,6 +179,28 @@ export async function initiatePayout(input: {
   });
 }
 
+/**
+ * Starts a refund of a completed deposit. Verified against PawaPay v2 docs:
+ * POST /v2/refunds with refundId + depositId, optional amount/currency for a
+ * partial refund. `refundId` must be stored by the caller before this call.
+ */
+export async function initiateRefund(input: {
+  refundId: string;
+  depositId: string;
+  amount: string;
+  currency: string;
+}) {
+  return requestPawaPay("/v2/refunds", {
+    method: "POST",
+    body: JSON.stringify({
+      refundId: input.refundId,
+      depositId: input.depositId,
+      amount: input.amount,
+      currency: input.currency,
+    }),
+  });
+}
+
 export async function getPawaTransactionStatus(type: "PLATFORM_DEPOSIT" | "TEACHER_WITHDRAWAL" | "REFUND" | "CHECKOUT", pawaPayId: string) {
   const resource = {
     PLATFORM_DEPOSIT: "deposits",
