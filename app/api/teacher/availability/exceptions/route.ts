@@ -11,6 +11,44 @@ const exceptionSchema = z.object({
 });
 
 /**
+ * GET /api/teacher/availability/exceptions
+ * List the signed-in teacher's upcoming date-specific exceptions.
+ */
+async function handleGET(request: Request) {
+  try {
+    const user = await getUserFromRequest(request);
+    if (!user || user.role !== "TEACHER") {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    const teacher = await prisma.teacher.findUnique({ where: { userId: user.id } });
+    if (!teacher) {
+      return NextResponse.json({ message: "Teacher not found" }, { status: 404 });
+    }
+
+    const startOfToday = new Date();
+    startOfToday.setUTCHours(0, 0, 0, 0);
+    const exceptions = await prisma.availabilityException.findMany({
+      where: { teacherId: teacher.id, date: { gte: startOfToday } },
+      orderBy: { date: "asc" },
+      take: 200,
+    });
+
+    return NextResponse.json({
+      exceptions: exceptions.map((e) => ({
+        id: e.id,
+        date: e.date,
+        reason: e.reason,
+        isBlocked: e.isBlocked,
+      })),
+    });
+  } catch (error) {
+    console.error("Availability exception GET error:", error);
+    return NextResponse.json({ message: "Failed to load exceptions" }, { status: 500 });
+  }
+}
+
+/**
  * POST /api/teacher/availability/exceptions
  * Add a date-specific availability exception (blocked date or break).
  */
@@ -92,6 +130,10 @@ async function handleDELETE(request: Request) {
   }
 }
 
+export const GET = withApiObservability(
+  "GET /api/teacher/availability/exceptions",
+  handleGET,
+);
 export const POST = withApiObservability(
   "POST /api/teacher/availability/exceptions",
   handlePOST,

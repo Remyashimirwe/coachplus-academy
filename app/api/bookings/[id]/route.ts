@@ -2,12 +2,18 @@ import { withApiObservability } from "@/app/lib/api-observability";
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
+import {
+  findConflictingBooking,
+  isWithinTutorAvailability,
+  validateBookingWindow,
+} from "@/app/lib/booking-service";
 import { z } from "zod";
 
 const bookingUpdateSchema = z.object({
   status: z.enum(["pending", "confirmed", "cancelled", "completed"]).optional(),
   joinUrl: z.string().url().optional(),
   attended: z.boolean().optional(),
+  scheduledAt: z.string().datetime().optional(),
 });
 
 /**
@@ -129,7 +135,8 @@ async function handlePATCH(
     if (
       parsed.data.status === undefined &&
       parsed.data.joinUrl === undefined &&
-      parsed.data.attended === undefined
+      parsed.data.attended === undefined &&
+      parsed.data.scheduledAt === undefined
     ) {
       return NextResponse.json({ message: "No changes provided" }, { status: 400 });
     }
@@ -198,16 +205,93 @@ async function handlePATCH(
       data.attended = parsed.data.attended;
     }
 
-    const updated = await prisma.booking.update({
-      where: { id: bookingId },
-      data,
-    });
+    let updated;
+    if (parsed.data.scheduledAt !== undefined) {
+      if (booking.status !== "pending" && booking.status !== "confirmed") {
+        return NextResponse.json(
+          { message: "Only upcoming lessons can be rescheduled." },
+          { status: 409 },
+        );
+      }
+      const newStart = new Date(parsed.data.scheduledAt);
+      const windowError = validateBookingWindow(newStart, new Date(), booking.timezone);
+      if (windowError) {
+        return NextResponse.json({ message: windowError }, { status: 400 });
+      }
+
+      const tutor = await prisma.teacher.findUnique({
+        where: { id: booking.teacherId },
+        include: {
+          availabilities: true,
+          availabilityExceptions: true,
+        },
+      });
+      if (!tutor || tutor.isFired) {
+        return NextResponse.json({ message: "Teacher not found" }, { status: 404 });
+      }
+
+      const availability = isWithinTutorAvailability({
+        scheduledAt: newStart,
+        durationMinutes: booking.durationMinutes,
+        timezone: booking.timezone,
+        slots: tutor.availabilities,
+        exceptions: tutor.availabilityExceptions,
+      });
+      if (!availability.allowed) {
+        return NextResponse.json(
+          { message: availability.reason, code: availability.code },
+          { status: 409 },
+        );
+      }
+
+      const lookbackMs = 480 * 60_000;
+      const result = await prisma.$transaction(async (tx) => {
+        // Same per-teacher lock as booking creation, so reschedules and new
+        // bookings cannot both claim the same slot.
+        await tx.$queryRaw`SELECT id FROM "Teacher" WHERE id = ${booking.teacherId} FOR UPDATE`;
+
+        const existing = await tx.booking.findMany({
+          where: {
+            teacherId: booking.teacherId,
+            id: { not: bookingId },
+            status: { in: ["pending", "confirmed"] },
+            scheduledAt: {
+              gte: new Date(newStart.getTime() - lookbackMs),
+              lt: new Date(newStart.getTime() + booking.durationMinutes * 60_000),
+            },
+          },
+          select: { id: true, scheduledAt: true, durationMinutes: true },
+        });
+        if (findConflictingBooking(newStart, booking.durationMinutes, existing)) {
+          return null;
+        }
+
+        return tx.booking.update({
+          where: { id: bookingId },
+          data: { ...data, scheduledAt: newStart },
+        });
+      });
+
+      if (!result) {
+        return NextResponse.json(
+          { message: "This time slot is already booked. Please choose another time." },
+          { status: 409 },
+        );
+      }
+      updated = result;
+    } else {
+      updated = await prisma.booking.update({
+        where: { id: bookingId },
+        data,
+      });
+    }
 
     return NextResponse.json({
       id: updated.id,
       status: updated.status,
       joinUrl: updated.joinUrl,
       attended: updated.attended,
+      scheduledAt: updated.scheduledAt,
       message: "Booking updated successfully",
     });
   } catch (error) {
