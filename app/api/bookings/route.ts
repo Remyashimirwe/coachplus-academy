@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
 import {
+  BOOKING_BUFFER_MINUTES,
   BookingServiceError,
   findConflictingBooking,
   isWithinTutorAvailability,
@@ -256,7 +257,10 @@ async function handlePOST(request: Request) {
           status: { in: ["pending", "confirmed"] },
           scheduledAt: {
             gte: new Date(scheduledAt.getTime() - lookbackMs),
-            lt: new Date(scheduledAt.getTime() + durationMinutes * 60_000),
+            lt: new Date(
+              scheduledAt.getTime() +
+                (durationMinutes + BOOKING_BUFFER_MINUTES) * 60_000,
+            ),
           },
         },
         select: { id: true, scheduledAt: true, durationMinutes: true },
@@ -266,6 +270,7 @@ async function handlePOST(request: Request) {
         scheduledAt,
         durationMinutes,
         existing,
+        BOOKING_BUFFER_MINUTES,
       );
       if (conflict) return { success: false as const };
 

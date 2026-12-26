@@ -3,9 +3,11 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
 import {
+  BOOKING_BUFFER_MINUTES,
   findConflictingBooking,
   isWithinTutorAvailability,
   validateBookingWindow,
+  validateRescheduleNotice,
 } from "@/app/lib/booking-service";
 import { z } from "zod";
 
@@ -213,6 +215,14 @@ async function handlePATCH(
           { status: 409 },
         );
       }
+      const noticeError = validateRescheduleNotice(
+        booking.scheduledAt,
+        user.role,
+      );
+      if (noticeError) {
+        return NextResponse.json({ message: noticeError }, { status: 409 });
+      }
+
       const newStart = new Date(parsed.data.scheduledAt);
       const windowError = validateBookingWindow(newStart, new Date(), booking.timezone);
       if (windowError) {
@@ -257,12 +267,22 @@ async function handlePATCH(
             status: { in: ["pending", "confirmed"] },
             scheduledAt: {
               gte: new Date(newStart.getTime() - lookbackMs),
-              lt: new Date(newStart.getTime() + booking.durationMinutes * 60_000),
+              lt: new Date(
+                newStart.getTime() +
+                  (booking.durationMinutes + BOOKING_BUFFER_MINUTES) * 60_000,
+              ),
             },
           },
           select: { id: true, scheduledAt: true, durationMinutes: true },
         });
-        if (findConflictingBooking(newStart, booking.durationMinutes, existing)) {
+        if (
+          findConflictingBooking(
+            newStart,
+            booking.durationMinutes,
+            existing,
+            BOOKING_BUFFER_MINUTES,
+          )
+        ) {
           return null;
         }
 

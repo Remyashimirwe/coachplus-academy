@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  BOOKING_BUFFER_MINUTES,
   BookingServiceError,
   findConflictingBooking,
   isWithinTutorAvailability,
   parseClockMinutes,
   resolveBookingPrice,
   validateBookingWindow,
+  validateRescheduleNotice,
 } from "../app/lib/booking-service.ts";
 
 test("derives booking price and duration from the tutor profile", () => {
@@ -111,6 +113,44 @@ test("enforces tutor weekly availability and blocked dates in the tutor timezone
   });
   assert.equal(blocked.allowed, false);
   assert.equal(blocked.code, "DATE_BLOCKED");
+});
+
+test("keeps a buffer between back-to-back lessons", () => {
+  const existing = [
+    {
+      id: 1,
+      scheduledAt: new Date("2026-12-28T15:00:00.000Z"),
+      durationMinutes: 50,
+    },
+  ];
+  const buffered = (start) =>
+    findConflictingBooking(
+      new Date(start),
+      50,
+      existing,
+      BOOKING_BUFFER_MINUTES,
+    )?.id ?? null;
+
+  assert.equal(BOOKING_BUFFER_MINUTES, 10);
+  // Existing lesson: 15:00–15:50. Ten minutes must stay free on each side.
+  assert.equal(buffered("2026-12-28T14:00:00.000Z"), null);
+  assert.equal(buffered("2026-12-28T14:01:00.000Z"), 1);
+  assert.equal(buffered("2026-12-28T15:55:00.000Z"), 1);
+  assert.equal(buffered("2026-12-28T16:00:00.000Z"), null);
+});
+
+test("enforces a 12 hour notice window for student reschedules only", () => {
+  const now = new Date("2026-12-28T08:00:00.000Z");
+  const soon = new Date("2026-12-28T15:00:00.000Z");
+  const later = new Date("2026-12-29T09:00:00.000Z");
+
+  assert.match(
+    validateRescheduleNotice(soon, "STUDENT", now) ?? "",
+    /12 hours/,
+  );
+  assert.equal(validateRescheduleNotice(later, "STUDENT", now), null);
+  assert.equal(validateRescheduleNotice(soon, "TEACHER", now), null);
+  assert.equal(validateRescheduleNotice(soon, "ADMIN", now), null);
 });
 
 test("detects overlapping pending/confirmed bookings by real duration", () => {

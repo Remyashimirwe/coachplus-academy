@@ -1,6 +1,10 @@
 export const BOOKING_MIN_LEAD_MS = 5 * 60 * 1000;
 export const BOOKING_MAX_ADVANCE_DAYS = 120;
 export const ACTIVE_BOOKING_STATUSES = ["pending", "confirmed"] as const;
+/** Break kept free before and after every lesson so tutors can reset. */
+export const BOOKING_BUFFER_MINUTES = 10;
+/** Students must reschedule at least this long before the lesson starts. */
+export const STUDENT_RESCHEDULE_MIN_NOTICE_MS = 12 * 60 * 60 * 1000;
 
 export class BookingServiceError extends Error {
   readonly status: number;
@@ -189,19 +193,41 @@ export function isWithinTutorAvailability(input: {
   return { allowed: true as const };
 }
 
-/** Finds an existing booking that overlaps [start, start + duration). */
+/**
+ * Finds an existing booking that clashes with [start, start + duration). When
+ * `bufferMinutes` is set, lessons must also leave at least that many minutes
+ * free between them.
+ */
 export function findConflictingBooking(
   start: Date,
   durationMinutes: number,
   existing: BookingSlot[],
+  bufferMinutes = 0,
 ) {
+  const bufferMs = bufferMinutes * 60_000;
   const startMs = start.getTime();
   const endMs = startMs + durationMinutes * 60_000;
   return (
     existing.find((booking) => {
       const bookingStart = booking.scheduledAt.getTime();
       const bookingEnd = bookingStart + booking.durationMinutes * 60_000;
-      return bookingStart < endMs && bookingEnd > startMs;
+      return bookingStart < endMs + bufferMs && bookingEnd + bufferMs > startMs;
     }) ?? null
   );
+}
+
+/**
+ * Students cannot move a lesson that starts within the notice window. Teachers
+ * and admins are not restricted by this rule.
+ */
+export function validateRescheduleNotice(
+  currentStart: Date,
+  role: string,
+  now = new Date(),
+) {
+  if (role !== "STUDENT") return null;
+  if (currentStart.getTime() - now.getTime() < STUDENT_RESCHEDULE_MIN_NOTICE_MS) {
+    return "Students can only reschedule a lesson at least 12 hours before it starts. Please contact your tutor.";
+  }
+  return null;
 }
