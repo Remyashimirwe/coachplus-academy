@@ -82,12 +82,15 @@ async function handlePOST(request: Request) {
         );
       }
       if (
-        booking.price > BigInt(0) &&
-        (booking.price !== BigInt(amount) ||
-          booking.currency.toUpperCase() !== currency)
+        booking.price !== BigInt(amount) ||
+        booking.currency.toUpperCase() !== currency
       ) {
         return NextResponse.json(
-          { message: "Payment amount does not match the booking total." },
+          {
+            message: "Payment amount does not match the booking total.",
+            expectedAmount: Number(booking.price),
+            expectedCurrency: booking.currency,
+          },
           { status: 400 },
         );
       }

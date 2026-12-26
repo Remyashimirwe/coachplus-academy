@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/db";
 import { withApiObservability } from "@/app/lib/api-observability";
+import { getWalletCurrency } from "@/app/lib/wallet-money";
 
 /**
  * GET /api/tutors
@@ -173,6 +174,7 @@ async function handleGET(request: Request) {
         specialties: allSpecialties,
         languages: profile.languages.map((l) => ({ name: l.name, level: l.level })),
         pricePerLesson: Number(profile.pricePerLesson),
+        currency: getWalletCurrency(),
         lessonDurationMinutes: profile.lessonDurationMinutes,
         rating: Number(profile.rating),
         reviewCount: profile.reviewCount,

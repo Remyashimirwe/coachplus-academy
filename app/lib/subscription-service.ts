@@ -101,6 +101,12 @@ async function settleBookingPayment(
   const booking = await tx.booking.findUnique({ where: { id: bookingId } });
   if (!booking) return null;
 
+  // A cancelled booking must never be revived or issued credits by a late or
+  // stray payment notification.
+  if (booking.status === "cancelled") {
+    return { bookingId: booking.id, confirmed: false, creditsIssued: 0 };
+  }
+
   const confirmed = await tx.booking.updateMany({
     where: { id: booking.id, status: "pending" },
     data: { status: "confirmed" },
@@ -118,6 +124,7 @@ async function settleBookingPayment(
     select: { id: true },
   });
 
+  let creditsIssued = 0;
   if (!existingCredit) {
     const account = await tx.lessonCreditAccount.upsert({
       where: { studentId: booking.studentId },
@@ -138,12 +145,13 @@ async function settleBookingPayment(
         description: `Lesson credit for paid booking #${booking.id}`,
       },
     });
+    creditsIssued = 1;
   }
 
   return {
     bookingId: booking.id,
     confirmed: confirmed.count === 1,
-    creditsIssued: existingCredit ? 0 : 1,
+    creditsIssued,
   };
 }
 

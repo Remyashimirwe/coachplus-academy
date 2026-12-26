@@ -232,6 +232,27 @@ test("does not activate a cancelled subscription on a late payment", async () =>
   assert.equal(tx.db.creditTransactions.length, 0);
 });
 
+test("does not confirm or credit a cancelled booking on a late payment", async () => {
+  const { state } = seedState();
+  state.bookings[0].status = "cancelled";
+  const tx = createFakeTx(state);
+
+  const result = await settleVerifiedPaymentLinks(tx, {
+    id: "wt3",
+    amount: 12000n,
+    currency: "RWF",
+    pawaPayId: "pp-3",
+    bookingId: 7,
+    subscriptionId: null,
+  });
+
+  assert.equal(result.booking.confirmed, false);
+  assert.equal(result.booking.creditsIssued, 0);
+  assert.equal(tx.db.bookings[0].status, "cancelled");
+  assert.equal(tx.db.creditAccounts.length, 0);
+  assert.equal(tx.db.creditTransactions.length, 0);
+});
+
 test("marks a failed renewal past_due and keeps pending_payment retryable", async () => {
   const { state } = seedState();
   const tx = createFakeTx(state);

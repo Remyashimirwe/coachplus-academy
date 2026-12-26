@@ -3,24 +3,34 @@ import { withApiObservability } from "@/app/lib/api-observability";
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
+import {
+  BookingServiceError,
+  findConflictingBooking,
+  isWithinTutorAvailability,
+  resolveBookingPrice,
+  validateBookingWindow,
+} from "@/app/lib/booking-service";
+import { getWalletCurrency } from "@/app/lib/wallet-money";
 import { z } from "zod";
 
 const bookingSchema = z.object({
   teacherId: z.number().int().positive(),
-  subject: z.string().min(1).max(200),
+  subject: z.string().trim().min(1).max(200).optional(),
   lessonType: z.enum(["trial", "regular"]).default("trial"),
-  price: z.number().int().nonnegative(),
-  currency: z.string().length(3).default("RWF"),
+  price: z.number().int().nonnegative().optional(),
+  currency: z.string().length(3).optional(),
   scheduledAt: z.string().datetime(),
-  durationMinutes: z.number().int().min(15).max(480).default(50),
-  timezone: z.string().default("Africa/Kigali"),
-  deliveryMode: z.enum(["Online", "Home coaching", "Physical class"]).default("Online"),
+  durationMinutes: z.number().int().min(15).max(480).optional(),
+  timezone: z.string().min(1).max(64).default("Africa/Kigali"),
+  deliveryMode: z
+    .enum(["Online", "Home coaching", "Physical class"])
+    .default("Online"),
 });
 
 /**
  * GET /api/bookings
- * List bookings. Students see their own; teachers see bookings for their lessons.
- * Query: ?studentId=, ?teacherId=, ?status=, ?upcoming=
+ * List bookings. Students see their own; teachers see bookings for their
+ * lessons. Query: ?studentId=, ?teacherId=, ?status=, ?upcoming=
  */
 async function handleGET(request: Request) {
   try {
@@ -48,15 +58,17 @@ async function handleGET(request: Request) {
     }
 
     if (studentIdRaw && user.role !== "STUDENT") {
-      where.studentId = Number.parseInt(studentIdRaw, 10);
+      const studentId = Number.parseInt(studentIdRaw, 10);
+      if (Number.isFinite(studentId) && studentId > 0) where.studentId = studentId;
     }
     if (teacherIdRaw && user.role !== "TEACHER") {
-      where.teacherId = Number.parseInt(teacherIdRaw, 10);
+      const teacherId = Number.parseInt(teacherIdRaw, 10);
+      if (Number.isFinite(teacherId) && teacherId > 0) where.teacherId = teacherId;
     }
     if (status) where.status = status;
     if (upcoming) {
       where.scheduledAt = { gte: new Date() };
-      where.status = "confirmed";
+      if (!status) where.status = "confirmed";
     }
 
     const bookings = await prisma.booking.findMany({
@@ -64,9 +76,14 @@ async function handleGET(request: Request) {
       include: {
         student: { include: { user: { select: { name: true, email: true, image: true } } } },
         teacher: { include: { user: { select: { name: true, image: true } } } },
+        walletTransactions: {
+          select: { status: true, pawaPayStatus: true },
+          orderBy: { createdAt: "desc" },
+          take: 1,
+        },
       },
       orderBy: { scheduledAt: "asc" },
-      take: 50,
+      take: 100,
     });
 
     return NextResponse.json({
@@ -81,6 +98,7 @@ async function handleGET(request: Request) {
         subject: b.subject,
         lessonType: b.lessonType,
         status: b.status,
+        paymentStatus: b.walletTransactions[0]?.status ?? null,
         price: Number(b.price),
         currency: b.currency,
         scheduledAt: b.scheduledAt,
@@ -102,9 +120,11 @@ async function handleGET(request: Request) {
  * POST /api/bookings
  * Create a new lesson booking (student only).
  *
- * Double-booking prevention: runs inside a Prisma transaction that checks
- * whether the teacher already has a confirmed booking overlapping the
- * requested slot before inserting.
+ * The server derives the price, currency and duration from the tutor's
+ * profile, validates the requested slot against the tutor's availability and
+ * blocked dates, and rejects overlapping pending/confirmed bookings. Bookings
+ * are always created `pending`; only a verified payment (settled by the
+ * payments webhook/verify route) can confirm them.
  */
 async function handlePOST(request: Request) {
   try {
@@ -127,67 +147,143 @@ async function handlePOST(request: Request) {
       return NextResponse.json({ message: "Student profile not found" }, { status: 404 });
     }
 
-    const teacher = await prisma.teacher.findUnique({ where: { id: parsed.data.teacherId } });
-    if (!teacher || teacher.isFired) {
+    const teacher = await prisma.teacher.findUnique({
+      where: { id: parsed.data.teacherId },
+      include: {
+        user: { select: { email: true } },
+        tutorProfile: {
+          select: { pricePerLesson: true, lessonDurationMinutes: true },
+        },
+        availabilities: { orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }] },
+        availabilityExceptions: true,
+      },
+    });
+    if (!teacher || teacher.isFired || !teacher.tutorProfile) {
       return NextResponse.json({ message: "Teacher not found" }, { status: 404 });
     }
 
-    const scheduledAt = new Date(parsed.data.scheduledAt);
-    const endAt = new Date(
-      scheduledAt.getTime() + parsed.data.durationMinutes * 60_000,
-    );
+    const approvedApplication = await prisma.teacherApplication.findFirst({
+      where: { status: "approved", email: teacher.user.email },
+      select: { id: true },
+    });
+    if (!approvedApplication) {
+      return NextResponse.json({ message: "Teacher not found" }, { status: 404 });
+    }
 
-    // Double-booking prevention: check for overlapping confirmed bookings
-    // for the same teacher in a transaction.
+    const walletCurrency = getWalletCurrency();
+    if (
+      parsed.data.currency &&
+      parsed.data.currency.toUpperCase() !== walletCurrency
+    ) {
+      return NextResponse.json(
+        {
+          message: `Lessons are billed in ${walletCurrency}.`,
+          expectedCurrency: walletCurrency,
+        },
+        { status: 400 },
+      );
+    }
+
+    let pricing: ReturnType<typeof resolveBookingPrice>;
+    try {
+      pricing = resolveBookingPrice(teacher.tutorProfile, walletCurrency);
+    } catch (error) {
+      if (error instanceof BookingServiceError) {
+        return NextResponse.json(
+          { message: error.message },
+          { status: error.status },
+        );
+      }
+      throw error;
+    }
+
+    if (
+      parsed.data.price !== undefined &&
+      parsed.data.price > 0 &&
+      BigInt(parsed.data.price) !== pricing.price
+    ) {
+      return NextResponse.json(
+        {
+          message: "Lesson price does not match the tutor's current rate.",
+          expectedPrice: Number(pricing.price),
+          expectedCurrency: pricing.currency,
+        },
+        { status: 400 },
+      );
+    }
+
+    const durationMinutes =
+      parsed.data.durationMinutes ?? pricing.durationMinutes;
+    const timezone = parsed.data.timezone;
+    const scheduledAt = new Date(parsed.data.scheduledAt);
+
+    const windowError = validateBookingWindow(scheduledAt, new Date(), timezone);
+    if (windowError) {
+      return NextResponse.json({ message: windowError }, { status: 400 });
+    }
+
+    const availability = isWithinTutorAvailability({
+      scheduledAt,
+      durationMinutes,
+      timezone,
+      slots: teacher.availabilities,
+      exceptions: teacher.availabilityExceptions,
+    });
+    if (!availability.allowed) {
+      return NextResponse.json(
+        { message: availability.reason, code: availability.code },
+        { status: 409 },
+      );
+    }
+
+    const subject =
+      parsed.data.subject?.trim() ||
+      teacher.subjects
+        .split(",")
+        .map((item) => item.trim())
+        .find(Boolean) ||
+      "Lesson";
+
+    const lookbackMs = 480 * 60_000;
     const result = await prisma.$transaction(async (tx) => {
-      const overlapping = await tx.booking.findFirst({
+      const existing = await tx.booking.findMany({
         where: {
           teacherId: parsed.data.teacherId,
-          status: "confirmed",
-          scheduledAt: { lt: endAt },
-          // Booking overlaps if: booking.start < new.end AND booking.end > new.start
-          // We compute end as scheduledAt + durationMinutes
+          status: { in: ["pending", "confirmed"] },
+          scheduledAt: {
+            gte: new Date(scheduledAt.getTime() - lookbackMs),
+            lt: new Date(scheduledAt.getTime() + durationMinutes * 60_000),
+          },
         },
+        select: { id: true, scheduledAt: true, durationMinutes: true },
       });
 
-      // We need to check each existing booking's end time too, but Prisma
-      // doesn't store end time directly. To keep this simple and safe, we
-      // reject if any confirmed booking starts within the new window or if
-      // the new slot starts within an existing booking's window (approx 2h).
-      const bufferMinutes = 120;
-      const conflict = overlapping
-        ? Math.abs(scheduledAt.getTime() - overlapping.scheduledAt.getTime()) <
-          bufferMinutes * 60_000
-        : false;
-
-      if (conflict) {
-        return { success: false, booking: null };
-      }
+      const conflict = findConflictingBooking(
+        scheduledAt,
+        durationMinutes,
+        existing,
+      );
+      if (conflict) return { success: false as const };
 
       const booking = await tx.booking.create({
         data: {
           studentId: student.id,
           teacherId: parsed.data.teacherId,
-          subject: parsed.data.subject,
+          subject,
           lessonType: parsed.data.lessonType,
           status: "pending", // Pending until payment verified
-          price: BigInt(parsed.data.price),
-          currency: parsed.data.currency,
+          price: pricing.price,
+          currency: pricing.currency,
           scheduledAt,
-          durationMinutes: parsed.data.durationMinutes,
-          timezone: parsed.data.timezone,
+          durationMinutes,
+          timezone,
           deliveryMode: parsed.data.deliveryMode,
         },
-        include: {
-          student: { include: { user: { select: { name: true, email: true } } } },
-          teacher: { include: { user: { select: { name: true } } } },
-        },
       });
-
-      return { success: true, booking };
+      return { success: true as const, booking };
     });
 
-    if (!result.success || !result.booking) {
+    if (!result.success) {
       return NextResponse.json(
         { message: "This time slot is already booked. Please choose another time." },
         { status: 409 },
@@ -195,22 +291,32 @@ async function handlePOST(request: Request) {
     }
 
     const b = result.booking;
-    return NextResponse.json({
-      id: b.id,
-      studentId: b.studentId,
-      teacherId: b.teacherId,
-      subject: b.subject,
-      lessonType: b.lessonType,
-      status: b.status,
-      price: Number(b.price),
-      currency: b.currency,
-      scheduledAt: b.scheduledAt,
-      durationMinutes: b.durationMinutes,
-      deliveryMode: b.deliveryMode,
-      message: "Booking request created. Awaiting payment confirmation.",
-    });
+    return NextResponse.json(
+      {
+        id: b.id,
+        studentId: b.studentId,
+        teacherId: b.teacherId,
+        subject: b.subject,
+        lessonType: b.lessonType,
+        status: b.status,
+        price: Number(b.price),
+        currency: b.currency,
+        scheduledAt: b.scheduledAt,
+        durationMinutes: b.durationMinutes,
+        timezone: b.timezone,
+        deliveryMode: b.deliveryMode,
+        message: "Booking created. Complete payment to confirm your lesson.",
+      },
+      { status: 201 },
+    );
   } catch (error) {
     console.error("Booking POST error:", error);
+    if (error instanceof BookingServiceError) {
+      return NextResponse.json(
+        { message: error.message },
+        { status: error.status },
+      );
+    }
     return NextResponse.json({ message: "Failed to create booking" }, { status: 500 });
   }
 }

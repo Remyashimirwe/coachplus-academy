@@ -81,7 +81,9 @@ async function handleGET(
 
 /**
  * PATCH /api/bookings/:id
- * Update booking status (confirm after payment, cancel, complete).
+ * Update booking state. Bookings can only become `confirmed` after a verified
+ * payment settles them, so manual confirmation is rejected. Teachers can mark
+ * confirmed lessons complete; both sides can cancel their own bookings.
  */
 async function handlePATCH(
   request: Request,
@@ -107,6 +109,14 @@ async function handlePATCH(
     const student = await prisma.student.findUnique({ where: { userId: user.id } });
     const teacher = await prisma.teacher.findUnique({ where: { userId: user.id } });
 
+    const isAdmin = user.role === "ADMIN";
+    const isStudentOwner = Boolean(student && booking.studentId === student.id);
+    const isTeacherOwner = Boolean(teacher && booking.teacherId === teacher.id);
+
+    if (!isStudentOwner && !isTeacherOwner && !isAdmin) {
+      return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+    }
+
     const body = await request.json();
     const parsed = bookingUpdateSchema.safeParse(body);
     if (!parsed.success) {
@@ -116,51 +126,81 @@ async function handlePATCH(
       );
     }
 
+    if (
+      parsed.data.status === undefined &&
+      parsed.data.joinUrl === undefined &&
+      parsed.data.attended === undefined
+    ) {
+      return NextResponse.json({ message: "No changes provided" }, { status: 400 });
+    }
+
     const data: Record<string, unknown> = {};
 
     if (parsed.data.status !== undefined) {
       const newStatus = parsed.data.status;
       if (newStatus === "confirmed") {
-        if (user.role !== "TEACHER" && user.role !== "ADMIN") {
+        return NextResponse.json(
+          {
+            message:
+              "Bookings are confirmed automatically once payment is verified.",
+            code: "PAYMENT_REQUIRED",
+          },
+          { status: 409 },
+        );
+      }
+      if (newStatus === "pending") {
+        return NextResponse.json(
+          { message: "A booking cannot be moved back to pending." },
+          { status: 409 },
+        );
+      }
+      if (newStatus === "cancelled") {
+        if (booking.status !== "pending" && booking.status !== "confirmed") {
           return NextResponse.json(
-            { message: "Only teachers can confirm bookings" },
-            { status: 403 },
+            { message: "This lesson can no longer be cancelled." },
+            { status: 409 },
           );
         }
-        if (teacher && booking.teacherId !== teacher.id && user.role !== "ADMIN") {
-          return NextResponse.json({ message: "Forbidden" }, { status: 403 });
-        }
-      } else if (newStatus === "cancelled") {
-        if (user.role === "STUDENT") {
-          if (!student || booking.studentId !== student.id) {
-            return NextResponse.json({ message: "Forbidden" }, { status: 403 });
-          }
-        } else if (user.role === "TEACHER") {
-          if (!teacher || booking.teacherId !== teacher.id) {
-            return NextResponse.json({ message: "Forbidden" }, { status: 403 });
-          }
-        }
-      } else if (newStatus === "completed") {
-        if (user.role !== "TEACHER" && user.role !== "ADMIN") {
+      }
+      if (newStatus === "completed") {
+        if (!isTeacherOwner && !isAdmin) {
           return NextResponse.json(
             { message: "Only teachers can mark lessons complete" },
             { status: 403 },
+          );
+        }
+        if (booking.status !== "confirmed") {
+          return NextResponse.json(
+            { message: "Only paid, confirmed lessons can be marked complete." },
+            { status: 409 },
           );
         }
       }
       data.status = newStatus;
     }
 
-    if (parsed.data.joinUrl !== undefined) data.joinUrl = parsed.data.joinUrl;
-    if (parsed.data.attended !== undefined) data.attended = parsed.data.attended;
+    if (parsed.data.joinUrl !== undefined) {
+      if (!isTeacherOwner && !isAdmin) {
+        return NextResponse.json(
+          { message: "Only the teacher can add the lesson link." },
+          { status: 403 },
+        );
+      }
+      data.joinUrl = parsed.data.joinUrl;
+    }
+    if (parsed.data.attended !== undefined) {
+      if (!isTeacherOwner && !isAdmin) {
+        return NextResponse.json(
+          { message: "Only the teacher can update attendance." },
+          { status: 403 },
+        );
+      }
+      data.attended = parsed.data.attended;
+    }
 
     const updated = await prisma.booking.update({
       where: { id: bookingId },
       data,
-      include: {
-        student: { include: { user: { select: { name: true } } } },
-        teacher: { include: { user: { select: { name: true } } } },
-      },
     });
 
     return NextResponse.json({
@@ -211,6 +251,13 @@ async function handleDELETE(
 
     if (!isOwnBooking) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+    }
+
+    if (booking.status !== "pending" && booking.status !== "confirmed") {
+      return NextResponse.json(
+        { message: "This lesson can no longer be cancelled." },
+        { status: 409 },
+      );
     }
 
     await prisma.booking.update({

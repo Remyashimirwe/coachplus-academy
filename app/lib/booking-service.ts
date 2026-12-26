@@ -1,0 +1,207 @@
+export const BOOKING_MIN_LEAD_MS = 5 * 60 * 1000;
+export const BOOKING_MAX_ADVANCE_DAYS = 120;
+export const ACTIVE_BOOKING_STATUSES = ["pending", "confirmed"] as const;
+
+export class BookingServiceError extends Error {
+  readonly status: number;
+  readonly extra?: Record<string, unknown>;
+
+  constructor(message: string, status = 400, extra?: Record<string, unknown>) {
+    super(message);
+    this.name = "BookingServiceError";
+    this.status = status;
+    this.extra = extra;
+  }
+}
+
+export interface WeeklyAvailabilitySlot {
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  isActive?: boolean;
+}
+
+export interface AvailabilityExceptionSlot {
+  date: Date;
+  isBlocked: boolean;
+}
+
+export interface BookingSlot {
+  id?: number;
+  scheduledAt: Date;
+  durationMinutes: number;
+}
+
+export interface TutorPricingProfile {
+  pricePerLesson: bigint;
+  lessonDurationMinutes: number;
+}
+
+/** Server-authoritative booking price and currency for a tutor. */
+export function resolveBookingPrice(
+  profile: TutorPricingProfile | null | undefined,
+  currency: string,
+) {
+  if (!profile) {
+    throw new BookingServiceError(
+      "This tutor is not accepting bookings right now.",
+      404,
+    );
+  }
+  if (profile.pricePerLesson <= BigInt(0)) {
+    throw new BookingServiceError(
+      "This tutor has not set a lesson price yet.",
+      409,
+    );
+  }
+  return {
+    price: profile.pricePerLesson,
+    currency: currency.toUpperCase(),
+    durationMinutes: profile.lessonDurationMinutes,
+  };
+}
+
+/** Parses "HH:mm" into minutes since midnight. */
+export function parseClockMinutes(value: string): number | null {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(value.trim());
+  if (!match) return null;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours < 0 || hours > 24 || minutes < 0 || minutes > 59) return null;
+  if (hours === 24 && minutes > 0) return null;
+  return hours * 60 + minutes;
+}
+
+export function validateBookingWindow(
+  scheduledAt: Date,
+  now = new Date(),
+  timezone = "Africa/Kigali",
+) {
+  if (Number.isNaN(scheduledAt.getTime())) {
+    return "Choose a valid lesson time.";
+  }
+  if (scheduledAt.getTime() < now.getTime() + BOOKING_MIN_LEAD_MS) {
+    return "Choose a lesson time at least 5 minutes from now.";
+  }
+  const maxAdvanceMs = BOOKING_MAX_ADVANCE_DAYS * 24 * 60 * 60 * 1000;
+  if (scheduledAt.getTime() > now.getTime() + maxAdvanceMs) {
+    return `Lessons can be booked up to ${BOOKING_MAX_ADVANCE_DAYS} days in advance.`;
+  }
+  if (!isValidTimeZone(timezone)) {
+    return "Choose a valid timezone.";
+  }
+  return null;
+}
+
+function isValidTimeZone(timeZone: string) {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const WEEKDAY_INDEX: Record<string, number> = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6,
+};
+
+export function zonedDateTimeParts(date: Date, timeZone: string) {
+  const formatter = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    weekday: "short",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  const parts = formatter.formatToParts(date);
+  const get = (type: string) =>
+    parts.find((part) => part.type === type)?.value ?? "";
+  const hour = Number(get("hour")) % 24;
+  return {
+    dayOfWeek: WEEKDAY_INDEX[get("weekday")] ?? 0,
+    minutes: hour * 60 + Number(get("minute")),
+    dateKey: `${get("year")}-${get("month")}-${get("day")}`,
+  };
+}
+
+/**
+ * Checks a requested lesson slot against the tutor's recurring weekly
+ * availability and blocked date exceptions. A tutor with no active weekly
+ * slots accepts bookings at any time (their calendar is simply not configured
+ * yet); once slots exist they are enforced.
+ */
+export function isWithinTutorAvailability(input: {
+  scheduledAt: Date;
+  durationMinutes: number;
+  timezone: string;
+  slots: WeeklyAvailabilitySlot[];
+  exceptions?: AvailabilityExceptionSlot[];
+}) {
+  const { scheduledAt, durationMinutes, timezone, slots } = input;
+  const exceptions = input.exceptions ?? [];
+
+  if (!isValidTimeZone(timezone)) {
+    return { allowed: false, reason: "Choose a valid timezone." };
+  }
+
+  const parts = zonedDateTimeParts(scheduledAt, timezone);
+  const blocked = exceptions.some(
+    (exception) =>
+      exception.isBlocked &&
+      zonedDateTimeParts(exception.date, timezone).dateKey === parts.dateKey,
+  );
+  if (blocked) {
+    return {
+      allowed: false,
+      reason: "The tutor is unavailable on the selected date.",
+      code: "DATE_BLOCKED",
+    };
+  }
+
+  const activeSlots = slots.filter((slot) => slot.isActive !== false);
+  if (activeSlots.length === 0) return { allowed: true as const };
+
+  const fits = activeSlots.some((slot) => {
+    if (slot.dayOfWeek !== parts.dayOfWeek) return false;
+    const start = parseClockMinutes(slot.startTime);
+    const end = parseClockMinutes(slot.endTime);
+    if (start === null || end === null || end <= start) return false;
+    return start <= parts.minutes && parts.minutes + durationMinutes <= end;
+  });
+
+  if (!fits) {
+    return {
+      allowed: false,
+      reason: "This time is outside the tutor's available hours.",
+      code: "OUTSIDE_AVAILABILITY",
+    };
+  }
+  return { allowed: true as const };
+}
+
+/** Finds an existing booking that overlaps [start, start + duration). */
+export function findConflictingBooking(
+  start: Date,
+  durationMinutes: number,
+  existing: BookingSlot[],
+) {
+  const startMs = start.getTime();
+  const endMs = startMs + durationMinutes * 60_000;
+  return (
+    existing.find((booking) => {
+      const bookingStart = booking.scheduledAt.getTime();
+      const bookingEnd = bookingStart + booking.durationMinutes * 60_000;
+      return bookingStart < endMs && bookingEnd > startMs;
+    }) ?? null
+  );
+}
