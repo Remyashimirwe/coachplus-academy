@@ -530,6 +530,10 @@ model WalletTransaction {
   failureCode       String?
   failureMessage    String?
   description       String?
+  bookingId         Int?
+  booking           Booking?                @relation("BookingPayments", fields: [bookingId], references: [id], onDelete: SetNull)
+  subscriptionId    Int?
+  subscription      Subscription?           @relation("SubscriptionPayments", fields: [subscriptionId], references: [id], onDelete: SetNull)
   approvedAt        DateTime?               @db.Timestamptz(6)
   completedAt       DateTime?               @db.Timestamptz(6)
   createdAt         DateTime                @default(now()) @db.Timestamptz(6)
@@ -540,6 +544,8 @@ model WalletTransaction {
   @@index([teacherId, createdAt])
   @@index([status, createdAt])
   @@index([type, createdAt])
+  @@index([bookingId])
+  @@index([subscriptionId])
 }
 
 model DeveloperCommissionLedger {
@@ -656,6 +662,7 @@ model Booking {
   deliveryMode   String   @default("Online") // "Online" | "Home coaching" | "Physical class"
   joinUrl        String?  // video classroom URL
   attended       Boolean  @default(false)
+  walletTransactions WalletTransaction[] @relation("BookingPayments")
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -701,10 +708,11 @@ model Subscription {
   weeklyLessons   Int      // lessons per week
   pricePerPeriod  BigInt   // minor units per 28-day period
   currency        String   @db.VarChar(3) @default("RWF")
-  status          String   @default("active") // "active" | "paused" | "cancelled" | "expired"
+  status          String   @default("pending_payment") // "pending_payment" | "active" | "paused" | "cancelled" | "expired"
   nextBillingAt   DateTime?
-  credits         Int      @default(0) // current credit balance
+  credits         Int      @default(0) // credits granted by paid subscription cycles
   cycles          SubscriptionCycle[]
+  walletTransactions WalletTransaction[] @relation("SubscriptionPayments")
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -754,6 +762,7 @@ model LessonCreditTransaction {
 
   @@index([studentId, createdAt])
   @@index([creditAccountId])
+  @@index([studentId, reference])
 }
 
 // ── Withdrawals / Payouts (Milestone 8) ──────────────────────────────

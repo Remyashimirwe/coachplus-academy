@@ -3,13 +3,19 @@ import { withApiObservability } from "@/app/lib/api-observability";
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
+import { getWalletCurrency } from "@/app/lib/wallet-money";
+import {
+  addSubscriptionPeriod,
+  creditsForWeeklyLessons,
+  subscriptionPeriodPrice,
+} from "@/app/lib/subscription-service";
 import { z } from "zod";
 
 const subscriptionSchema = z.object({
   teacherId: z.number().int().positive(),
   weeklyLessons: z.number().int().min(1).max(14),
-  pricePerPeriod: z.number().int().nonnegative(),
-  currency: z.string().length(3).default("RWF"),
+  pricePerPeriod: z.number().int().nonnegative().optional(),
+  currency: z.string().length(3).optional(),
 });
 
 /**
@@ -121,96 +127,121 @@ async function handlePOST(request: Request) {
 
     const teacher = await prisma.teacher.findUnique({
       where: { id: parsed.data.teacherId },
-      include: { user: true },
+      include: { user: true, tutorProfile: { select: { pricePerLesson: true } } },
     });
     if (!teacher || teacher.isFired) {
       return NextResponse.json({ message: "Teacher not found" }, { status: 404 });
     }
 
-    // Check for existing active subscription to this teacher
+    const walletCurrency = getWalletCurrency();
+    const currency = (parsed.data.currency ?? walletCurrency).toUpperCase();
+    if (currency !== walletCurrency) {
+      return NextResponse.json(
+        { message: `Subscriptions are billed in ${walletCurrency}.` },
+        { status: 400 },
+      );
+    }
+
+    const unitPrice = teacher.tutorProfile?.pricePerLesson ?? BigInt(0);
+    if (unitPrice <= BigInt(0)) {
+      return NextResponse.json(
+        { message: "This tutor does not have a lesson price configured yet." },
+        { status: 400 },
+      );
+    }
+    const pricePerPeriod = subscriptionPeriodPrice(
+      unitPrice,
+      parsed.data.weeklyLessons,
+    );
+    if (
+      parsed.data.pricePerPeriod !== undefined &&
+      parsed.data.pricePerPeriod > 0 &&
+      BigInt(parsed.data.pricePerPeriod) !== pricePerPeriod
+    ) {
+      return NextResponse.json(
+        {
+          message: "Subscription price is out of date. Refresh the tutor profile and try again.",
+          pricePerPeriod: Number(pricePerPeriod),
+          currency,
+        },
+        { status: 400 },
+      );
+    }
+
     const existing = await prisma.subscription.findFirst({
       where: {
         studentId: student.id,
         teacherId: parsed.data.teacherId,
-        status: "active",
+        status: { in: ["active", "pending_payment", "paused", "past_due"] },
       },
+      orderBy: { createdAt: "desc" },
     });
     if (existing) {
+      const needsPayment =
+        existing.status === "pending_payment" || existing.status === "past_due";
       return NextResponse.json(
-        { message: "You already have an active subscription to this teacher." },
+        {
+          message: needsPayment
+            ? "You already have a subscription with this tutor awaiting payment."
+            : "You already have an active subscription to this teacher.",
+          existingSubscriptionId: existing.id,
+          existingStatus: existing.status,
+        },
         { status: 409 },
       );
     }
 
+    // Subscriptions start awaiting payment: no credits are granted until a
+    // verified PawaPay deposit settles the first cycle.
     const now = new Date();
-    const nextBilling = new Date(now);
-    nextBilling.setDate(nextBilling.getDate() + 28);
+    const periodEnd = addSubscriptionPeriod(now);
+    const creditsPerCycle = creditsForWeeklyLessons(parsed.data.weeklyLessons);
 
-    const creditsPerCycle = parsed.data.weeklyLessons * 4; // 4 weeks per 28-day cycle
-
-    const subscription = await prisma.subscription.create({
-      data: {
-        studentId: student.id,
-        teacherId: parsed.data.teacherId,
-        weeklyLessons: parsed.data.weeklyLessons,
-        pricePerPeriod: BigInt(parsed.data.pricePerPeriod),
-        currency: parsed.data.currency,
-        status: "active",
-        nextBillingAt: nextBilling,
-        credits: creditsPerCycle,
-      },
-      include: {
-        student: { include: { user: { select: { name: true } } } },
-        teacher: { include: { user: { select: { name: true } } } },
-      },
+    const subscription = await prisma.$transaction(async (tx) => {
+      const created = await tx.subscription.create({
+        data: {
+          studentId: student.id,
+          teacherId: parsed.data.teacherId,
+          weeklyLessons: parsed.data.weeklyLessons,
+          pricePerPeriod,
+          currency,
+          status: "pending_payment",
+          nextBillingAt: null,
+          credits: 0,
+        },
+      });
+      await tx.subscriptionCycle.create({
+        data: {
+          subscriptionId: created.id,
+          periodStart: now,
+          periodEnd,
+          status: "pending",
+          creditsIssued: 0,
+          amountPaid: BigInt(0),
+          currency,
+        },
+      });
+      return created;
     });
 
-    // Issue initial credits
-    await prisma.lessonCreditAccount.upsert({
-      where: { studentId: student.id },
-      update: { balance: { increment: creditsPerCycle } },
-      create: {
-        studentId: student.id,
-        balance: creditsPerCycle,
+    return NextResponse.json(
+      {
+        id: subscription.id,
+        studentId: subscription.studentId,
+        teacherId: subscription.teacherId,
+        teacherName: teacher.user.name ?? "Teacher",
+        weeklyLessons: subscription.weeklyLessons,
+        pricePerPeriod: Number(subscription.pricePerPeriod),
+        currency: subscription.currency,
+        status: subscription.status,
+        nextBillingAt: subscription.nextBillingAt,
+        credits: subscription.credits,
+        creditsPerCycle,
+        message:
+          "Subscription created. Complete payment to activate it and receive lesson credits.",
       },
-    });
-
-    await prisma.lessonCreditTransaction.create({
-      data: {
-        creditAccountId: student.id,
-        studentId: student.id,
-        type: "issued",
-        amount: creditsPerCycle,
-        reference: `subscription-${subscription.id}`,
-        description: `Initial credits for subscription to ${teacher.user.name}`,
-      },
-    });
-
-    // Create the first subscription cycle (pending payment)
-    await prisma.subscriptionCycle.create({
-      data: {
-        subscriptionId: subscription.id,
-        periodStart: now,
-        periodEnd: nextBilling,
-        status: "pending",
-        creditsIssued: creditsPerCycle,
-        amountPaid: BigInt(parsed.data.pricePerPeriod),
-        currency: parsed.data.currency,
-      },
-    });
-
-    return NextResponse.json({
-      id: subscription.id,
-      studentId: subscription.studentId,
-      teacherId: subscription.teacherId,
-      weeklyLessons: subscription.weeklyLessons,
-      pricePerPeriod: Number(subscription.pricePerPeriod),
-      currency: subscription.currency,
-      status: subscription.status,
-      nextBillingAt: subscription.nextBillingAt,
-      credits: subscription.credits,
-      message: "Subscription created. Initial credits issued. Payment required to activate.",
-    });
+      { status: 201 },
+    );
   } catch (error) {
     console.error("Subscription POST error:", error);
     return NextResponse.json({ message: "Failed to create subscription" }, { status: 500 });

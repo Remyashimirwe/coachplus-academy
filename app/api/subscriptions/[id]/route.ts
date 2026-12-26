@@ -2,10 +2,11 @@ import { withApiObservability } from "@/app/lib/api-observability";
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
+import { addSubscriptionPeriod } from "@/app/lib/subscription-service";
 import { z } from "zod";
 
 const subscriptionUpdateSchema = z.object({
-  status: z.enum(["active", "paused", "cancelled", "expired"]).optional(),
+  status: z.enum(["active", "paused", "cancelled", "expired"]),
 });
 
 /**
@@ -150,15 +151,79 @@ async function handlePATCH(
       }
     }
 
-    const updated = await prisma.subscription.update({
-      where: { id: subscriptionId },
-      data: { status: parsed.data.status },
+    const targetStatus = parsed.data.status;
+    const now = new Date();
+
+    if (targetStatus === "active") {
+      if (
+        subscription.status === "pending_payment" ||
+        subscription.status === "past_due"
+      ) {
+        return NextResponse.json(
+          {
+            message:
+              "Complete the subscription payment to activate it.",
+            code: "PAYMENT_REQUIRED",
+          },
+          { status: 409 },
+        );
+      }
+      if (subscription.status === "cancelled" || subscription.status === "expired") {
+        return NextResponse.json(
+          {
+            message:
+              "This subscription can no longer be reactivated. Start a new subscription instead.",
+          },
+          { status: 409 },
+        );
+      }
+    }
+
+    if (targetStatus === "paused") {
+      if (subscription.status === "pending_payment") {
+        return NextResponse.json(
+          { message: "Cancel the unpaid subscription instead of pausing it." },
+          { status: 409 },
+        );
+      }
+      if (subscription.status === "cancelled" || subscription.status === "expired") {
+        return NextResponse.json(
+          { message: "Only active subscriptions can be paused." },
+          { status: 409 },
+        );
+      }
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const data: { status: string; nextBillingAt?: Date } = {
+        status: targetStatus,
+      };
+      if (
+        targetStatus === "active" &&
+        (!subscription.nextBillingAt || subscription.nextBillingAt <= now)
+      ) {
+        data.nextBillingAt = addSubscriptionPeriod(now);
+      }
+
+      const result = await tx.subscription.update({
+        where: { id: subscriptionId },
+        data,
+      });
+
+      if (targetStatus === "cancelled" || targetStatus === "expired") {
+        await tx.subscriptionCycle.updateMany({
+          where: { subscriptionId, status: "pending" },
+          data: { status: "cancelled" },
+        });
+      }
+      return result;
     });
 
     return NextResponse.json({
       id: updated.id,
       status: updated.status,
-      message: `Subscription ${parsed.data.status} successfully`,
+      nextBillingAt: updated.nextBillingAt,
+      message: `Subscription ${targetStatus} successfully`,
     });
   } catch (error) {
     console.error("Subscription PATCH error:", error);
@@ -200,9 +265,15 @@ async function handleDELETE(
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 
-    await prisma.subscription.update({
-      where: { id: subscriptionId },
-      data: { status: "cancelled" },
+    await prisma.$transaction(async (tx) => {
+      await tx.subscription.update({
+        where: { id: subscriptionId },
+        data: { status: "cancelled" },
+      });
+      await tx.subscriptionCycle.updateMany({
+        where: { subscriptionId, status: "pending" },
+        data: { status: "cancelled" },
+      });
     });
 
     return NextResponse.json({ message: "Subscription cancelled" });

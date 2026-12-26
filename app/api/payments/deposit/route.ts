@@ -1,4 +1,5 @@
 import { withApiObservability } from "@/app/lib/api-observability";
+import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
@@ -7,6 +8,11 @@ import {
   initiateDeposit,
   PawaPayError,
 } from "@/app/lib/pawapay";
+import { formatPawaAmount } from "@/app/lib/wallet-money";
+import {
+  ensurePendingSubscriptionCycle,
+  markSubscriptionPaymentFailed,
+} from "@/app/lib/subscription-service";
 import { z } from "zod";
 
 const depositSchema = z.object({
@@ -16,6 +22,7 @@ const depositSchema = z.object({
   provider: z.string().min(1),
   reference: z.string().min(1),
   bookingId: z.number().int().positive().optional(),
+  subscriptionId: z.number().int().positive().optional(),
 });
 
 /**
@@ -24,9 +31,12 @@ const depositSchema = z.object({
  * Initiates a PawaPay mobile-money deposit on behalf of the authenticated user.
  *
  * Creates a WalletTransaction (PENDING) first, then calls PawaPay to initiate
- * the deposit. Returns the deposit reference so the Flutter app can poll for
- * confirmation. Production PawaPay secrets live only on this backend — never
- * in the Flutter app.
+ * the deposit. When linked to a booking or subscription the server validates
+ * ownership, state and amount before accepting the payment. Credits and
+ * entitlements are only granted later, after PawaPay confirms the payment via
+ * `/api/payments/verify` or the verified webhook.
+ *
+ * Production PawaPay secrets live only on this backend — never in Flutter.
  */
 async function handlePOST(request: Request) {
   try {
@@ -46,17 +56,14 @@ async function handlePOST(request: Request) {
       );
     }
 
-    const { amount, currency, phoneNumber, provider, reference, bookingId } =
+    const { amount, phoneNumber, provider, reference, bookingId, subscriptionId } =
       parsed.data;
+    const currency = parsed.data.currency.toUpperCase();
 
-    // Verify the booking exists and belongs to this user if provided.
+    // Verify the booking exists, belongs to this user and matches the amount.
     if (bookingId) {
       const booking = await prisma.booking.findUnique({
         where: { id: bookingId },
-        include: {
-          student: { include: { user: true } },
-          teacher: { include: { user: true } },
-        },
       });
       if (!booking) {
         return NextResponse.json({ message: "Booking not found" }, { status: 404 });
@@ -68,27 +75,126 @@ async function handlePOST(request: Request) {
       if (!isStudent && !isTeacher && user.role !== "ADMIN") {
         return NextResponse.json({ message: "Forbidden" }, { status: 403 });
       }
+      if (booking.status !== "pending") {
+        return NextResponse.json(
+          { message: "This booking is not awaiting payment." },
+          { status: 409 },
+        );
+      }
+      if (
+        booking.price > BigInt(0) &&
+        (booking.price !== BigInt(amount) ||
+          booking.currency.toUpperCase() !== currency)
+      ) {
+        return NextResponse.json(
+          { message: "Payment amount does not match the booking total." },
+          { status: 400 },
+        );
+      }
+    }
+
+    // Verify the subscription exists, belongs to this student, is payable and
+    // matches the exact recurring price. No credits are issued here.
+    let subscription:
+      | Awaited<ReturnType<typeof prisma.subscription.findUnique>>
+      | null = null;
+    if (subscriptionId) {
+      const student = await prisma.student.findUnique({ where: { userId: user.id } });
+      if (!student) {
+        return NextResponse.json({ message: "Student profile not found" }, { status: 404 });
+      }
+      subscription = await prisma.subscription.findUnique({
+        where: { id: subscriptionId },
+      });
+      if (!subscription) {
+        return NextResponse.json({ message: "Subscription not found" }, { status: 404 });
+      }
+      if (subscription.studentId !== student.id) {
+        return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+      }
+      const now = new Date();
+      const renewalDue =
+        subscription.status === "active" &&
+        subscription.nextBillingAt !== null &&
+        subscription.nextBillingAt <= now;
+      const payable =
+        subscription.status === "pending_payment" ||
+        subscription.status === "past_due" ||
+        renewalDue;
+      if (!payable) {
+        return NextResponse.json(
+          {
+            message:
+              subscription.status === "active"
+                ? "This subscription is not due for renewal yet."
+                : "This subscription cannot be paid in its current state.",
+          },
+          { status: 409 },
+        );
+      }
+      if (
+        BigInt(amount) !== subscription.pricePerPeriod ||
+        subscription.currency.toUpperCase() !== currency
+      ) {
+        return NextResponse.json(
+          {
+            message: "Payment amount does not match the subscription price.",
+            expectedAmount: Number(subscription.pricePerPeriod),
+            expectedCurrency: subscription.currency,
+          },
+          { status: 400 },
+        );
+      }
     }
 
     // Create a wallet transaction record before calling PawaPay so we can
-    // track it and update it when the webhook arrives.
+    // track it and update it when the payment is verified or webhook arrives.
     const idempotencyKey = `deposit-${reference}`;
-    const walletTransaction = await prisma.walletTransaction.create({
-      data: {
-        idempotencyKey,
-        type: "PLATFORM_DEPOSIT",
-        status: "PENDING",
-        teacherId: null,
-        createdById: user.id,
-        amount: BigInt(amount),
-        netAmount: BigInt(amount),
-        currency,
-        provider,
-        phoneNumber,
-        description: reference,
-        pawaPayStatus: "PENDING",
-      },
-    });
+    let created: {
+      walletTransaction: Awaited<ReturnType<typeof prisma.walletTransaction.create>>;
+      cycleId: number | null;
+    };
+    try {
+      created = await prisma.$transaction(async (tx) => {
+        let cycleId: number | null = null;
+        if (subscription) {
+          const cycle = await ensurePendingSubscriptionCycle(tx, subscription);
+          cycleId = cycle.id;
+        }
+        const walletTransaction = await tx.walletTransaction.create({
+          data: {
+            idempotencyKey,
+            type: "PLATFORM_DEPOSIT",
+            status: "PENDING",
+            teacherId: null,
+            createdById: user.id,
+            amount: BigInt(amount),
+            netAmount: BigInt(amount),
+            currency,
+            provider,
+            phoneNumber,
+            description: reference,
+            pawaPayStatus: "PENDING",
+            bookingId: bookingId ?? null,
+            subscriptionId: subscriptionId ?? null,
+          },
+        });
+        return { walletTransaction, cycleId };
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        return NextResponse.json(
+          { message: "This payment reference has already been used." },
+          { status: 409 },
+        );
+      }
+      throw error;
+    }
+
+    const { walletTransaction, cycleId } = created;
 
     // Call PawaPay to initiate the deposit.
     let pawaResult;
@@ -97,39 +203,82 @@ async function handlePOST(request: Request) {
         depositId: idempotencyKey,
         phoneNumber,
         provider,
-        amount: amount.toString(),
+        amount: formatPawaAmount(BigInt(amount), currency),
         currency,
         reference,
       });
     } catch (error) {
-      // Mark the transaction as failed if PawaPay rejects it.
-      await prisma.walletTransaction.update({
-        where: { id: walletTransaction.id },
-        data: {
-          status: "FAILED",
-          failureMessage: error instanceof PawaPayError ? error.message : "PawaPay initiation failed",
-          completedAt: new Date(),
-        },
+      await prisma.$transaction(async (tx) => {
+        await tx.walletTransaction.update({
+          where: { id: walletTransaction.id },
+          data: {
+            status: "FAILED",
+            failureMessage:
+              error instanceof PawaPayError
+                ? error.message
+                : "PawaPay initiation failed",
+            completedAt: new Date(),
+          },
+        });
+        if (subscriptionId) {
+          await markSubscriptionPaymentFailed(tx, { subscriptionId });
+        }
       });
       throw error;
     }
 
-    // Store the PawaPay reference on the transaction.
     const pawaPayId =
-      typeof pawaResult?.id === "string"
-        ? pawaResult.id
-        : typeof pawaResult?.depositId === "string"
-          ? pawaResult.depositId
-          : null;
+      typeof pawaResult?.depositId === "string"
+        ? pawaResult.depositId
+        : typeof pawaResult?.id === "string"
+          ? pawaResult.id
+          : idempotencyKey;
+    const pawaStatus =
+      typeof pawaResult?.status === "string" ? pawaResult.status : "PENDING";
 
-    await prisma.walletTransaction.update({
-      where: { id: walletTransaction.id },
-      data: {
-        pawaPayId,
-        providerTransactionId: typeof pawaResult?.providerTransactionId === "string"
-          ? pawaResult.providerTransactionId
-          : null,
-      },
+    if (["FAILED", "REJECTED", "CANCELLED"].includes(pawaStatus)) {
+      await prisma.$transaction(async (tx) => {
+        await tx.walletTransaction.update({
+          where: { id: walletTransaction.id },
+          data: {
+            status: "FAILED",
+            pawaPayId,
+            pawaPayStatus: pawaStatus,
+            failureMessage: "PawaPay rejected the deposit.",
+            completedAt: new Date(),
+          },
+        });
+        if (subscriptionId) {
+          await markSubscriptionPaymentFailed(tx, { subscriptionId });
+        }
+      });
+      return NextResponse.json(
+        { message: "PawaPay rejected the deposit. Please try again." },
+        { status: 502 },
+      );
+    }
+
+    // Store the PawaPay reference and move the deposit into PROCESSING so
+    // verification and webhook reconciliation can settle it.
+    await prisma.$transaction(async (tx) => {
+      await tx.walletTransaction.update({
+        where: { id: walletTransaction.id },
+        data: {
+          status: "PROCESSING",
+          pawaPayId,
+          pawaPayStatus: pawaStatus,
+          providerTransactionId:
+            typeof pawaResult?.providerTransactionId === "string"
+              ? pawaResult.providerTransactionId
+              : null,
+        },
+      });
+      if (cycleId) {
+        await tx.subscriptionCycle.update({
+          where: { id: cycleId },
+          data: { pawaPayId },
+        });
+      }
     });
 
     return NextResponse.json({
@@ -139,6 +288,8 @@ async function handlePOST(request: Request) {
       amount,
       currency,
       status: "PENDING",
+      subscriptionId: subscriptionId ?? null,
+      bookingId: bookingId ?? null,
       message: "Deposit initiated. Complete the payment on your phone.",
       walletTransactionId: walletTransaction.id,
     });

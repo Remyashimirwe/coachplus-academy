@@ -20,6 +20,10 @@ import {
   parseCommissionBasisPoints,
   parseMoneyToMinorUnits,
 } from "@/app/lib/wallet-money";
+import {
+  markSubscriptionPaymentFailed,
+  settleVerifiedPaymentLinks,
+} from "@/app/lib/subscription-service";
 
 type TransactionClient = Prisma.TransactionClient;
 
@@ -390,17 +394,27 @@ function getFailureDetails(payload: Record<string, unknown>) {
 
 async function markDepositFailed(transactionId: string, payload: Record<string, unknown>) {
   const failure = getFailureDetails(payload);
-  await prisma.walletTransaction.updateMany({
-    where: { id: transactionId, type: "PLATFORM_DEPOSIT", status: "PROCESSING" },
-    data: {
-      status: "FAILED",
-      pawaPayStatus: typeof payload.status === "string" ? payload.status : "FAILED",
-      ...(typeof payload.providerTransactionId === "string" ? { providerTransactionId: payload.providerTransactionId } : {}),
-      failureCode: failure.code,
-      failureMessage: failure.message,
-      completedAt: new Date(),
-    },
-  });
+  await prisma.$transaction(async (tx) => {
+    const transaction = await tx.walletTransaction.findUnique({
+      where: { id: transactionId },
+      select: { id: true, type: true, subscriptionId: true },
+    });
+    if (!transaction || transaction.type !== "PLATFORM_DEPOSIT") return;
+
+    const changed = await tx.walletTransaction.updateMany({
+      where: { id: transactionId, type: "PLATFORM_DEPOSIT", status: { in: ["PENDING", "PROCESSING"] } },
+      data: {
+        status: "FAILED",
+        pawaPayStatus: typeof payload.status === "string" ? payload.status : "FAILED",
+        ...(typeof payload.providerTransactionId === "string" ? { providerTransactionId: payload.providerTransactionId } : {}),
+        failureCode: failure.code,
+        failureMessage: failure.message,
+        completedAt: new Date(),
+      },
+    });
+    if (changed.count !== 1) return;
+    await markSubscriptionPaymentFailed(tx, transaction);
+  }, WALLET_TRANSACTION_OPTIONS);
 }
 
 async function markWithdrawalFailed(transactionId: string, payload: Record<string, unknown>) {
@@ -451,9 +465,17 @@ async function recordPawaStatus(transactionId: string, pawaStatus: string, paylo
   if (pawaStatus === "COMPLETED") {
     await prisma.$transaction(async (tx) => {
       const transaction = await tx.walletTransaction.findUnique({ where: { id: transactionId } });
-      if (!transaction || transaction.status !== "PROCESSING") return;
+      if (!transaction) return;
+      const settleableStatuses = transaction.type === "PLATFORM_DEPOSIT"
+        ? ["PENDING", "PROCESSING"]
+        : ["PROCESSING"];
+      if (!settleableStatuses.includes(transaction.status)) return;
       const changed = await tx.walletTransaction.updateMany({
-        where: { id: transactionId, status: "PROCESSING" },
+        where: {
+          id: transactionId,
+          type: transaction.type,
+          status: { in: settleableStatuses as ("PENDING" | "PROCESSING")[] },
+        },
         data: {
           status: "SUCCESSFUL",
           pawaPayStatus: pawaStatus,
@@ -484,6 +506,7 @@ async function recordPawaStatus(transactionId: string, pawaStatus: string, paylo
           { code: "PLATFORM_FUNDING", label: "Platform funding", type: LedgerAccountType.EQUITY, debit: BigInt(0), credit: netDeposit ? transaction.amount - transaction.developerCommissionAmount : transaction.amount },
           { code: "DEVELOPER_COMMISSION_PAYABLE", label: "Developer commission payable", type: LedgerAccountType.LIABILITY, debit: BigInt(0), credit: transaction.developerCommissionAmount },
         ]);
+        await settleVerifiedPaymentLinks(tx, transaction);
         return;
       }
 
@@ -523,26 +546,28 @@ async function recordPawaStatus(transactionId: string, pawaStatus: string, paylo
     return;
   }
 
-  if (pawaStatus === "FAILED" || pawaStatus === "REJECTED") {
-    if (payload.failureReason && typeof payload.failureReason === "object") {
-      if (await prisma.walletTransaction.findUnique({ where: { id: transactionId }, select: { type: true } }).then((item) => item?.type === "TEACHER_WITHDRAWAL")) {
-        await markWithdrawalFailed(transactionId, payload);
-      } else {
-        await markDepositFailed(transactionId, payload);
-      }
+  if (pawaStatus === "FAILED" || pawaStatus === "REJECTED" || pawaStatus === "CANCELLED") {
+    const existing = await prisma.walletTransaction.findUnique({ where: { id: transactionId }, select: { type: true } });
+    if (existing?.type === "TEACHER_WITHDRAWAL") {
+      await markWithdrawalFailed(transactionId, payload);
+    } else if (payload.failureReason && typeof payload.failureReason === "object") {
+      await markDepositFailed(transactionId, payload);
     } else {
       const normalized = { ...payload, failureReason: { failureCode: pawaStatus, failureMessage: `PawaPay reported ${pawaStatus.toLowerCase()}.` } };
-      if (await prisma.walletTransaction.findUnique({ where: { id: transactionId }, select: { type: true } }).then((item) => item?.type === "TEACHER_WITHDRAWAL")) {
-        await markWithdrawalFailed(transactionId, normalized);
-      } else {
-        await markDepositFailed(transactionId, normalized);
-      }
+      await markDepositFailed(transactionId, normalized);
     }
     return;
   }
 
+  const transaction = await prisma.walletTransaction.findUnique({
+    where: { id: transactionId },
+    select: { type: true },
+  });
+  const statusFilter = transaction?.type === "PLATFORM_DEPOSIT"
+    ? (["PENDING", "PROCESSING"] as ("PENDING" | "PROCESSING")[])
+    : (["PROCESSING"] as ("PENDING" | "PROCESSING")[]);
   await prisma.walletTransaction.updateMany({
-    where: { id: transactionId, status: "PROCESSING" },
+    where: { id: transactionId, status: { in: statusFilter } },
     data: {
       pawaPayStatus: pawaStatus,
       ...(typeof payload.providerTransactionId === "string" ? { providerTransactionId: payload.providerTransactionId } : {}),
@@ -912,7 +937,10 @@ export async function syncWalletTransaction(transactionId: string) {
   if (!transaction.pawaPayId || (transaction.type !== "PLATFORM_DEPOSIT" && transaction.type !== "TEACHER_WITHDRAWAL")) {
     throw new WalletServiceError("Only PawaPay transactions can be reconciled.", 409);
   }
-  if (transaction.status !== "PROCESSING") return transaction;
+  const syncableStatuses = transaction.type === "PLATFORM_DEPOSIT"
+    ? ["PENDING", "PROCESSING"]
+    : ["PROCESSING"];
+  if (!syncableStatuses.includes(transaction.status)) return transaction;
 
   let status: Record<string, unknown>;
   const retrySubmission = () => transaction.type === "PLATFORM_DEPOSIT"
@@ -969,7 +997,10 @@ export async function reconcilePawaPayWalletCallback(operation: "deposits" | "pa
     return { reconciled: false, status: pawaStatus };
   }
 
-  if (transaction.status === "PROCESSING") {
+  const settleableStatuses = expectedType === "PLATFORM_DEPOSIT"
+    ? ["PENDING", "PROCESSING"]
+    : ["PROCESSING"];
+  if (settleableStatuses.includes(transaction.status)) {
     await recordPawaStatus(transaction.id, pawaStatus, pawaStatusPayload);
   }
 
