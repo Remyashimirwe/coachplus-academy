@@ -160,6 +160,7 @@ async function handleGET(request: Request) {
 
       return {
         id: teacher.id.toString(),
+        userId: teacher.user.id,
         isApproved: true,
         name: teacher.user.name ?? "Teacher",
         headline: profile.headline || subjectsRaw.join(", ") || "Tutor",
