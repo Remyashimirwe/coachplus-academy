@@ -246,6 +246,10 @@ async function handlePOST(request: Request) {
 
     const lookbackMs = 480 * 60_000;
     const result = await prisma.$transaction(async (tx) => {
+      // Serialise bookings per teacher so two students cannot both pass the
+      // overlap check for the same slot.
+      await tx.$queryRaw`SELECT id FROM "Teacher" WHERE id = ${parsed.data.teacherId} FOR UPDATE`;
+
       const existing = await tx.booking.findMany({
         where: {
           teacherId: parsed.data.teacherId,

@@ -78,7 +78,12 @@ async function handleDELETE(request: Request) {
       return NextResponse.json({ message: "Teacher not found" }, { status: 404 });
     }
 
-    await prisma.availabilityException.delete({ where: { id } });
+    const removed = await prisma.availabilityException.deleteMany({
+      where: { id, teacherId: teacher.id },
+    });
+    if (removed.count === 0) {
+      return NextResponse.json({ message: "Exception not found" }, { status: 404 });
+    }
 
     return NextResponse.json({ message: "Exception removed" });
   } catch (error) {
