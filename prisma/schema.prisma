@@ -902,6 +902,7 @@ model TutorProfile {
   studentCount      Int      @default(0)
   lessonCount       Int      @default(0)
   experienceLabel   String   @default("")
+  experienceYears   Int      @default(0)
   introVideoUrl     String?
   introVideoDuration String @default("1:24")
   deliveryModes     String   @default("Online") // comma-separated: "Online,Home coaching,Physical class"

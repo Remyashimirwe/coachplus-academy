@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/db";
 import { withApiObservability } from "@/app/lib/api-observability";
 import { getWalletCurrency } from "@/app/lib/wallet-money";
+import { availableSlotsFromHours } from "@/app/lib/tutor-filters";
 
 /**
  * GET /api/tutors/:id
@@ -72,6 +73,7 @@ async function handleGET(
 
     return NextResponse.json({
       id: teacher.id.toString(),
+      userId: teacher.user.id,
       isApproved: true,
       name: teacher.user.name ?? "Teacher",
       headline: profile.headline || subjectsRaw.join(", ") || "Tutor",
@@ -93,10 +95,11 @@ async function handleGET(
       studentCount: profile.studentCount,
       lessonCount: profile.lessonCount,
       experienceLabel: profile.experienceLabel || "Teacher",
+      experienceYears: profile.experienceYears,
       isSuperTutor: profile.isSuperTutor,
       isProfessionalTutor: profile.isProfessionalTutor,
       availableDays: teacher.availableDays.split(",").filter(Boolean),
-      availableSlots: ["Morning", "Afternoon", "Evening"],
+      availableSlots: availableSlotsFromHours(teacher.availableHours),
       freeSwitchCount: profile.freeSwitchCount,
       subjects: [...subjectsRaw, ...profile.specialties.map((s) => s.name)].map((s) => ({
         name: s.trim(),

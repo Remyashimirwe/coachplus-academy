@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/app/lib/db";
 import { withApiObservability } from "@/app/lib/api-observability";
 import { getWalletCurrency } from "@/app/lib/wallet-money";
+import {
+  availableSlotsFromHours,
+  matchesTimeSlots,
+  parseCsvList,
+} from "@/app/lib/tutor-filters";
 
 /**
  * GET /api/tutors
@@ -12,24 +18,44 @@ import { getWalletCurrency } from "@/app/lib/wallet-money";
  * TutorProfile. Pending/rejected applications are never exposed.
  *
  * Query params:
- *  - search:    search by name, subject, specialty, or bio (case-insensitive)
- *  - subject:   filter by subject/specialty name (case-insensitive contains)
- *  - minPrice:  minimum price per lesson (minor units)
- *  - maxPrice:  maximum price per lesson (minor units)
- *  - minRating: minimum rating (1-5)
- *  - deliveryMode: filter by delivery mode ("Online" | "Home coaching" | "Physical class")
- *  - limit:     max number of results (default 20, max 50)
- *  - offset:    pagination offset (default 0)
+ *  - search:      search by name, subject, specialty, or bio (case-insensitive)
+ *  - subject:     filter by subject/specialty name (case-insensitive contains)
+ *  - language:    filter by spoken language name
+ *  - country:     filter by country of origin
+ *  - minPrice:    minimum price per lesson (minor units)
+ *  - maxPrice:    maximum price per lesson (minor units)
+ *  - minRating:   minimum rating (1-5)
+ *  - minExperience: minimum years of teaching experience
+ *  - deliveryMode: single delivery mode to include
+ *  - deliveryModes: comma-separated delivery modes (matches any)
+ *  - superTutor=true / professionalTutor=true: tutor type filters
+ *  - days:        comma-separated weekdays the tutor must be available on
+ *  - timeSlots:   comma-separated Morning/Afternoon/Evening slots (matches any)
+ *  - limit:       max number of results (default 20, max 50)
+ *  - offset:      pagination offset (default 0)
  */
 async function handleGET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search")?.trim();
     const subject = searchParams.get("subject")?.trim();
+    const language = searchParams.get("language")?.trim();
+    const country = searchParams.get("country")?.trim();
     const minPriceRaw = searchParams.get("minPrice");
     const maxPriceRaw = searchParams.get("maxPrice");
     const minRatingRaw = searchParams.get("minRating");
+    const minExperienceRaw = searchParams.get("minExperience");
     const deliveryMode = searchParams.get("deliveryMode")?.trim();
+    const deliveryModes = parseCsvList(searchParams.get("deliveryModes"));
+    const days = parseCsvList(searchParams.get("days"));
+    const timeSlots = parseCsvList(searchParams.get("timeSlots"));
+    const superTutor = searchParams.get("superTutor") === "true";
+    const professionalTutor =
+      searchParams.get("professionalTutor") === "true";
+    const minRating = minRatingRaw ? Number.parseFloat(minRatingRaw) : NaN;
+    const minExperience = minExperienceRaw
+      ? Number.parseInt(minExperienceRaw, 10)
+      : NaN;
     const limit = Math.min(
       Math.max(Number.parseInt(searchParams.get("limit") ?? "20", 10) || 20, 1),
       50,
@@ -43,7 +69,13 @@ async function handleGET(request: Request) {
     });
 
     if (approvedApplications.length === 0) {
-      return NextResponse.json({ tutors: [], total: 0 });
+      return NextResponse.json({
+        tutors: [],
+        total: 0,
+        limit,
+        offset,
+        hasMore: false,
+      });
     }
 
     const approvedEmails = approvedApplications.map((a) => a.email);
@@ -54,36 +86,65 @@ async function handleGET(request: Request) {
       user: { email: { in: approvedEmails } },
       tutorProfile: {},
     } as Record<string, unknown>;
+    const tutorProfile = where.tutorProfile as Record<string, unknown>;
 
     // Price range filter on TutorProfile (BigInt fields accept strings).
     if (minPriceRaw) {
-      (where.tutorProfile as Record<string, unknown>).pricePerLesson = {
-        gte: minPriceRaw,
-      };
+      tutorProfile.pricePerLesson = { gte: minPriceRaw };
     }
     if (maxPriceRaw) {
-      const existing = (where.tutorProfile as Record<string, unknown>).pricePerLesson as
+      const existing = tutorProfile.pricePerLesson as
         | Record<string, unknown>
         | undefined;
-      (where.tutorProfile as Record<string, unknown>).pricePerLesson = {
-        ...existing,
-        lte: maxPriceRaw,
-      };
+      tutorProfile.pricePerLesson = { ...existing, lte: maxPriceRaw };
     }
 
     // Minimum rating filter.
-    if (minRatingRaw) {
-      (where.tutorProfile as Record<string, unknown>).rating = {
-        gte: minRatingRaw,
+    if (Number.isFinite(minRating) && minRating > 0) {
+      tutorProfile.rating = { gte: Math.min(minRating, 5) };
+    }
+
+    // Minimum experience in years.
+    if (Number.isFinite(minExperience) && minExperience > 0) {
+      tutorProfile.experienceYears = { gte: minExperience };
+    }
+
+    if (language) {
+      tutorProfile.languages = {
+        some: { name: { contains: language, mode: "insensitive" } },
       };
     }
+    if (country) {
+      tutorProfile.country = { contains: country, mode: "insensitive" };
+    }
+    if (superTutor) tutorProfile.isSuperTutor = true;
+    if (professionalTutor) tutorProfile.isProfessionalTutor = true;
 
     // Delivery mode filter (comma-separated string contains the mode).
     if (deliveryMode) {
-      (where.tutorProfile as Record<string, unknown>).deliveryModes = {
+      tutorProfile.deliveryModes = {
         contains: deliveryMode,
         mode: "insensitive",
       };
+    }
+
+    const andConditions: Record<string, unknown>[] = [];
+    if (deliveryModes.length > 0) {
+      andConditions.push({
+        OR: deliveryModes.map((mode) => ({
+          tutorProfile: {
+            deliveryModes: { contains: mode, mode: "insensitive" },
+          },
+        })),
+      });
+    }
+    for (const day of days) {
+      andConditions.push({
+        availableDays: { contains: day, mode: "insensitive" },
+      });
+    }
+    if (andConditions.length > 0) {
+      where.AND = andConditions;
     }
 
     // Search across name, subjects, specialties, bio.
@@ -118,34 +179,57 @@ async function handleGET(request: Request) {
       where.OR = orConditions;
     }
 
-    const [teachers, total] = await Promise.all([
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      prisma.teacher.findMany({ where: where as any, include: {
-          user: { select: { id: true, name: true, email: true, image: true } },
-          tutorProfile: {
-            include: {
-              languages: true,
-              educations: true,
-              specialties: true,
-              reviews: {
-                orderBy: { createdAt: "desc" },
-                take: 10,
-              },
-            },
-          },
-          ratings: {
-            select: { rating: true, comment: true, createdAt: true },
+    const includeShape = {
+      user: { select: { id: true, name: true, email: true, image: true } },
+      tutorProfile: {
+        include: {
+          languages: true,
+          educations: true,
+          specialties: true,
+          reviews: {
             orderBy: { createdAt: "desc" },
-            take: 5,
+            take: 10,
           },
         },
+      },
+      ratings: {
+        select: { rating: true, comment: true, createdAt: true },
+        orderBy: { createdAt: "desc" },
+        take: 5,
+      },
+    } satisfies Prisma.TeacherInclude;
+    type TeacherWithProfile = Prisma.TeacherGetPayload<{
+      include: typeof includeShape;
+    }>;
+
+    let teachers: TeacherWithProfile[];
+    let total: number;
+    if (timeSlots.length === 0) {
+      [teachers, total] = await Promise.all([
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        prisma.teacher.findMany({ where: where as any, include: includeShape,
+          orderBy: { tutorProfile: { rating: "desc" } },
+          take: limit,
+          skip: offset,
+        }),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        prisma.teacher.count({ where: where as any }),
+      ]);
+    } else {
+      // Time-of-day availability is derived from the teacher's free-text
+      // hours, so apply it before paginating to keep `total` consistent.
+      const candidates = await prisma.teacher.findMany({
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        where: where as any,
+        include: includeShape,
         orderBy: { tutorProfile: { rating: "desc" } },
-        take: limit,
-        skip: offset,
-      }),
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      prisma.teacher.count({ where: where as any }),
-    ]);
+      });
+      const matching = candidates.filter((teacher) =>
+        matchesTimeSlots(teacher.availableHours, timeSlots),
+      );
+      total = matching.length;
+      teachers = matching.slice(offset, offset + limit);
+    }
 
     const tutors = teachers.map((teacher) => {
       const profile = teacher.tutorProfile;
@@ -182,10 +266,11 @@ async function handleGET(request: Request) {
         studentCount: profile.studentCount,
         lessonCount: profile.lessonCount,
         experienceLabel: profile.experienceLabel || "Teacher",
+        experienceYears: profile.experienceYears,
         isSuperTutor: profile.isSuperTutor,
         isProfessionalTutor: profile.isProfessionalTutor,
         availableDays: teacher.availableDays.split(",").filter(Boolean),
-        availableSlots: ["Morning", "Afternoon", "Evening"],
+        availableSlots: availableSlotsFromHours(teacher.availableHours),
         freeSwitchCount: profile.freeSwitchCount,
         subjects: [...subjectsRaw, ...profile.specialties.map((s) => s.name)].map((s) => ({
           name: s.trim(),
@@ -213,7 +298,13 @@ async function handleGET(request: Request) {
       };
     }).filter((t): t is NonNullable<typeof t> => t !== null);
 
-    return NextResponse.json({ tutors, total, limit, offset });
+    return NextResponse.json({
+      tutors,
+      total,
+      limit,
+      offset,
+      hasMore: offset + tutors.length < total,
+    });
   } catch (error) {
     console.error("Tutors list error:", error);
     return NextResponse.json({ error: "Failed to load tutors" }, { status: 500 });
