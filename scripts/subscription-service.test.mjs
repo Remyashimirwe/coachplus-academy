@@ -42,6 +42,7 @@ function createFakeTx(seed) {
   let nextCycleId = 100;
 
   return {
+    $queryRaw: async () => [],
     db,
     booking: {
       async findUnique({ where }) {
@@ -58,18 +59,16 @@ function createFakeTx(seed) {
       },
     },
     lessonCreditAccount: {
-      async upsert({ where, update, create }) {
-        let account = db.creditAccounts.find((row) => row.studentId === where.studentId);
-        if (!account) {
-          account = { id: db.creditAccounts.length + 1, ...create };
-          db.creditAccounts.push(account);
-        } else if (update) {
-          applyData(account, update);
-        }
-        return account;
+      async findFirst({ where }) {
+        return db.creditAccounts.find((row) => matches(row, where)) ?? null;
+      },
+      async create({ data }) {
+        const created = { id: db.creditAccounts.length + 1, ...data };
+        db.creditAccounts.push(created);
+        return created;
       },
       async update({ where, data }) {
-        const account = db.creditAccounts.find((row) => row.studentId === where.studentId);
+        const account = db.creditAccounts.find((row) => row.id === where.id);
         if (!account) throw new Error("credit account missing");
         applyData(account, data);
         return account;
@@ -248,21 +247,21 @@ test("a paid single lesson does not mint a spendable credit", async () => {
 
 test("spends one credit per credit-funded booking and never below zero", async () => {
   const { state } = seedState();
-  state.creditAccounts.push({ id: 1, studentId: 5, balance: 1 });
+  state.creditAccounts.push({ id: 1, studentId: 5, teacherId: 3, courseId: 0, balance: 1 });
   const tx = createFakeTx(state);
 
-  const first = await consumeLessonCredit(tx, { studentId: 5, bookingId: 7 });
+  const first = await consumeLessonCredit(tx, { studentId: 5, teacherId: 3, bookingId: 7 });
   assert.equal(first.consumed, true);
   assert.equal(tx.db.creditAccounts[0].balance, 0);
   assert.equal(tx.db.creditTransactions[0].type, "consumed");
   assert.equal(tx.db.creditTransactions[0].amount, -1);
 
-  const repeat = await consumeLessonCredit(tx, { studentId: 5, bookingId: 7 });
+  const repeat = await consumeLessonCredit(tx, { studentId: 5, teacherId: 3, bookingId: 7 });
   assert.equal(repeat.alreadyConsumed, true);
   assert.equal(tx.db.creditAccounts[0].balance, 0);
 
   await assert.rejects(
-    () => consumeLessonCredit(tx, { studentId: 5, bookingId: 8 }),
+    () => consumeLessonCredit(tx, { studentId: 5, teacherId: 3, bookingId: 8 }),
     (error) =>
       error instanceof SubscriptionServiceError &&
       error.status === 409 &&
@@ -274,25 +273,75 @@ test("spends one credit per credit-funded booking and never below zero", async (
 
 test("refunds a credit once when a credit-funded booking is cancelled", async () => {
   const { state } = seedState();
-  state.creditAccounts.push({ id: 1, studentId: 5, balance: 1 });
+  state.creditAccounts.push({ id: 1, studentId: 5, teacherId: 3, courseId: 0, balance: 1 });
   const tx = createFakeTx(state);
-  await consumeLessonCredit(tx, { studentId: 5, bookingId: 7 });
+  await consumeLessonCredit(tx, { studentId: 5, teacherId: 3, bookingId: 7 });
 
-  const refund = await refundLessonCreditForBooking(tx, { studentId: 5, bookingId: 7 });
+  const refund = await refundLessonCreditForBooking(tx, { studentId: 5, teacherId: 3, bookingId: 7 });
   assert.equal(refund.refunded, true);
   assert.equal(tx.db.creditAccounts[0].balance, 1);
 
-  const again = await refundLessonCreditForBooking(tx, { studentId: 5, bookingId: 7 });
+  const again = await refundLessonCreditForBooking(tx, { studentId: 5, teacherId: 3, bookingId: 7 });
   assert.equal(again.refunded, false);
   assert.equal(again.reason, "already_refunded");
   assert.equal(tx.db.creditAccounts[0].balance, 1);
+});
+
+test("keeps credits scoped to the teacher they were bought for", async () => {
+  const { state } = seedState();
+  state.creditAccounts.push({ id: 1, studentId: 5, teacherId: 3, courseId: 0, balance: 2 });
+  const tx = createFakeTx(state);
+
+  await assert.rejects(
+    () => consumeLessonCredit(tx, { studentId: 5, teacherId: 9, bookingId: 21 }),
+    (error) => error instanceof SubscriptionServiceError && error.extra?.code === "NO_CREDITS",
+  );
+  assert.equal(tx.db.creditAccounts[0].balance, 2);
+  assert.equal(tx.db.creditTransactions.length, 0);
+
+  const spent = await consumeLessonCredit(tx, { studentId: 5, teacherId: 3, bookingId: 21 });
+  assert.equal(spent.consumed, true);
+  assert.equal(tx.db.creditAccounts[0].balance, 1);
+});
+
+test("issues subscription credits to the subscribed teacher's account only", async () => {
+  const { state } = seedState();
+  state.creditAccounts.push({ id: 1, studentId: 5, teacherId: 9, courseId: 0, balance: 4 });
+  const tx = createFakeTx(state);
+
+  await settleVerifiedPaymentLinks(tx, {
+    id: "wt-scope",
+    amount: 40000n,
+    currency: "RWF",
+    pawaPayId: "pp-scope",
+    bookingId: null,
+    subscriptionId: 2,
+  });
+
+  const other = tx.db.creditAccounts.find((row) => row.teacherId === 9);
+  const subscribed = tx.db.creditAccounts.find((row) => row.teacherId === 3);
+  assert.equal(other.balance, 4);
+  assert.equal(subscribed.balance, 8);
+});
+
+test("returns a refunded credit to the account it was spent from", async () => {
+  const { state } = seedState();
+  state.creditAccounts.push({ id: 1, studentId: 5, teacherId: 3, courseId: 0, balance: 1 });
+  const tx = createFakeTx(state);
+  await consumeLessonCredit(tx, { studentId: 5, teacherId: 3, bookingId: 33 });
+
+  const refund = await refundLessonCreditForBooking(tx, { studentId: 5, bookingId: 33 });
+  assert.equal(refund.refunded, true);
+  assert.equal(tx.db.creditAccounts.length, 1);
+  assert.equal(tx.db.creditAccounts[0].balance, 1);
+  assert.equal(tx.db.creditTransactions.at(-1).creditAccountId, 1);
 });
 
 test("does not refund bookings that were not paid with a credit", async () => {
   const { state } = seedState();
   const tx = createFakeTx(state);
 
-  const result = await refundLessonCreditForBooking(tx, { studentId: 5, bookingId: 7 });
+  const result = await refundLessonCreditForBooking(tx, { studentId: 5, teacherId: 3, bookingId: 7 });
   assert.equal(result.refunded, false);
   assert.equal(result.reason, "not_credit_funded");
   assert.equal(tx.db.creditTransactions.length, 0);

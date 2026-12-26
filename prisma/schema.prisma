@@ -179,6 +179,7 @@ model Teacher {
   walletTransactions WalletTransaction[]
   bookingsAsTeacher  Booking[] @relation("BookingTeacher")
   subscriptions      Subscription[] @relation("SubscriptionTeacher")
+  creditAccounts     LessonCreditAccount[] @relation("CreditAccountTeacher")
   withdrawals        Withdrawal[] @relation("WithdrawalTeacher")
   payoutAccounts     PayoutAccount[] @relation("PayoutAccountTeacher")
   courses            Course[] @relation("CourseTeacher")
@@ -208,7 +209,7 @@ model Student {
   teacherRatings   TeacherRating[]
   bookingsAsStudent Booking[] @relation("BookingStudent")
   subscriptions     Subscription[] @relation("SubscriptionStudent")
-  creditAccount     LessonCreditAccount? @relation("CreditAccountStudent")
+  creditAccounts    LessonCreditAccount[] @relation("CreditAccountStudent")
   creditTransactions LessonCreditTransaction[] @relation("CreditTransactionStudent")
   enrollments       CourseEnrollment[] @relation("EnrollmentStudent")
   submissions       AssignmentSubmission[] @relation("SubmissionStudent")
@@ -738,14 +739,22 @@ model SubscriptionCycle {
 
 model LessonCreditAccount {
   id        Int      @id @default(autoincrement())
-  studentId Int      @unique
+  studentId Int
   student   Student  @relation("CreditAccountStudent", fields: [studentId], references: [id])
+  // Credits are spendable only with this teacher. Null marks a legacy balance
+  // created before per-teacher accounts; it is kept but not spendable.
+  teacherId Int?
+  teacher   Teacher? @relation("CreditAccountTeacher", fields: [teacherId], references: [id])
+  // 0 = any course offered by the teacher.
+  courseId  Int      @default(0)
   transactions LessonCreditTransaction[] @relation("CreditTransactionAccount")
   balance   Int      @default(0) // current credit balance
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@unique([studentId, teacherId, courseId])
   @@index([studentId])
+  @@index([teacherId])
 }
 
 model LessonCreditTransaction {

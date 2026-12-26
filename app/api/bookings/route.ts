@@ -300,6 +300,7 @@ async function handlePOST(request: Request) {
       if (paidWithCredit) {
         await consumeLessonCredit(tx, {
           studentId: student.id,
+          teacherId: parsed.data.teacherId,
           bookingId: booking.id,
         });
       }

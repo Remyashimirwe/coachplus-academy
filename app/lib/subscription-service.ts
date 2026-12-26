@@ -3,6 +3,8 @@ import type { Prisma } from "@prisma/client";
 export const SUBSCRIPTION_PERIOD_DAYS = 28;
 export const SUBSCRIPTION_CYCLE_WEEKS = 4;
 export const SUBSCRIPTION_RENEWAL_RETRY_MS = 24 * 60 * 60 * 1000;
+/** Credit accounts with courseId 0 are spendable on any course of the teacher. */
+export const CREDIT_COURSE_ANY = 0;
 
 /** Subscription states that are allowed to be settled by a verified payment. */
 export const SETTLEABLE_SUBSCRIPTION_STATUSES = [
@@ -125,9 +127,36 @@ async function settleBookingPayment(
  * Spends one lesson credit on a booking. The debit is a guarded update, so two
  * concurrent bookings cannot both spend the last credit. Idempotent per booking.
  */
+export const NO_CREDITS_MESSAGE =
+  "You have no lesson credits left with this tutor. Pay for this lesson or renew your subscription.";
+
+/**
+ * Returns the student's credit account for one teacher. Credits bought for one
+ * teacher are never spendable with another. Callers must hold the student row
+ * lock (see `lockStudentCredits`) so concurrent writes cannot create duplicates.
+ */
+export async function getOrCreateCreditAccount(
+  tx: Prisma.TransactionClient,
+  input: { studentId: number; teacherId: number; courseId?: number },
+) {
+  const where = {
+    studentId: input.studentId,
+    teacherId: input.teacherId,
+    courseId: input.courseId ?? CREDIT_COURSE_ANY,
+  };
+  const existing = await tx.lessonCreditAccount.findFirst({ where });
+  if (existing) return existing;
+  return tx.lessonCreditAccount.create({ data: { ...where, balance: 0 } });
+}
+
+/** Serialises credit writes for one student (row lock on the student profile). */
+export async function lockStudentCredits(tx: Prisma.TransactionClient, studentId: number) {
+  await tx.$queryRaw`SELECT id FROM "Student" WHERE id = ${studentId} FOR UPDATE`;
+}
+
 export async function consumeLessonCredit(
   tx: Prisma.TransactionClient,
-  input: { studentId: number; bookingId: number },
+  input: { studentId: number; teacherId: number; bookingId: number },
 ) {
   const reference = `booking-${input.bookingId}`;
   const existing = await tx.lessonCreditTransaction.findFirst({
@@ -136,22 +165,21 @@ export async function consumeLessonCredit(
   });
   if (existing) return { consumed: false, alreadyConsumed: true };
 
-  const account = await tx.lessonCreditAccount.upsert({
-    where: { studentId: input.studentId },
-    update: {},
-    create: { studentId: input.studentId, balance: 0 },
+  await lockStudentCredits(tx, input.studentId);
+  const account = await tx.lessonCreditAccount.findFirst({
+    where: {
+      studentId: input.studentId,
+      teacherId: input.teacherId,
+      courseId: CREDIT_COURSE_ANY,
+    },
   });
+  if (!account) throw noCreditsError();
+
   const debited = await tx.lessonCreditAccount.updateMany({
-    where: { studentId: input.studentId, balance: { gte: 1 } },
+    where: { id: account.id, balance: { gte: 1 } },
     data: { balance: { decrement: 1 } },
   });
-  if (debited.count !== 1) {
-    throw new SubscriptionServiceError(
-      "You have no lesson credits left. Pay for this lesson or renew your subscription.",
-      409,
-      { code: "NO_CREDITS" },
-    );
-  }
+  if (debited.count !== 1) throw noCreditsError();
 
   await tx.lessonCreditTransaction.create({
     data: {
@@ -166,6 +194,10 @@ export async function consumeLessonCredit(
   return { consumed: true, alreadyConsumed: false };
 }
 
+function noCreditsError() {
+  return new SubscriptionServiceError(NO_CREDITS_MESSAGE, 409, { code: "NO_CREDITS" });
+}
+
 /**
  * Returns the credit spent on a booking when that booking is cancelled. Only
  * bookings that were paid with a credit are refunded; paid-by-card bookings are
@@ -178,7 +210,7 @@ export async function refundLessonCreditForBooking(
   const reference = `booking-${input.bookingId}`;
   const spent = await tx.lessonCreditTransaction.findFirst({
     where: { studentId: input.studentId, type: "consumed", reference },
-    select: { id: true },
+    select: { id: true, creditAccountId: true },
   });
   if (!spent) return { refunded: false, reason: "not_credit_funded" as const };
 
@@ -189,18 +221,14 @@ export async function refundLessonCreditForBooking(
   });
   if (existingRefund) return { refunded: false, reason: "already_refunded" as const };
 
-  const account = await tx.lessonCreditAccount.upsert({
-    where: { studentId: input.studentId },
-    update: {},
-    create: { studentId: input.studentId, balance: 0 },
-  });
+  await lockStudentCredits(tx, input.studentId);
   await tx.lessonCreditAccount.update({
-    where: { studentId: input.studentId },
+    where: { id: spent.creditAccountId },
     data: { balance: { increment: 1 } },
   });
   await tx.lessonCreditTransaction.create({
     data: {
-      creditAccountId: account.id,
+      creditAccountId: spent.creditAccountId,
       studentId: input.studentId,
       type: "refunded",
       amount: 1,
@@ -314,13 +342,13 @@ async function settleSubscriptionPayment(
 
   let creditsIssued = 0;
   if (!existingCredit) {
-    const account = await tx.lessonCreditAccount.upsert({
-      where: { studentId: subscription.studentId },
-      update: {},
-      create: { studentId: subscription.studentId, balance: 0 },
+    await lockStudentCredits(tx, subscription.studentId);
+    const account = await getOrCreateCreditAccount(tx, {
+      studentId: subscription.studentId,
+      teacherId: subscription.teacherId,
     });
     await tx.lessonCreditAccount.update({
-      where: { studentId: subscription.studentId },
+      where: { id: account.id },
       data: { balance: { increment: credits } },
     });
     await tx.lessonCreditTransaction.create({
