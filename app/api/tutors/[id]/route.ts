@@ -96,6 +96,7 @@ async function handleGET(
       lessonCount: profile.lessonCount,
       experienceLabel: profile.experienceLabel || "Teacher",
       experienceYears: profile.experienceYears,
+      qualifications: profile.qualifications ?? "",
       isSuperTutor: profile.isSuperTutor,
       isProfessionalTutor: profile.isProfessionalTutor,
       availableDays: teacher.availableDays.split(",").filter(Boolean),

@@ -1,0 +1,97 @@
+import { z } from "zod";
+
+export const TEACHER_DELIVERY_MODES = [
+  "Online",
+  "Home coaching",
+  "Physical class",
+] as const;
+
+export const TUTOR_LANGUAGE_LEVELS = [
+  "Native",
+  "Fluent",
+  "Conversational",
+  "Beginner",
+] as const;
+
+export const teacherProfileSchema = z.object({
+  headline: z.string().trim().min(2).max(160),
+  bio: z.string().trim().max(3000).optional().default(""),
+  qualifications: z.string().trim().max(2000).optional().default(""),
+  subjects: z
+    .array(z.string().trim().min(1).max(80))
+    .min(1)
+    .max(20),
+  specialties: z
+    .array(z.string().trim().min(1).max(80))
+    .max(30)
+    .optional()
+    .default([]),
+  languages: z
+    .array(
+      z.object({
+        name: z.string().trim().min(2).max(60),
+        level: z.enum(TUTOR_LANGUAGE_LEVELS),
+      }),
+    )
+    .max(12)
+    .optional()
+    .default([]),
+  experienceYears: z.number().int().min(0).max(60),
+  experienceLabel: z.string().trim().max(80).optional().default(""),
+  pricePerLesson: z.number().int().nonnegative(),
+  lessonDurationMinutes: z.number().int().min(15).max(480),
+  deliveryModes: z
+    .array(z.enum(TEACHER_DELIVERY_MODES))
+    .min(1)
+    .max(3),
+  introVideoUrl: z
+    .string()
+    .trim()
+    .url()
+    .max(500)
+    .refine((value) => /^https?:\/\//i.test(value), {
+      message: "Enter a valid http(s) video link.",
+    })
+    .optional()
+    .or(z.literal("")),
+  introVideoDuration: z.string().trim().max(20).optional().default("1:24"),
+});
+
+export function uniqueStrings(values: string[]): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const value of values) {
+    const clean = value.trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(clean);
+  }
+  return result;
+}
+
+export function uniqueLanguages(
+  values: Array<{ name: string; level: string }>,
+): Array<{ name: string; level: string }> {
+  const seen = new Set<string>();
+  const result: Array<{ name: string; level: string }> = [];
+  for (const value of values) {
+    const name = value.name.trim();
+    if (!name) continue;
+    const key = name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push({ name, level: value.level });
+  }
+  return result;
+}
+
+export function resolveExperienceLabel(
+  years: number,
+  label: string | undefined,
+): string {
+  const clean = (label ?? "").trim();
+  if (clean) return clean;
+  return `${years} year${years === 1 ? "" : "s"} experience`;
+}

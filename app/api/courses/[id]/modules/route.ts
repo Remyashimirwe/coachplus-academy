@@ -2,13 +2,7 @@ import { withApiObservability } from "@/app/lib/api-observability";
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
-import { z } from "zod";
-
-const moduleSchema = z.object({
-  title: z.string().min(2).max(200),
-  description: z.string().max(1000).optional().default(""),
-  sortOrder: z.number().int().nonnegative().default(0),
-});
+import { courseModuleSchema } from "@/app/lib/course-content";
 
 /**
  * GET /api/courses/:courseId/modules
@@ -80,7 +74,7 @@ async function handlePOST(
     }
 
     const body = await request.json();
-    const parsed = moduleSchema.safeParse(body);
+    const parsed = courseModuleSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         { message: "Invalid module data", errors: parsed.error.flatten() },

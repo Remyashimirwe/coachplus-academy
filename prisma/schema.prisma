@@ -837,6 +837,7 @@ model CurriculumLesson {
   module      CourseModule @relation("LessonModule", fields: [moduleId], references: [id])
   title       String
   description String   @default("")
+  objectives  String   @default("")
   videoUrl    String?
   sortOrder   Int      @default(0)
 }
@@ -903,6 +904,7 @@ model TutorProfile {
   lessonCount       Int      @default(0)
   experienceLabel   String   @default("")
   experienceYears   Int      @default(0)
+  qualifications    String   @default("")
   introVideoUrl     String?
   introVideoDuration String @default("1:24")
   deliveryModes     String   @default("Online") // comma-separated: "Online,Home coaching,Physical class"

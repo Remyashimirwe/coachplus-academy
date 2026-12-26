@@ -69,6 +69,7 @@ async function handleGET(
           id: l.id,
           title: l.title,
           description: l.description,
+          objectives: l.objectives,
           videoUrl: l.videoUrl,
           sortOrder: l.sortOrder,
         })),

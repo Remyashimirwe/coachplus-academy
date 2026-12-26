@@ -2,14 +2,7 @@ import { withApiObservability } from "@/app/lib/api-observability";
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
-import { z } from "zod";
-
-const lessonSchema = z.object({
-  title: z.string().min(2).max(200),
-  description: z.string().max(2000).optional().default(""),
-  videoUrl: z.string().url().optional().or(z.literal("")).optional(),
-  sortOrder: z.number().int().nonnegative().default(0),
-});
+import { curriculumLessonSchema } from "@/app/lib/course-content";
 
 /**
  * GET /api/courses/:courseId/modules/:moduleId/lessons
@@ -38,6 +31,7 @@ async function handleGET(
         moduleId: l.moduleId,
         title: l.title,
         description: l.description,
+        objectives: l.objectives,
         videoUrl: l.videoUrl ?? null,
         sortOrder: l.sortOrder,
       })),
@@ -85,7 +79,7 @@ async function handlePOST(
     }
 
     const body = await request.json();
-    const parsed = lessonSchema.safeParse(body);
+    const parsed = curriculumLessonSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         { message: "Invalid lesson data", errors: parsed.error.flatten() },
@@ -98,7 +92,8 @@ async function handlePOST(
         moduleId,
         title: parsed.data.title,
         description: parsed.data.description,
-        videoUrl: parsed.data.videoUrl ?? null,
+        objectives: parsed.data.objectives,
+        videoUrl: parsed.data.videoUrl || null,
         sortOrder: parsed.data.sortOrder,
       },
     });
@@ -108,6 +103,7 @@ async function handlePOST(
       moduleId: lesson.moduleId,
       title: lesson.title,
       description: lesson.description,
+      objectives: lesson.objectives,
       videoUrl: lesson.videoUrl ?? null,
       sortOrder: lesson.sortOrder,
     });
