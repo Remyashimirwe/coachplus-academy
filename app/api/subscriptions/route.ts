@@ -168,36 +168,27 @@ async function handlePOST(request: Request) {
       );
     }
 
-    const existing = await prisma.subscription.findFirst({
-      where: {
-        studentId: student.id,
-        teacherId: parsed.data.teacherId,
-        status: { in: ["active", "pending_payment", "paused", "past_due"] },
-      },
-      orderBy: { createdAt: "desc" },
-    });
-    if (existing) {
-      const needsPayment =
-        existing.status === "pending_payment" || existing.status === "past_due";
-      return NextResponse.json(
-        {
-          message: needsPayment
-            ? "You already have a subscription with this tutor awaiting payment."
-            : "You already have an active subscription to this teacher.",
-          existingSubscriptionId: existing.id,
-          existingStatus: existing.status,
-        },
-        { status: 409 },
-      );
-    }
-
     // Subscriptions start awaiting payment: no credits are granted until a
     // verified PawaPay deposit settles the first cycle.
     const now = new Date();
     const periodEnd = addSubscriptionPeriod(now);
     const creditsPerCycle = creditsForWeeklyLessons(parsed.data.weeklyLessons);
 
-    const subscription = await prisma.$transaction(async (tx) => {
+    const outcome = await prisma.$transaction(async (tx) => {
+      // Serialise per student so two simultaneous requests cannot both create
+      // a subscription with the same tutor.
+      await tx.$queryRaw`SELECT id FROM "Student" WHERE id = ${student.id} FOR UPDATE`;
+
+      const existing = await tx.subscription.findFirst({
+        where: {
+          studentId: student.id,
+          teacherId: parsed.data.teacherId,
+          status: { in: ["active", "pending_payment", "paused", "past_due"] },
+        },
+        orderBy: { createdAt: "desc" },
+      });
+      if (existing) return { kind: "existing" as const, existing };
+
       const created = await tx.subscription.create({
         data: {
           studentId: student.id,
@@ -221,8 +212,26 @@ async function handlePOST(request: Request) {
           currency,
         },
       });
-      return created;
+      return { kind: "created" as const, created };
     });
+
+    if (outcome.kind === "existing") {
+      const { existing } = outcome;
+      const needsPayment =
+        existing.status === "pending_payment" || existing.status === "past_due";
+      return NextResponse.json(
+        {
+          message: needsPayment
+            ? "You already have a subscription with this tutor awaiting payment."
+            : "You already have an active subscription to this teacher.",
+          existingSubscriptionId: existing.id,
+          existingStatus: existing.status,
+        },
+        { status: 409 },
+      );
+    }
+    const subscription = outcome.created;
+
 
     return NextResponse.json(
       {

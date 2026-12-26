@@ -9,6 +9,7 @@ import {
   validateBookingWindow,
   validateRescheduleNotice,
 } from "@/app/lib/booking-service";
+import { refundLessonCreditForBooking } from "@/app/lib/subscription-service";
 import { z } from "zod";
 
 const bookingUpdateSchema = z.object({
@@ -286,10 +287,17 @@ async function handlePATCH(
           return null;
         }
 
-        return tx.booking.update({
+        const row = await tx.booking.update({
           where: { id: bookingId },
           data: { ...data, scheduledAt: newStart },
         });
+        if (row.status === "cancelled") {
+          await refundLessonCreditForBooking(tx, {
+            studentId: booking.studentId,
+            bookingId,
+          });
+        }
+        return row;
       });
 
       if (!result) {
@@ -300,9 +308,18 @@ async function handlePATCH(
       }
       updated = result;
     } else {
-      updated = await prisma.booking.update({
-        where: { id: bookingId },
-        data,
+      updated = await prisma.$transaction(async (tx) => {
+        const row = await tx.booking.update({
+          where: { id: bookingId },
+          data,
+        });
+        if (row.status === "cancelled") {
+          await refundLessonCreditForBooking(tx, {
+            studentId: booking.studentId,
+            bookingId,
+          });
+        }
+        return row;
       });
     }
 
@@ -364,9 +381,15 @@ async function handleDELETE(
       );
     }
 
-    await prisma.booking.update({
-      where: { id: bookingId },
-      data: { status: "cancelled" },
+    await prisma.$transaction(async (tx) => {
+      await tx.booking.update({
+        where: { id: bookingId },
+        data: { status: "cancelled" },
+      });
+      await refundLessonCreditForBooking(tx, {
+        studentId: booking.studentId,
+        bookingId,
+      });
     });
 
     return NextResponse.json({ message: "Booking cancelled" });

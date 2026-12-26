@@ -112,47 +112,103 @@ async function settleBookingPayment(
     data: { status: "confirmed" },
   });
 
-  // One lesson credit per confirmed booking, guarded by the ledger reference so
-  // repeated verifications or webhook deliveries cannot issue it twice.
-  const reference = `booking-${booking.id}`;
-  const existingCredit = await tx.lessonCreditTransaction.findFirst({
-    where: {
-      studentId: booking.studentId,
-      type: "issued",
-      reference,
-    },
-    select: { id: true },
-  });
-
-  let creditsIssued = 0;
-  if (!existingCredit) {
-    const account = await tx.lessonCreditAccount.upsert({
-      where: { studentId: booking.studentId },
-      update: {},
-      create: { studentId: booking.studentId, balance: 0 },
-    });
-    await tx.lessonCreditAccount.update({
-      where: { studentId: booking.studentId },
-      data: { balance: { increment: 1 } },
-    });
-    await tx.lessonCreditTransaction.create({
-      data: {
-        creditAccountId: account.id,
-        studentId: booking.studentId,
-        type: "issued",
-        amount: 1,
-        reference,
-        description: `Lesson credit for paid booking #${booking.id}`,
-      },
-    });
-    creditsIssued = 1;
-  }
-
+  // A paid single lesson is the lesson itself: it must not mint a spendable
+  // credit, or the student could redeem it for a second, free lesson.
   return {
     bookingId: booking.id,
     confirmed: confirmed.count === 1,
-    creditsIssued,
+    creditsIssued: 0,
   };
+}
+
+/**
+ * Spends one lesson credit on a booking. The debit is a guarded update, so two
+ * concurrent bookings cannot both spend the last credit. Idempotent per booking.
+ */
+export async function consumeLessonCredit(
+  tx: Prisma.TransactionClient,
+  input: { studentId: number; bookingId: number },
+) {
+  const reference = `booking-${input.bookingId}`;
+  const existing = await tx.lessonCreditTransaction.findFirst({
+    where: { studentId: input.studentId, type: "consumed", reference },
+    select: { id: true },
+  });
+  if (existing) return { consumed: false, alreadyConsumed: true };
+
+  const account = await tx.lessonCreditAccount.upsert({
+    where: { studentId: input.studentId },
+    update: {},
+    create: { studentId: input.studentId, balance: 0 },
+  });
+  const debited = await tx.lessonCreditAccount.updateMany({
+    where: { studentId: input.studentId, balance: { gte: 1 } },
+    data: { balance: { decrement: 1 } },
+  });
+  if (debited.count !== 1) {
+    throw new SubscriptionServiceError(
+      "You have no lesson credits left. Pay for this lesson or renew your subscription.",
+      409,
+      { code: "NO_CREDITS" },
+    );
+  }
+
+  await tx.lessonCreditTransaction.create({
+    data: {
+      creditAccountId: account.id,
+      studentId: input.studentId,
+      type: "consumed",
+      amount: -1,
+      reference,
+      description: `Lesson credit used for booking #${input.bookingId}`,
+    },
+  });
+  return { consumed: true, alreadyConsumed: false };
+}
+
+/**
+ * Returns the credit spent on a booking when that booking is cancelled. Only
+ * bookings that were paid with a credit are refunded; paid-by-card bookings are
+ * handled by the refunds flow. Idempotent per booking.
+ */
+export async function refundLessonCreditForBooking(
+  tx: Prisma.TransactionClient,
+  input: { studentId: number; bookingId: number },
+) {
+  const reference = `booking-${input.bookingId}`;
+  const spent = await tx.lessonCreditTransaction.findFirst({
+    where: { studentId: input.studentId, type: "consumed", reference },
+    select: { id: true },
+  });
+  if (!spent) return { refunded: false, reason: "not_credit_funded" as const };
+
+  const refundReference = `booking-refund-${input.bookingId}`;
+  const existingRefund = await tx.lessonCreditTransaction.findFirst({
+    where: { studentId: input.studentId, type: "refunded", reference: refundReference },
+    select: { id: true },
+  });
+  if (existingRefund) return { refunded: false, reason: "already_refunded" as const };
+
+  const account = await tx.lessonCreditAccount.upsert({
+    where: { studentId: input.studentId },
+    update: {},
+    create: { studentId: input.studentId, balance: 0 },
+  });
+  await tx.lessonCreditAccount.update({
+    where: { studentId: input.studentId },
+    data: { balance: { increment: 1 } },
+  });
+  await tx.lessonCreditTransaction.create({
+    data: {
+      creditAccountId: account.id,
+      studentId: input.studentId,
+      type: "refunded",
+      amount: 1,
+      reference: refundReference,
+      description: `Lesson credit returned for cancelled booking #${input.bookingId}`,
+    },
+  });
+  return { refunded: true, reason: null };
 }
 
 async function settleSubscriptionPayment(

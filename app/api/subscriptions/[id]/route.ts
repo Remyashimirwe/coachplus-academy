@@ -134,21 +134,13 @@ async function handlePATCH(
       );
     }
 
-    // Only student or admin can pause/cancel their own subscription
-    if (parsed.data.status === "paused" || parsed.data.status === "cancelled") {
-      if (user.role === "STUDENT" && !isStudent) {
-        return NextResponse.json({ message: "Forbidden" }, { status: 403 });
-      }
-      if (user.role === "TEACHER" && !isTeacher && user.role !== "ADMIN") {
-        return NextResponse.json({ message: "Forbidden" }, { status: 403 });
-      }
+    // Pausing, cancelling and reactivating are the student's decisions; admins
+    // may act on any subscription. Teachers can view but not change billing.
+    if (!isStudent && user.role !== "ADMIN") {
+      return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
-
-    // Only student or admin can reactivate
-    if (parsed.data.status === "active") {
-      if (user.role === "STUDENT" && !isStudent) {
-        return NextResponse.json({ message: "Forbidden" }, { status: 403 });
-      }
+    if (parsed.data.status === "expired" && user.role !== "ADMIN") {
+      return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 
     const targetStatus = parsed.data.status;

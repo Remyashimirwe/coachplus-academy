@@ -11,6 +11,10 @@ import {
   resolveBookingPrice,
   validateBookingWindow,
 } from "@/app/lib/booking-service";
+import {
+  consumeLessonCredit,
+  SubscriptionServiceError,
+} from "@/app/lib/subscription-service";
 import { getWalletCurrency } from "@/app/lib/wallet-money";
 import { z } from "zod";
 
@@ -26,6 +30,7 @@ const bookingSchema = z.object({
   deliveryMode: z
     .enum(["Online", "Home coaching", "Physical class"])
     .default("Online"),
+  payWithCredit: z.boolean().default(false),
 });
 
 /**
@@ -274,13 +279,16 @@ async function handlePOST(request: Request) {
       );
       if (conflict) return { success: false as const };
 
+      const paidWithCredit = parsed.data.payWithCredit;
       const booking = await tx.booking.create({
         data: {
           studentId: student.id,
           teacherId: parsed.data.teacherId,
           subject,
           lessonType: parsed.data.lessonType,
-          status: "pending", // Pending until payment verified
+          // Card bookings stay pending until payment is verified. Credit
+          // bookings are already paid for by the subscription credit balance.
+          status: paidWithCredit ? "confirmed" : "pending",
           price: pricing.price,
           currency: pricing.currency,
           scheduledAt,
@@ -289,7 +297,13 @@ async function handlePOST(request: Request) {
           deliveryMode: parsed.data.deliveryMode,
         },
       });
-      return { success: true as const, booking };
+      if (paidWithCredit) {
+        await consumeLessonCredit(tx, {
+          studentId: student.id,
+          bookingId: booking.id,
+        });
+      }
+      return { success: true as const, booking, paidWithCredit };
     });
 
     if (!result.success) {
@@ -314,15 +328,18 @@ async function handlePOST(request: Request) {
         durationMinutes: b.durationMinutes,
         timezone: b.timezone,
         deliveryMode: b.deliveryMode,
-        message: "Booking created. Complete payment to confirm your lesson.",
+        paidWithCredit: result.paidWithCredit,
+        message: result.paidWithCredit
+          ? "Lesson booked with a lesson credit."
+          : "Booking created. Complete payment to confirm your lesson.",
       },
       { status: 201 },
     );
   } catch (error) {
     console.error("Booking POST error:", error);
-    if (error instanceof BookingServiceError) {
+    if (error instanceof BookingServiceError || error instanceof SubscriptionServiceError) {
       return NextResponse.json(
-        { message: error.message },
+        { message: error.message, ...(error.extra ?? {}) },
         { status: error.status },
       );
     }

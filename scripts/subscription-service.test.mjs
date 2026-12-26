@@ -2,10 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   addSubscriptionPeriod,
+  consumeLessonCredit,
   creditsForWeeklyLessons,
   ensurePendingSubscriptionCycle,
   markSubscriptionPaymentFailed,
+  refundLessonCreditForBooking,
   settleVerifiedPaymentLinks,
+  SubscriptionServiceError,
   subscriptionPeriodPrice,
 } from "../app/lib/subscription-service.ts";
 
@@ -13,6 +16,9 @@ function matches(row, where) {
   return Object.entries(where).every(([key, value]) => {
     if (value && typeof value === "object" && "not" in value) {
       return row[key] !== value.not;
+    }
+    if (value && typeof value === "object" && "gte" in value) {
+      return row[key] >= value.gte;
     }
     if (Array.isArray(value)) return value.includes(row[key]);
     return row[key] === value;
@@ -23,6 +29,8 @@ function applyData(row, data) {
   for (const [key, value] of Object.entries(data)) {
     if (value && typeof value === "object" && "increment" in value) {
       row[key] = (row[key] ?? 0) + value.increment;
+    } else if (value && typeof value === "object" && "decrement" in value) {
+      row[key] = (row[key] ?? 0) - value.decrement;
     } else {
       row[key] = value;
     }
@@ -65,6 +73,15 @@ function createFakeTx(seed) {
         if (!account) throw new Error("credit account missing");
         applyData(account, data);
         return account;
+      },
+      async updateMany({ where, data }) {
+        let count = 0;
+        for (const row of db.creditAccounts) {
+          if (!matches(row, where)) continue;
+          applyData(row, data);
+          count++;
+        }
+        return { count };
       },
     },
     lessonCreditTransaction: {
@@ -176,18 +193,18 @@ test("settles a verified payment exactly once for booking and subscription", asy
   const first = await settleVerifiedPaymentLinks(tx, payment);
 
   assert.equal(first.booking.confirmed, true);
-  assert.equal(first.booking.creditsIssued, 1);
+  assert.equal(first.booking.creditsIssued, 0);
   assert.equal(first.subscription.settled, true);
   assert.equal(first.subscription.creditsIssued, 8);
   assert.equal(first.subscription.status, "active");
 
   assert.equal(tx.db.bookings[0].status, "confirmed");
-  assert.equal(tx.db.creditAccounts[0].balance, 9);
+  assert.equal(tx.db.creditAccounts[0].balance, 8);
   assert.deepEqual(
     tx.db.creditTransactions.map((row) => row.reference).sort(),
-    ["booking-7", "subscription-cycle-11"],
+    ["subscription-cycle-11"],
   );
-  assert.equal(tx.db.creditTransactions[1].creditAccountId, tx.db.creditAccounts[0].id);
+  assert.equal(tx.db.creditTransactions[0].creditAccountId, tx.db.creditAccounts[0].id);
 
   assert.equal(tx.db.subscriptions[0].status, "active");
   assert.equal(tx.db.subscriptions[0].credits, 8);
@@ -204,10 +221,81 @@ test("settles a verified payment exactly once for booking and subscription", asy
   assert.equal(second.subscription.settled, false);
   assert.equal(second.subscription.alreadySettled, true);
   assert.equal(second.subscription.creditsIssued, 0);
-  assert.equal(tx.db.creditAccounts[0].balance, 9);
+  assert.equal(tx.db.creditAccounts[0].balance, 8);
   assert.equal(tx.db.subscriptions[0].credits, 8);
   assert.equal(tx.db.cycles.length, 1);
-  assert.equal(tx.db.creditTransactions.length, 2);
+  assert.equal(tx.db.creditTransactions.length, 1);
+});
+
+test("a paid single lesson does not mint a spendable credit", async () => {
+  const { state } = seedState();
+  const tx = createFakeTx(state);
+
+  const result = await settleVerifiedPaymentLinks(tx, {
+    id: "wt-single",
+    amount: 12000n,
+    currency: "RWF",
+    pawaPayId: "pp-single",
+    bookingId: 7,
+    subscriptionId: null,
+  });
+
+  assert.equal(result.booking.confirmed, true);
+  assert.equal(result.booking.creditsIssued, 0);
+  assert.equal(tx.db.creditTransactions.length, 0);
+  assert.equal(tx.db.creditAccounts.length, 0);
+});
+
+test("spends one credit per credit-funded booking and never below zero", async () => {
+  const { state } = seedState();
+  state.creditAccounts.push({ id: 1, studentId: 5, balance: 1 });
+  const tx = createFakeTx(state);
+
+  const first = await consumeLessonCredit(tx, { studentId: 5, bookingId: 7 });
+  assert.equal(first.consumed, true);
+  assert.equal(tx.db.creditAccounts[0].balance, 0);
+  assert.equal(tx.db.creditTransactions[0].type, "consumed");
+  assert.equal(tx.db.creditTransactions[0].amount, -1);
+
+  const repeat = await consumeLessonCredit(tx, { studentId: 5, bookingId: 7 });
+  assert.equal(repeat.alreadyConsumed, true);
+  assert.equal(tx.db.creditAccounts[0].balance, 0);
+
+  await assert.rejects(
+    () => consumeLessonCredit(tx, { studentId: 5, bookingId: 8 }),
+    (error) =>
+      error instanceof SubscriptionServiceError &&
+      error.status === 409 &&
+      error.extra?.code === "NO_CREDITS",
+  );
+  assert.equal(tx.db.creditAccounts[0].balance, 0);
+  assert.equal(tx.db.creditTransactions.length, 1);
+});
+
+test("refunds a credit once when a credit-funded booking is cancelled", async () => {
+  const { state } = seedState();
+  state.creditAccounts.push({ id: 1, studentId: 5, balance: 1 });
+  const tx = createFakeTx(state);
+  await consumeLessonCredit(tx, { studentId: 5, bookingId: 7 });
+
+  const refund = await refundLessonCreditForBooking(tx, { studentId: 5, bookingId: 7 });
+  assert.equal(refund.refunded, true);
+  assert.equal(tx.db.creditAccounts[0].balance, 1);
+
+  const again = await refundLessonCreditForBooking(tx, { studentId: 5, bookingId: 7 });
+  assert.equal(again.refunded, false);
+  assert.equal(again.reason, "already_refunded");
+  assert.equal(tx.db.creditAccounts[0].balance, 1);
+});
+
+test("does not refund bookings that were not paid with a credit", async () => {
+  const { state } = seedState();
+  const tx = createFakeTx(state);
+
+  const result = await refundLessonCreditForBooking(tx, { studentId: 5, bookingId: 7 });
+  assert.equal(result.refunded, false);
+  assert.equal(result.reason, "not_credit_funded");
+  assert.equal(tx.db.creditTransactions.length, 0);
 });
 
 test("does not activate a cancelled subscription on a late payment", async () => {
