@@ -12,7 +12,7 @@ async function handleGET(request: Request) {
 
   try {
     const [state, events] = await Promise.all([
-      getWalletSecurityState(user.id),
+      getWalletSecurityState(user.id, request),
       getRecentWalletSecurityEvents(user.id),
     ]);
     return NextResponse.json({ ...state, events });

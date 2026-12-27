@@ -101,10 +101,12 @@ export async function recordWalletSecurityEvent(userId: number, action: string, 
 
 type UnlockCookiePayload = { walletUserId: number; passcodeVersion: number; sessionVersion: number; exp?: number };
 
-async function readUnlockCookie(): Promise<UnlockCookiePayload | null> {
+/** Header used by the mobile admin app to present its short-lived wallet unlock token. */
+export const WALLET_UNLOCK_HEADER = "x-wallet-unlock";
+
+async function verifyUnlockToken(raw: string | null | undefined): Promise<UnlockCookiePayload | null> {
+  if (!raw) return null;
   try {
-    const raw = (await cookies()).get(WALLET_PASSCODE_COOKIE)?.value;
-    if (!raw) return null;
     const { payload } = await jwtVerify(raw, new TextEncoder().encode(signingSecret()), { algorithms: ["HS256"] });
     if (
       typeof payload.walletUserId !== "number"
@@ -115,6 +117,15 @@ async function readUnlockCookie(): Promise<UnlockCookiePayload | null> {
   } catch {
     return null;
   }
+}
+
+async function readUnlockCookie(): Promise<UnlockCookiePayload | null> {
+  return verifyUnlockToken((await cookies()).get(WALLET_PASSCODE_COOKIE)?.value);
+}
+
+async function readUnlockHeader(request?: Request): Promise<UnlockCookiePayload | null> {
+  if (!request) return null;
+  return verifyUnlockToken(request.headers.get(WALLET_UNLOCK_HEADER));
 }
 
 async function issueUnlockCookie(userId: number, passcodeVersionValue: number, sessionVersion: number) {
@@ -132,7 +143,7 @@ async function issueUnlockCookie(userId: number, passcodeVersionValue: number, s
     path: UNLOCK_COOKIE_PATH,
     expires: expiresAt,
   });
-  return expiresAt;
+  return { token, expiresAt };
 }
 
 export async function clearWalletUnlockCookie() {
@@ -173,21 +184,22 @@ export type WalletSecurityState = {
   failedAttempts: number;
 };
 
-export async function getWalletSecurityState(userId: number): Promise<WalletSecurityState> {
+export async function getWalletSecurityState(userId: number, request?: Request): Promise<WalletSecurityState> {
   const user = await loadUser(userId);
-  const cookie = await readUnlockCookie();
-  const unlocked = Boolean(
+  const [cookie, header] = await Promise.all([readUnlockCookie(), readUnlockHeader(request)]);
+  const valid = (candidate: UnlockCookiePayload | null) => Boolean(
     user.walletPasscodeHash
-    && cookie
-    && cookie.walletUserId === userId
-    && cookie.passcodeVersion === passcodeVersion(user.walletPasscodeUpdatedAt)
-    && cookie.sessionVersion === user.walletSessionVersion,
+    && candidate
+    && candidate.walletUserId === userId
+    && candidate.passcodeVersion === passcodeVersion(user.walletPasscodeUpdatedAt)
+    && candidate.sessionVersion === user.walletSessionVersion,
   );
+  const active = valid(header) ? header : valid(cookie) ? cookie : null;
   return {
     hasPassword: Boolean(user.passwordHash),
     configured: Boolean(user.walletPasscodeHash),
-    unlocked,
-    unlockExpiresAt: unlocked && cookie?.exp ? new Date(cookie.exp * 1000).toISOString() : null,
+    unlocked: Boolean(active),
+    unlockExpiresAt: active?.exp ? new Date(active.exp * 1000).toISOString() : null,
     lockedOutUntil: user.walletLockedUntil && user.walletLockedUntil.getTime() > Date.now()
       ? user.walletLockedUntil.toISOString()
       : null,
@@ -204,7 +216,7 @@ export async function getRecentWalletSecurityEvents(userId: number, take = 8) {
   });
 }
 
-export async function unlockWallet(input: { userId: number; passcode: unknown; request: Request }) {
+export async function unlockWallet(input: { userId: number; passcode: unknown; request: Request; returnToken?: boolean }) {
   const user = await loadUser(input.userId);
   if (!user.walletPasscodeHash) {
     throw new WalletSecurityError("Set up a wallet passcode before unlocking.", 409, "WALLET_SETUP_REQUIRED");
@@ -249,13 +261,17 @@ export async function unlockWallet(input: { userId: number; passcode: unknown; r
     throw new WalletSecurityError("Incorrect wallet passcode.", 401, "WALLET_PASSCODE_INVALID");
   }
 
-  const expiresAt = await issueUnlockCookie(user.id, passcodeVersion(user.walletPasscodeUpdatedAt), user.walletSessionVersion);
+  const unlocked = await issueUnlockCookie(user.id, passcodeVersion(user.walletPasscodeUpdatedAt), user.walletSessionVersion);
   await prisma.user.update({
     where: { id: user.id },
     data: { walletFailedPasscodeAttempts: 0, walletLockedUntil: null },
   });
   await recordEvent(user.id, "UNLOCK_SUCCESS", "Passcode", ipHash);
-  return { expiresAt: expiresAt.toISOString(), ttlSeconds: WALLET_UNLOCK_TTL_SECONDS };
+  return {
+    expiresAt: unlocked.expiresAt.toISOString(),
+    ttlSeconds: WALLET_UNLOCK_TTL_SECONDS,
+    ...(input.returnToken ? { unlockToken: unlocked.token } : {}),
+  };
 }
 
 /**
@@ -267,13 +283,13 @@ export async function completeWalletUnlock(userId: number, request: Request, det
   if (!user.walletPasscodeHash) {
     throw new WalletSecurityError("Set up a wallet passcode before unlocking.", 409, "WALLET_SETUP_REQUIRED");
   }
-  const expiresAt = await issueUnlockCookie(user.id, passcodeVersion(user.walletPasscodeUpdatedAt), user.walletSessionVersion);
+  const unlocked = await issueUnlockCookie(user.id, passcodeVersion(user.walletPasscodeUpdatedAt), user.walletSessionVersion);
   await prisma.user.update({
     where: { id: user.id },
     data: { walletFailedPasscodeAttempts: 0, walletLockedUntil: null },
   });
   await recordEvent(user.id, "UNLOCK_SUCCESS", detail, hashWalletIp(request));
-  return { expiresAt: expiresAt.toISOString(), ttlSeconds: WALLET_UNLOCK_TTL_SECONDS };
+  return { expiresAt: unlocked.expiresAt.toISOString(), ttlSeconds: WALLET_UNLOCK_TTL_SECONDS };
 }
 
 export async function lockWallet(userId: number, request?: Request) {
@@ -362,8 +378,8 @@ export async function updateWalletPassword(input: {
 }
 
 /** Returns a JSON error when the wallet is locked or not configured, else null. */
-export async function requireWalletAccess(userId: number) {
-  const state = await getWalletSecurityState(userId);
+export async function requireWalletAccess(userId: number, request?: Request) {
+  const state = await getWalletSecurityState(userId, request);
   if (!state.configured) {
     return NextResponse.json(
       { message: "Set up a wallet passcode to use the wallet.", code: "WALLET_SETUP_REQUIRED" },

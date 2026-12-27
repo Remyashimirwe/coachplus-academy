@@ -18,7 +18,7 @@ async function handleGET(request: Request) {
   // the passcode unlock cookie.
   const isMobileBearer = /^bearer\s+/i.test(request.headers.get("authorization") ?? "");
   if (!isMobileBearer) {
-    const locked = await requireWalletAccess(user.id);
+    const locked = await requireWalletAccess(user.id, request);
     if (locked) return locked;
   }
 
@@ -36,7 +36,7 @@ async function handlePUT(request: Request) {
   if (!user || !isAdminRole(user.role)) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
-  const locked = await requireWalletAccess(user.id);
+  const locked = await requireWalletAccess(user.id, request);
   if (locked) return locked;
 
   try {

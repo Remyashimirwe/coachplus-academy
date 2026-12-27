@@ -10,7 +10,7 @@ async function handlePOST(request: Request, { params }: { params: Promise<{ id: 
   if (!user || !isAdminRole(user.role)) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
-  const locked = await requireWalletAccess(user.id);
+  const locked = await requireWalletAccess(user.id, request);
   if (locked) return locked;
 
   try {

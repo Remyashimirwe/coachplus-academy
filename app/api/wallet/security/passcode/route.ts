@@ -38,7 +38,7 @@ async function handlePOST(request: Request) {
       request,
     });
     const [state, events] = await Promise.all([
-      getWalletSecurityState(user.id),
+      getWalletSecurityState(user.id, request),
       getRecentWalletSecurityEvents(user.id),
     ]);
     return NextResponse.json({ message: "Wallet passcode saved. Unlock your wallet to continue.", ...state, events });

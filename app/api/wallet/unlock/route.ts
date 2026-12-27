@@ -24,7 +24,13 @@ async function handlePOST(request: Request) {
 
   try {
     const body = await request.json();
-    const result = await unlockWallet({ userId: user.id, passcode: body.passcode, request });
+    const usesBearer = /^bearer\s+/i.test(request.headers.get("authorization") || "");
+    const result = await unlockWallet({
+      userId: user.id,
+      passcode: body.passcode,
+      request,
+      returnToken: usesBearer,
+    });
     return NextResponse.json({ message: "Wallet unlocked.", unlocked: true, ...result });
   } catch (error) {
     return walletSecurityErrorResponse(error);
