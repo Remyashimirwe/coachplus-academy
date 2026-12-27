@@ -982,6 +982,10 @@ export async function recordLessonEarningPending(
       description: `Lesson #${input.bookingId} earnings, released after the lesson is completed`,
     },
   });
+  await tx.wallet.update({
+    where: { teacherId: input.teacherId },
+    data: { pendingBalance: { increment: input.netAmount } },
+  });
   const pending = teacherPendingAccount(input.teacherId);
   await postLedger(tx, transaction.id, `Lesson earnings held for booking #${input.bookingId}`, [
     { code: "TEACHER_COMPENSATION_EXPENSE", label: "Teacher compensation expense", type: LedgerAccountType.EXPENSE, debit: input.netAmount, credit: BigInt(0) },
@@ -1006,10 +1010,17 @@ export async function releaseLessonEarning(tx: TransactionClient, input: { booki
   });
   if (changed.count !== 1) return { released: false as const, reason: "not_pending" as const };
 
-  await tx.wallet.update({
-    where: { teacherId: transaction.teacherId },
-    data: { availableBalance: { increment: transaction.netAmount }, totalEarned: { increment: transaction.netAmount } },
+  const walletChanged = await tx.wallet.updateMany({
+    where: { teacherId: transaction.teacherId, pendingBalance: { gte: transaction.netAmount } },
+    data: {
+      pendingBalance: { decrement: transaction.netAmount },
+      availableBalance: { increment: transaction.netAmount },
+      totalEarned: { increment: transaction.netAmount },
+    },
   });
+  if (walletChanged.count !== 1) {
+    throw new WalletServiceError("The teacher's held earnings do not cover this release.", 409);
+  }
   const pending = teacherPendingAccount(transaction.teacherId);
   const available = teacherAvailableAccount(transaction.teacherId);
   await postLedger(tx, transaction.id, `Lesson #${input.bookingId} completed: earnings released`, [
@@ -1035,6 +1046,13 @@ export async function reverseLessonEarning(tx: TransactionClient, input: { booki
   });
   if (changed.count !== 1) return { reversed: false as const, reason: "not_pending" as const };
 
+  const walletChanged = await tx.wallet.updateMany({
+    where: { teacherId: transaction.teacherId, pendingBalance: { gte: transaction.netAmount } },
+    data: { pendingBalance: { decrement: transaction.netAmount } },
+  });
+  if (walletChanged.count !== 1) {
+    throw new WalletServiceError("The teacher's held earnings do not cover this reversal.", 409);
+  }
   const pending = teacherPendingAccount(transaction.teacherId);
   await postLedger(tx, transaction.id, `Lesson #${input.bookingId} cancelled: held earnings reversed`, [
     { code: pending.code, label: pending.label, type: pending.type, debit: transaction.netAmount, credit: BigInt(0) },
