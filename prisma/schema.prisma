@@ -814,6 +814,23 @@ model RefundRequestEvent {
   @@index([refundRequestId, createdAt])
 }
 
+// ── Live classroom attendance (recorded from LiveKit webhooks) ────────
+
+model LessonAttendance {
+  id              Int       @id @default(autoincrement())
+  bookingId       Int
+  userId          Int
+  role            String    // "student" | "teacher"
+  joinedAt        DateTime  @default(now())
+  leftAt          DateTime?
+  durationSeconds Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([bookingId, userId])
+  @@index([bookingId])
+}
+
 // ── Withdrawals / Payouts (Milestone 8) ──────────────────────────────
 
 model Withdrawal {
