@@ -1,16 +1,9 @@
 import { withApiObservability } from "@/app/lib/api-observability";
 import { NextResponse } from "next/server";
-import { getUserFromRequest } from "@/app/lib/auth";
+import { isAuthorizedCronRequest } from "@/app/lib/cron-auth";
 import { processDueSubscriptionRenewals } from "@/app/lib/subscription-renewal";
 
-async function isAuthorized(request: Request) {
-  const secret = process.env.CRON_SECRET?.trim();
-  const authorization = request.headers.get("authorization") ?? "";
-  if (secret && authorization === `Bearer ${secret}`) return true;
-  if (request.headers.get("x-vercel-cron") === "1") return true;
-  const user = await getUserFromRequest(request);
-  return Boolean(user && user.role === "ADMIN");
-}
+const isAuthorized = isAuthorizedCronRequest;
 
 /**
  * POST /api/admin/cron/subscription-renewals

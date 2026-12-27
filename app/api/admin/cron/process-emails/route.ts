@@ -1,6 +1,7 @@
 import { withApiObservability } from "@/app/lib/api-observability";
+import { isAuthorizedCronRequest } from "@/app/lib/cron-auth";
 import crypto from "crypto";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { db } from "@/app/lib/db";
 import { 
   sendShortlistedEmail, 
@@ -16,7 +17,10 @@ import { SITE_URL } from "@/app/lib/site-url";
 const APP_URL = SITE_URL;
 const INVITE_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
-async function handlePOST() {
+async function handlePOST(request: Request) {
+  if (!(await isAuthorizedCronRequest(request))) {
+    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  }
   const now = new Date();
   
   const pendingApps = await db.teacherApplication.findMany({
@@ -33,7 +37,7 @@ async function handlePOST() {
         .filter(Boolean)
         .join(", ");
 
-      let emailResult: any = { success: false, message: "Unknown stage" };
+      let emailResult: { success: boolean; message?: string } = { success: false, message: "Unknown stage" };
       const hasEmailDraft = Boolean(app.pendingEmailSubject && app.pendingEmailBody);
 
       switch (app.pendingStatus) {
