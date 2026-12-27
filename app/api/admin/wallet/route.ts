@@ -10,8 +10,16 @@ async function handleGET(request: Request) {
   if (!user || user.role !== "ADMIN") {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
-  const locked = await requireWalletAccess(user.id);
-  if (locked) return locked;
+  // The Flutter admin app has no wallet passcode flow (passcode setup/unlock
+  // stays on the web admin). A Bearer JWT is therefore allowed to read the
+  // wallet dashboard — read-only — while browser-session reads and every
+  // wallet mutation (PUT, deposits, earnings, withdrawal review) still require
+  // the passcode unlock cookie.
+  const isMobileBearer = /^bearer\s+/i.test(request.headers.get("authorization") ?? "");
+  if (!isMobileBearer) {
+    const locked = await requireWalletAccess(user.id);
+    if (locked) return locked;
+  }
 
   try {
     const cursor = new URL(request.url).searchParams.get("cursor") || undefined;
