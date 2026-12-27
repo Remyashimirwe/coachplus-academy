@@ -793,7 +793,10 @@ model RefundRequest {
   // refundId sent to PawaPay; stored before the call so a lost response can be reconciled.
   pawaRefundId        String?  @unique
   pawaStatus          String?
+  // PawaPay's provider-side transaction reference, filled in from status checks/callbacks.
+  providerTransactionId String?
   failureMessage      String?
+  completedAt         DateTime?
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
   events              RefundRequestEvent[]

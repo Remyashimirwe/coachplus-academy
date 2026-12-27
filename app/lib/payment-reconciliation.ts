@@ -10,6 +10,7 @@ import {
   selectStaleWalletTransactions,
 } from "@/app/lib/payment-reconciliation-plan";
 import { syncWalletTransaction } from "@/app/lib/wallet-service";
+import { reconcilePendingRefunds } from "@/app/lib/refund-service";
 
 export type ReconcileOutcome = {
   id: string;
@@ -63,5 +64,14 @@ export async function reconcileStalePaymentTransactions(input?: { now?: Date }) 
     }
   }
 
-  return { skipped: false as const, processed: results.length, results };
+  // Processing refunds whose callbacks never arrived are re-checked too; this
+  // only reads provider status and never starts a new refund.
+  let refunds: Awaited<ReturnType<typeof reconcilePendingRefunds>> = { processed: 0, results: [] };
+  try {
+    refunds = await reconcilePendingRefunds({ now });
+  } catch (error) {
+    console.error("Refund reconciliation failed", error instanceof Error ? error.message : "unknown error");
+  }
+
+  return { skipped: false as const, processed: results.length, results, refunds };
 }

@@ -36,7 +36,10 @@ async function handlePOST(request: Request, { params }: RouteContext) {
       resourceId: refundId,
       summary: `Refund #${refundId} ${body.decision === "approve" ? "approved" : "declined"}${note ? `: ${note}` : ""}`,
     });
-    const refund = await prisma.refundRequest.findUnique({ where: { id: refundId } });
+    const refund = await prisma.refundRequest.findUnique({
+      where: { id: refundId },
+      include: { events: { orderBy: { createdAt: "asc" } } },
+    });
     return NextResponse.json({ result, refund: refund ? serializeRefund(refund) : null });
   } catch (error) {
     if (error instanceof RefundServiceError) return NextResponse.json({ message: error.message }, { status: error.status });

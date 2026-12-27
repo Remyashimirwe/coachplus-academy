@@ -2,6 +2,9 @@
 
 export const REFUND_REASON_MIN_LENGTH = 10;
 export const REFUND_REASON_MAX_LENGTH = 500;
+/** Processing refunds that have not changed for this long are re-checked with PawaPay. */
+export const REFUND_RECONCILE_STALE_AFTER_MS = 15 * 60 * 1000;
+export const REFUND_RECONCILE_BATCH_LIMIT = 25;
 
 export const REFUND_STATUSES = [
   "requested",
@@ -12,6 +15,26 @@ export const REFUND_STATUSES = [
   "failed",
 ] as const;
 export type RefundStatus = (typeof REFUND_STATUSES)[number];
+
+/** Human labels used in API responses and audit details. */
+export function refundStatusLabel(status: string) {
+  switch (status) {
+    case "requested":
+      return "Awaiting admin review";
+    case "approved":
+      return "Approved — awaiting refund processing";
+    case "processing":
+      return "Refund in progress";
+    case "completed":
+      return "Refunded";
+    case "failed":
+      return "Refund failed";
+    case "rejected":
+      return "Declined";
+    default:
+      return status;
+  }
+}
 
 const TRANSITIONS: Record<RefundStatus, readonly RefundStatus[]> = {
   requested: ["approved", "rejected"],
@@ -32,6 +55,7 @@ export function isOpenRefundStatus(status: string) {
 
 export function serializeRefund(refund: {
   id: number;
+  studentId: number;
   bookingId: number;
   amount: bigint;
   currency: string;
@@ -39,20 +63,59 @@ export function serializeRefund(refund: {
   status: string;
   decisionNote: string;
   failureMessage: string | null;
+  pawaRefundId?: string | null;
+  pawaStatus?: string | null;
+  providerTransactionId?: string | null;
+  completedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
+  events?: Array<{
+    id: number;
+    action: string;
+    detail: string;
+    actorUserId: number | null;
+    createdAt: Date;
+  }>;
+  student?: { id: number; name: string; email: string } | null;
+  booking?: { id: number; subject: string; status: string; scheduledAt: Date } | null;
+  payment?: {
+    walletTransactionId: string;
+    pawaPayId: string | null;
+    providerTransactionId: string | null;
+    pawaPayStatus: string | null;
+  } | null;
 }) {
   return {
     id: refund.id,
+    studentId: refund.studentId,
     bookingId: refund.bookingId,
     amount: refund.amount.toString(),
     currency: refund.currency,
     reason: refund.reason,
     status: refund.status,
+    statusLabel: refundStatusLabel(refund.status),
     decisionNote: refund.decisionNote,
     failureMessage: refund.failureMessage,
+    pawaRefundId: refund.pawaRefundId ?? null,
+    pawaStatus: refund.pawaStatus ?? null,
+    providerTransactionId: refund.providerTransactionId ?? null,
+    completedAt: refund.completedAt ?? null,
     createdAt: refund.createdAt,
     updatedAt: refund.updatedAt,
+    ...(refund.student !== undefined ? { student: refund.student } : {}),
+    ...(refund.booking !== undefined ? { booking: refund.booking } : {}),
+    ...(refund.payment !== undefined ? { payment: refund.payment } : {}),
+    ...(refund.events !== undefined
+      ? {
+          events: refund.events.map((event) => ({
+            id: event.id,
+            action: event.action,
+            detail: event.detail,
+            actorUserId: event.actorUserId,
+            createdAt: event.createdAt,
+          })),
+        }
+      : {}),
   };
 }
 
@@ -89,4 +152,30 @@ export function refundBlockReason(input: {
     return "The teacher's earnings for this lesson were already released. Monetary refunds need manual settlement.";
   }
   return null;
+}
+
+export interface StaleRefundCandidate {
+  id: number;
+  status: string;
+  pawaRefundId: string | null;
+  updatedAt: Date;
+}
+
+/** Picks processing refunds that have not moved recently, for provider status re-checks. */
+export function selectStaleRefunds(
+  candidates: StaleRefundCandidate[],
+  now: Date,
+  staleAfterMs = REFUND_RECONCILE_STALE_AFTER_MS,
+  limit = REFUND_RECONCILE_BATCH_LIMIT,
+): StaleRefundCandidate[] {
+  const cutoff = now.getTime() - staleAfterMs;
+  return candidates
+    .filter(
+      (candidate) =>
+        candidate.status === "processing" &&
+        Boolean(candidate.pawaRefundId) &&
+        candidate.updatedAt.getTime() <= cutoff,
+    )
+    .sort((a, b) => a.updatedAt.getTime() - b.updatedAt.getTime())
+    .slice(0, limit);
 }
