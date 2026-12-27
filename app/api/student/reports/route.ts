@@ -82,6 +82,17 @@ async function handlePOST(request: Request) {
         teacherId: student.teacherId ?? null,
         category: finalCategory,
         message: message.trim(),
+        // History starts with the submission itself so admins can see when
+        // the report arrived even before the first triage action.
+        events: {
+          create: {
+            actorUserId: user.id,
+            actorName: student.user.name ?? "Student",
+            kind: "created",
+            content: message.trim(),
+            isInternal: false,
+          },
+        },
       },
       include: { teacher: { include: { user: true } } },
     });
