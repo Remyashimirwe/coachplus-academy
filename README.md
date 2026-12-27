@@ -197,15 +197,39 @@ The system tracks both student and teacher attendance, stores remarks and time u
 
 This project is designed for deployment on modern hosting platforms like Vercel or any Node.js environment with PostgreSQL support.
 
-Recommended production setup:
+### Confirmed hosting (Railway)
+
+`railway.toml` in this repository configures Railway as the deployment target:
+
+- `preDeployCommand = ["npm run db:migrate:deploy"]` runs `scripts/migrate-deploy-with-retry.mjs`, which uses `DIRECT_URL` (or `DATABASE_URL` on Railway) to apply committed Prisma migrations. **Every Railway deploy therefore runs pending migrations before the new version starts** — do not deploy while a migration is unapproved.
+- `startCommand = "npm start -- --hostname 0.0.0.0 --port $PORT"` starts the Next.js server.
+- `scripts/build.mjs` also applies migrations, but only when `VERCEL=1` and `VERCEL_ENV=production`; on Railway it just generates Prisma and builds.
+- There is no `vercel.json`, Dockerfile, or deployment GitHub workflow in this repository (the only workflows build iOS).
+
+### Cron jobs
+
+There is no scheduler configuration in the repository. These routes must be scheduled by the host (for example, Railway cron services or an external scheduler calling with `Authorization: Bearer $CRON_SECRET`):
+
+- `POST /api/admin/cron/payment-reconciliation` — re-checks stale PawaPay deposits/withdrawals.
+- `POST /api/admin/cron/subscription-renewals` — initiates PawaPay renewal deposits for due subscriptions.
+- `POST /api/admin/cron/process-emails` — sends scheduled teacher-application emails.
+
+All cron routes require `CRON_SECRET` (recommended: 32+ random characters) or an admin session. The `x-vercel-cron` header is only trusted when `VERCEL=1`; on Railway it authorises nothing.
+
+### Classroom, refunds and credits configuration
+
+- `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` — LiveKit Cloud project (or a self-hosted LiveKit server URL and keys). Used by `POST /api/bookings/:id/room-token` and verified by `POST /api/webhooks/livekit`. Point the LiveKit webhook URL at `https://<app-host>/api/webhooks/livekit`.
+- `PAWAPAY_REFUNDS_ENABLED=true` — allows admin-approved refunds to be sent to PawaPay. Leave unset/false until the refund flow is verified in PawaPay's sandbox; approvals still record the decision but do not move money.
+
+### Recommended production setup
 
 - PostgreSQL database hosted securely
 - Environment variables configured in production
 - Strong `JWT_SECRET` or `SESSION_SECRET`
 - `APP_URL` set to `https://coachplusacademy.com` in production
 - `DIRECT_URL` set to the unpooled PostgreSQL URL for production migrations (or use a direct `DATABASE_URL`)
-- `RESEND_API_KEY` configured for outbound email deliverys
--
+- `RESEND_API_KEY` configured for outbound email deliveries
+
 ## Notes
 
 - The app uses Prisma with PostgreSQL and is optimized for a hosted database such as Neon, Supabase, or a managed Postgres service.
