@@ -15,6 +15,11 @@ import {
   FiFileText,
   FiDollarSign,
   FiRefreshCw,
+  FiCreditCard,
+  FiLayers,
+  FiTrendingUp,
+  FiPercent,
+  FiPieChart,
 } from "react-icons/fi";
 import DashboardLayout from "@/app/components/DashboardLayout";
 
@@ -29,6 +34,14 @@ const baseNavItems = [
   { id: "teachers", label: "Teacher Applications", icon: FiUsers, href: "/admin/teachers" },
   { id: "approved-teachers", label: "Approved Teachers", icon: FiUserCheck, href: "/admin/approved-teachers" },
   { id: "refunds", label: "Refunds", icon: FiRefreshCw, href: "/admin/refunds" },
+  { id: "subscriptions", label: "Subscriptions", icon: FiLayers, href: "/admin/subscriptions" },
+  { id: "bookings", label: "Bookings & Lessons", icon: FiCalendar, href: "/admin/bookings" },
+  { id: "credits", label: "Lesson Credits", icon: FiCreditCard, href: "/admin/credits" },
+  { id: "payments", label: "Payments", icon: FiDollarSign, href: "/admin/payments" },
+  { id: "earnings", label: "Teacher Earnings", icon: FiTrendingUp, href: "/admin/earnings" },
+  { id: "withdrawals", label: "Withdrawals", icon: FiPercent, href: "/admin/withdrawals" },
+  { id: "commissions", label: "Commissions", icon: FiPercent, href: "/admin/commissions" },
+  { id: "finance", label: "Financial Report", icon: FiPieChart, href: "/admin/finance" },
   { id: "reports", label: "Student Reports", icon: FiFlag, href: "/admin/reports" },
   { id: "terms", label: "Terms & Agreement", icon: FiFileText, href: "/admin/terms" },
   { id: "settings", label: "Settings", icon: FiSettings, href: "/admin/settings" },
