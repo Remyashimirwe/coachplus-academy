@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { decrypt, verifyToken } from "./app/lib/auth";
-import { hasAdminPermission, isAdminRole, requiredAdminPermission } from "./app/lib/admin-permissions";
+import { hasAdminPermission, isAdminRole, requiredAdminPagePermission, requiredAdminPermission } from "./app/lib/admin-permissions";
 
 const locales = ["en", "fr"] as const;
 type Locale = (typeof locales)[number];
@@ -179,6 +179,18 @@ export async function proxy(request: NextRequest) {
         return NextResponse.redirect(
           new URL(localePath(locale, destination), request.url),
         );
+      }
+
+      // Page-level permission check: an admin role may not open a page outside
+      // its permissions just by typing the URL. APIs still enforce their own
+      // permissions independently.
+      if (pathname.startsWith("/admin")) {
+        const requiredPage = requiredAdminPagePermission(pathname);
+        if (!hasAdminPermission(role, requiredPage)) {
+          const destination = new URL(localePath(locale, "/admin"), request.url);
+          destination.searchParams.set("denied", "1");
+          return NextResponse.redirect(destination);
+        }
       }
     } catch {
       const destination = pathname.startsWith("/admin")

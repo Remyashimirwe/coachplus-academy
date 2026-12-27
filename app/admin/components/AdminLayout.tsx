@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   FiGrid,
   FiBook,
@@ -22,33 +22,10 @@ import {
   FiPieChart,
 } from "react-icons/fi";
 import DashboardLayout from "@/app/components/DashboardLayout";
-import { hasAdminPermission, type AdminPermission } from "@/app/lib/admin-permissions";
-
-const PAGE_PERMISSIONS: Record<string, AdminPermission> = {
-  "/admin": "admin.access",
-  "/admin/users/add": "users.manage",
-  "/admin/users/assign": "users.manage",
-  "/admin/attendance": "students.view",
-  "/admin/wallet": "finance.view",
-  "/admin/programs": "admin.access",
-  "/admin/requests": "requests.view",
-  "/admin/teachers": "applications.manage",
-  "/admin/approved-teachers": "teachers.manage",
-  "/admin/refunds": "refunds.view",
-  "/admin/subscriptions": "finance.view",
-  "/admin/bookings": "students.view",
-  "/admin/credits": "credits.view",
-  "/admin/payments": "finance.view",
-  "/admin/earnings": "finance.view",
-  "/admin/withdrawals": "finance.view",
-  "/admin/commissions": "finance.view",
-  "/admin/finance": "finance.view",
-  "/admin/insights": "analytics.view",
-  "/admin/audit": "audit.view",
-  "/admin/reports": "reports.view",
-  "/admin/terms": "content.manage",
-  "/admin/settings": "settings.manage",
-};
+import {
+  hasAdminPermission,
+  requiredAdminPagePermission,
+} from "@/app/lib/admin-permissions";
 
 const baseNavItems = [
   { id: "overview", label: "Overview", icon: FiGrid, href: "/admin" },
@@ -81,10 +58,18 @@ export default function AdminLayout({ children, user }: {
   user: { name: string; role: string; email: string; image?: string | null };
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const isLoginPage = pathname === "/admin/login";
   const [pendingCount, setPendingCount] = useState(0);
   const [pendingReports, setPendingReports] = useState(0);
   const [newRequestsCount, setNewRequestsCount] = useState(0);
+
+  useEffect(() => {
+    if (isLoginPage) return;
+    if (!hasAdminPermission(user.role, requiredAdminPagePermission(pathname))) {
+      router.replace("/admin");
+    }
+  }, [isLoginPage, pathname, router, user.role]);
 
   useEffect(() => {
     if (isLoginPage) return;
@@ -130,8 +115,19 @@ export default function AdminLayout({ children, user }: {
     );
   }
 
+  const pageAllowed = hasAdminPermission(
+    user.role,
+    requiredAdminPagePermission(pathname),
+  );
+  if (!pageAllowed) return null;
+
   const navItems = baseNavItems
-    .filter((item) => hasAdminPermission(user.role, PAGE_PERMISSIONS[item.href] ?? "admin.access"))
+    .filter((item) =>
+      hasAdminPermission(
+        user.role,
+        requiredAdminPagePermission(item.href),
+      ),
+    )
     .map((item) => {
       if (item.id === "teachers" && pendingCount > 0) return { ...item, badge: pendingCount };
       if (item.id === "reports" && pendingReports > 0) return { ...item, badge: pendingReports };

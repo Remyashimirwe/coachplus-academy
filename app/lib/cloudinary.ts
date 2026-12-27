@@ -75,6 +75,31 @@ export function isCloudinaryConfigured() {
   );
 }
 
+/**
+ * Creates a short-lived signature so an authenticated client (e.g. the Flutter
+ * teacher app) can upload a video directly to Cloudinary without exposing the
+ * API secret or routing a large upload through the app server.
+ */
+export function createCloudinaryVideoUploadSignature(folder: string) {
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  if (!cloudName || !apiKey || !apiSecret) return null;
+
+  const timestamp = Math.floor(Date.now() / 1000);
+  const params = { folder, timestamp };
+  const signature = cloudinary.utils.api_sign_request(params, apiSecret);
+  return {
+    cloudName,
+    apiKey,
+    timestamp,
+    folder,
+    signature,
+    uploadUrl: `https://api.cloudinary.com/v1_1/${cloudName}/video/upload`,
+    maxBytes: 60 * 1024 * 1024,
+  };
+}
+
 export function getCloudinaryDocumentUrl(
   publicId: string,
   options: { download: boolean; filename: string; resourceType?: "image" | "raw" }

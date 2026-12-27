@@ -5,6 +5,7 @@ import {
   isAdminRole,
   normalizeAdminRole,
   permissionsFor,
+  requiredAdminPagePermission,
   requiredAdminPermission,
 } from "../app/lib/admin-permissions.ts";
 
@@ -51,4 +52,22 @@ test("method-aware API permission mapping protects mutating routes", () => {
   assert.equal(requiredAdminPermission("/api/admin/insights/revenue", "GET"), "analytics.view");
   assert.equal(requiredAdminPermission("/api/admin/audit", "GET"), "audit.view");
   assert.equal(requiredAdminPermission("/api/admin/settings", "PUT"), "settings.manage");
+});
+
+test("page-level permission mapping matches the longest admin route prefix", () => {
+  assert.equal(requiredAdminPagePermission("/admin"), "admin.access");
+  assert.equal(requiredAdminPagePermission("/admin/settings"), "settings.manage");
+  assert.equal(requiredAdminPagePermission("/admin/wallet/security"), "finance.manage");
+  assert.equal(requiredAdminPagePermission("/admin/teachers/12"), "applications.manage");
+  assert.equal(requiredAdminPagePermission("/admin/requests/9"), "requests.view");
+  assert.equal(requiredAdminPagePermission("/admin/programs"), "content.manage");
+  assert.equal(requiredAdminPagePermission("/admin/insights"), "analytics.view");
+  assert.equal(requiredAdminPagePermission("/admin/audit"), "audit.view");
+  assert.equal(requiredAdminPagePermission("/fr/admin/finance"), "finance.view");
+  // A non-super admin lacks access to pages outside its permission set.
+  assert.equal(hasAdminPermission("ANALYST", requiredAdminPagePermission("/admin/wallet")), false);
+  assert.equal(hasAdminPermission("ANALYST", requiredAdminPagePermission("/admin/finance")), true);
+  assert.equal(hasAdminPermission("SUPPORT_ADMIN", requiredAdminPagePermission("/admin/settings")), false);
+  assert.equal(hasAdminPermission("CONTENT_ADMIN", requiredAdminPagePermission("/admin/programs")), true);
+  assert.equal(hasAdminPermission("CONTENT_ADMIN", requiredAdminPagePermission("/admin/insights")), false);
 });

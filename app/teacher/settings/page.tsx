@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { FiLoader, FiUser, FiMail, FiPhone, FiBookOpen, FiUsers } from "react-icons/fi";
 import AccountSettings from "@/app/components/AccountSettings";
 import NotificationSettings from "@/app/components/NotificationSettings";
+import TeacherTeachingProfileSettings from "../components/TeacherTeachingProfileSettings";
 
 interface TeacherProfile {
   name: string;
@@ -81,6 +82,8 @@ export default function TeacherSettingsPage() {
                 </div>
               </div>
             </div>
+
+            <TeacherTeachingProfileSettings />
 
             <AccountSettings />
 

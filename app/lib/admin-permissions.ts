@@ -117,6 +117,62 @@ export function permissionsFor(role: string | null | undefined): readonly AdminP
 }
 
 /**
+ * Page-level permissions for the web admin. Checked in the proxy (server-side
+ * redirect) and in AdminLayout (client navigation) as well as in the API so
+ * hiding a sidebar link is never the only barrier.
+ */
+export const ADMIN_PAGE_PERMISSIONS: ReadonlyArray<{
+  prefix: string;
+  permission: AdminPermission;
+}> = [
+  { prefix: "/admin/users/add", permission: "users.manage" },
+  { prefix: "/admin/users/assign", permission: "users.manage" },
+  { prefix: "/admin/attendance", permission: "students.view" },
+  { prefix: "/admin/wallet", permission: "finance.manage" },
+  { prefix: "/admin/programs", permission: "content.manage" },
+  { prefix: "/admin/requests", permission: "requests.view" },
+  { prefix: "/admin/teachers", permission: "applications.manage" },
+  { prefix: "/admin/approved-teachers", permission: "teachers.manage" },
+  { prefix: "/admin/refunds", permission: "refunds.view" },
+  { prefix: "/admin/subscriptions", permission: "finance.view" },
+  { prefix: "/admin/bookings", permission: "students.view" },
+  { prefix: "/admin/credits", permission: "credits.view" },
+  { prefix: "/admin/payments", permission: "finance.view" },
+  { prefix: "/admin/earnings", permission: "finance.view" },
+  { prefix: "/admin/withdrawals", permission: "finance.view" },
+  { prefix: "/admin/commissions", permission: "finance.view" },
+  { prefix: "/admin/finance", permission: "finance.view" },
+  { prefix: "/admin/insights", permission: "analytics.view" },
+  { prefix: "/admin/audit", permission: "audit.view" },
+  { prefix: "/admin/reports", permission: "reports.view" },
+  { prefix: "/admin/terms", permission: "content.manage" },
+  { prefix: "/admin/settings", permission: "settings.manage" },
+  { prefix: "/admin/analytics", permission: "analytics.view" },
+  { prefix: "/admin", permission: "admin.access" },
+];
+
+/**
+ * Resolves the permission required to open an /admin page. Longest matching
+ * prefix wins so nested routes inherit the right permission.
+ */
+export function requiredAdminPagePermission(pathname: string): AdminPermission {
+  const withoutLocale = pathname.replace(/^\/(en|fr)(?=\/|$)/, "") || "/";
+  const path = withoutLocale.length > 1 ? withoutLocale.replace(/\/+$/, "") : withoutLocale;
+  let match: { prefix: string; permission: AdminPermission } = {
+    prefix: "/admin",
+    permission: "admin.access",
+  };
+  for (const entry of ADMIN_PAGE_PERMISSIONS) {
+    if (path === entry.prefix || path.startsWith(`${entry.prefix}/`)) {
+      if (entry.prefix.length >= match.prefix.length) {
+        match = entry;
+      }
+    }
+  }
+  return match.permission;
+}
+
+/**
  * Resolves the permission required for an /api/admin/* request. Method-aware so
  * read-only roles (ANALYST, SUPPORT) cannot call mutating endpoints even on
  * resources they can view.
