@@ -22,6 +22,33 @@ import {
   FiPieChart,
 } from "react-icons/fi";
 import DashboardLayout from "@/app/components/DashboardLayout";
+import { hasAdminPermission, type AdminPermission } from "@/app/lib/admin-permissions";
+
+const PAGE_PERMISSIONS: Record<string, AdminPermission> = {
+  "/admin": "admin.access",
+  "/admin/users/add": "users.manage",
+  "/admin/users/assign": "users.manage",
+  "/admin/attendance": "students.view",
+  "/admin/wallet": "finance.view",
+  "/admin/programs": "admin.access",
+  "/admin/requests": "requests.view",
+  "/admin/teachers": "applications.manage",
+  "/admin/approved-teachers": "teachers.manage",
+  "/admin/refunds": "refunds.view",
+  "/admin/subscriptions": "finance.view",
+  "/admin/bookings": "students.view",
+  "/admin/credits": "credits.view",
+  "/admin/payments": "finance.view",
+  "/admin/earnings": "finance.view",
+  "/admin/withdrawals": "finance.view",
+  "/admin/commissions": "finance.view",
+  "/admin/finance": "finance.view",
+  "/admin/insights": "analytics.view",
+  "/admin/audit": "audit.view",
+  "/admin/reports": "reports.view",
+  "/admin/terms": "content.manage",
+  "/admin/settings": "settings.manage",
+};
 
 const baseNavItems = [
   { id: "overview", label: "Overview", icon: FiGrid, href: "/admin" },
@@ -43,6 +70,8 @@ const baseNavItems = [
   { id: "commissions", label: "Commissions", icon: FiPercent, href: "/admin/commissions" },
   { id: "finance", label: "Financial Report", icon: FiPieChart, href: "/admin/finance" },
   { id: "reports", label: "Student Reports", icon: FiFlag, href: "/admin/reports" },
+  { id: "insights", label: "Reports & Analytics", icon: FiTrendingUp, href: "/admin/insights" },
+  { id: "audit", label: "Audit Log", icon: FiFileText, href: "/admin/audit" },
   { id: "terms", label: "Terms & Agreement", icon: FiFileText, href: "/admin/terms" },
   { id: "settings", label: "Settings", icon: FiSettings, href: "/admin/settings" },
 ];
@@ -101,12 +130,14 @@ export default function AdminLayout({ children, user }: {
     );
   }
 
-  const navItems = baseNavItems.map((item) => {
-    if (item.id === "teachers" && pendingCount > 0) return { ...item, badge: pendingCount };
-    if (item.id === "reports" && pendingReports > 0) return { ...item, badge: pendingReports };
-    if (item.id === "requests" && newRequestsCount > 0) return { ...item, badge: newRequestsCount };
-    return item;
-  });
+  const navItems = baseNavItems
+    .filter((item) => hasAdminPermission(user.role, PAGE_PERMISSIONS[item.href] ?? "admin.access"))
+    .map((item) => {
+      if (item.id === "teachers" && pendingCount > 0) return { ...item, badge: pendingCount };
+      if (item.id === "reports" && pendingReports > 0) return { ...item, badge: pendingReports };
+      if (item.id === "requests" && newRequestsCount > 0) return { ...item, badge: newRequestsCount };
+      return item;
+    });
 
   const currentNavItem = navItems.find(item => item.href === pathname)
     ?? navItems.find(item => item.href !== "/admin" && pathname.startsWith(`${item.href}/`));

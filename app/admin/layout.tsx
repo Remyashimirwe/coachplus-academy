@@ -1,6 +1,7 @@
 "use client";
 
 import { ReactNode, useEffect, useState } from "react";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import AdminLayoutComponent from "./components/AdminLayout";
 import { getSession } from "@/app/lib/auth-actions";
 import { usePathname, useRouter } from "next/navigation";
@@ -19,7 +20,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
     getSession().then((session) => {
       if (session) {
-        if (session.user.role !== "ADMIN") {
+        if (!isAdminRole(session.user.role)) {
           router.push("/admin/login");
         } else {
           setUser(session.user);

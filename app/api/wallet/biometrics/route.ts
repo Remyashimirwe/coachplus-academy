@@ -1,4 +1,5 @@
 import { withApiObservability } from "@/app/lib/api-observability";
+import { hasAdminPermission } from "@/app/lib/admin-permissions";
 import { getUserFromRequest } from "@/app/lib/auth";
 import { enforceRateLimit, rateLimitPolicies } from "@/app/lib/rate-limit";
 import { getWalletSecurityState, requireWalletAccess, WalletSecurityError, walletSecurityErrorResponse } from "@/app/lib/wallet-security";
@@ -14,7 +15,7 @@ import { NextResponse } from "next/server";
 
 async function handleGET(request: Request) {
   const user = await getUserFromRequest(request);
-  if (!user || (user.role !== "ADMIN" && user.role !== "TEACHER")) {
+  if (!user || (!hasAdminPermission(user.role, "finance.manage") && user.role !== "TEACHER")) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
 
@@ -37,7 +38,7 @@ async function handleGET(request: Request) {
 
 async function handlePOST(request: Request) {
   const user = await getUserFromRequest(request);
-  if (!user || (user.role !== "ADMIN" && user.role !== "TEACHER")) {
+  if (!user || (!hasAdminPermission(user.role, "finance.manage") && user.role !== "TEACHER")) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
 
@@ -78,7 +79,7 @@ async function handlePOST(request: Request) {
 
 async function handleDELETE(request: Request) {
   const user = await getUserFromRequest(request);
-  if (!user || (user.role !== "ADMIN" && user.role !== "TEACHER")) {
+  if (!user || (!hasAdminPermission(user.role, "finance.manage") && user.role !== "TEACHER")) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
 

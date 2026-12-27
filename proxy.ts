@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { decrypt } from "./app/lib/auth";
+import { decrypt, verifyToken } from "./app/lib/auth";
+import { hasAdminPermission, isAdminRole, requiredAdminPermission } from "./app/lib/admin-permissions";
 
 const locales = ["en", "fr"] as const;
 type Locale = (typeof locales)[number];
@@ -56,6 +57,44 @@ export async function proxy(request: NextRequest) {
   // Give API requests a trusted correlation ID before they reach a handler.
   // The route wrapper echoes it to the client and records it with latency/status.
   if (requestPath === "/api" || requestPath.startsWith("/api/")) {
+    // Central backend enforcement for the granular admin roles. Cron routes
+    // stay self-authorised (CRON_SECRET) and are checked by their own handler.
+    if (requestPath.startsWith("/api/admin/") && !requestPath.startsWith("/api/admin/cron/")) {
+      let role: string | null = null;
+      const authorization = request.headers.get("authorization") ?? "";
+      if (/^bearer\s+/i.test(authorization)) {
+        try {
+          const payload = await verifyToken(authorization.replace(/^bearer\s+/i, "").trim());
+          role = payload?.user?.role ?? null;
+        } catch {
+          role = null;
+        }
+      } else {
+        const session = request.cookies.get("session")?.value;
+        if (session) {
+          try {
+            const payload = await decrypt(session);
+            role = payload?.user?.role ?? null;
+          } catch {
+            role = null;
+          }
+        }
+      }
+      if (!role) {
+        return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+      }
+      if (!isAdminRole(role)) {
+        return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+      }
+      const required = requiredAdminPermission(requestPath, request.method);
+      if (!hasAdminPermission(role, required)) {
+        return NextResponse.json(
+          { message: "Your admin role does not allow this action.", code: "ADMIN_PERMISSION_DENIED" },
+          { status: 403 },
+        );
+      }
+    }
+
     const requestHeaders = new Headers(request.headers);
     const requestId = crypto.randomUUID();
     requestHeaders.set("x-request-id", requestId);
@@ -106,7 +145,7 @@ export async function proxy(request: NextRequest) {
       if (!role) throw new Error("Invalid session");
 
       if (
-        (pathname.startsWith("/admin") && role !== "ADMIN") ||
+        (pathname.startsWith("/admin") && !isAdminRole(role)) ||
         (pathname.startsWith("/teacher") && role !== "TEACHER") ||
         (pathname.startsWith("/student") && role !== "STUDENT")
       ) {
@@ -136,7 +175,7 @@ export async function proxy(request: NextRequest) {
       }
       if (!needsOnboarding && pathname === "/onboarding") {
         const destination =
-          role === "ADMIN" ? "/admin" : role === "TEACHER" ? "/teacher" : "/student";
+          isAdminRole(role) ? "/admin" : role === "TEACHER" ? "/teacher" : "/student";
         return NextResponse.redirect(
           new URL(localePath(locale, destination), request.url),
         );

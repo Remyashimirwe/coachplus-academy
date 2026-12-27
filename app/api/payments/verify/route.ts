@@ -1,4 +1,5 @@
 import { withApiObservability } from "@/app/lib/api-observability";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
@@ -47,7 +48,7 @@ async function handlePOST(request: Request) {
     }
 
     // Only the creator or an admin can verify.
-    if (transaction.createdById !== user.id && user.role !== "ADMIN") {
+    if (transaction.createdById !== user.id && !isAdminRole(user.role)) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 

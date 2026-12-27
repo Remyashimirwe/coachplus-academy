@@ -1,4 +1,5 @@
 import { withApiObservability } from "@/app/lib/api-observability";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import { NextResponse } from "next/server";
 import { getUserFromRequest } from "@/app/lib/auth";
 import { decideRefund, RefundServiceError } from "@/app/lib/refund-service";
@@ -15,7 +16,7 @@ type RouteContext = { params: Promise<{ id: string }> };
 async function handlePOST(request: Request, { params }: RouteContext) {
   try {
     const user = await getUserFromRequest(request);
-    if (!user || user.role !== "ADMIN") {
+    if (!user || !isAdminRole(user.role)) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
     const { id } = await params;

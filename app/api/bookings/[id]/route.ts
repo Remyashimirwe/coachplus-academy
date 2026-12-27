@@ -1,4 +1,5 @@
 import { withApiObservability } from "@/app/lib/api-observability";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
@@ -58,7 +59,7 @@ async function handleGET(
     const isStudent = student?.id === booking.studentId;
     const isTeacher = teacher?.id === booking.teacherId;
 
-    if (!isStudent && !isTeacher && user.role !== "ADMIN") {
+    if (!isStudent && !isTeacher && !isAdminRole(user.role)) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 
@@ -119,7 +120,7 @@ async function handlePATCH(
     const student = await prisma.student.findUnique({ where: { userId: user.id } });
     const teacher = await prisma.teacher.findUnique({ where: { userId: user.id } });
 
-    const isAdmin = user.role === "ADMIN";
+    const isAdmin = isAdminRole(user.role);
     const isStudentOwner = Boolean(student && booking.studentId === student.id);
     const isTeacherOwner = Boolean(teacher && booking.teacherId === teacher.id);
 
@@ -369,7 +370,7 @@ async function handleDELETE(
     const isOwnBooking =
       (student && booking.studentId === student.id) ||
       (teacher && booking.teacherId === teacher.id) ||
-      user.role === "ADMIN";
+      isAdminRole(user.role);
 
     if (!isOwnBooking) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });

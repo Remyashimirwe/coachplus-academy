@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { FiArrowRight, FiBookOpen, FiAward, FiSearch, FiLoader, FiLogOut } from "react-icons/fi";
@@ -50,7 +51,7 @@ export default function OnboardingPage() {
         const user = data.user as Me;
         setMe(user);
         if (user.onboardingComplete && user.role) {
-          router.replace(user.role === "ADMIN" ? "/admin" : user.role === "TEACHER" ? "/teacher" : "/student");
+          router.replace(isAdminRole(user.role) ? "/admin" : user.role === "TEACHER" ? "/teacher" : "/student");
         }
       } catch {
         if (!cancelled) setError("We could not load your account. Please refresh and try again.");

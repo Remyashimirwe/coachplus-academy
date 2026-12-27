@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -40,7 +41,7 @@ export default function LoginPage() {
   const router = useRouter();
 
   const destination = () =>
-    role === "ADMIN" ? "/admin" : role === "TEACHER" ? "/teacher" : "/student";
+    isAdminRole(role) ? "/admin" : role === "TEACHER" ? "/teacher" : "/student";
 
   const finishLogin = ({
     isFirstLogin,
@@ -273,7 +274,7 @@ export default function LoginPage() {
 
             {stage === "credentials" && (
               <div className="mt-6 space-y-3 text-center">
-                {role === "ADMIN" ? (
+                {isAdminRole(role) ? (
                   <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4">
                     <p className="text-xs text-slate-500">
                       {t(locale, "Restricted access area. Unauthorized access is prohibited.")}

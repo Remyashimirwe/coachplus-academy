@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import { withApiObservability } from "@/app/lib/api-observability";
 import { getUserFromRequest } from "@/app/lib/auth";
 import { db } from "@/app/lib/db";
@@ -9,7 +10,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function handlePOST(request: Request) {
   const user = await getUserFromRequest(request);
-  if (!user || user.role !== "ADMIN") {
+  if (!user || !isAdminRole(user.role)) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
 

@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import Link from "next/link";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
@@ -285,7 +286,7 @@ export default function Navbar() {
           {user ? (
             <div className="flex items-center gap-2">
               <Link
-                href={user.role === "TEACHER" ? "/teacher" : user.role === "ADMIN" ? "/admin" : "/student"}
+                href={user.role === "TEACHER" ? "/teacher" : isAdminRole(user.role) ? "/admin" : "/student"}
                 className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all duration-300 ${
                   scrolled || !isHomePage
                     ? "text-slate-900 bg-slate-100 hover:bg-slate-200"
@@ -407,7 +408,7 @@ export default function Navbar() {
                 {user ? (
                   <motion.div variants={menuItemVariants} className="mt-2 flex flex-col gap-2">
                     <Link
-                      href={user.role === "TEACHER" ? "/teacher" : user.role === "ADMIN" ? "/admin" : "/student"}
+                      href={user.role === "TEACHER" ? "/teacher" : isAdminRole(user.role) ? "/admin" : "/student"}
                       onClick={() => setMenuOpen(false)}
                       className="flex min-h-[52px] items-center gap-3 rounded-2xl border border-slate-200 bg-white px-6 text-base font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:border-[#E91E63]/40"
                     >

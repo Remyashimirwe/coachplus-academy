@@ -1,4 +1,5 @@
 import { withApiObservability } from "@/app/lib/api-observability";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/db";
@@ -72,7 +73,7 @@ async function handlePOST(request: Request) {
       const teacher = await prisma.teacher.findUnique({ where: { userId: user.id } });
       const isStudent = student?.id === booking.studentId;
       const isTeacher = teacher?.id === booking.teacherId;
-      if (!isStudent && !isTeacher && user.role !== "ADMIN") {
+      if (!isStudent && !isTeacher && !isAdminRole(user.role)) {
         return NextResponse.json({ message: "Forbidden" }, { status: 403 });
       }
       if (booking.status !== "pending") {

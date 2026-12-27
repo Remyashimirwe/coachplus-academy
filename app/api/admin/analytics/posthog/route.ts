@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import { getUserFromRequest } from "@/app/lib/auth";
 import { withApiObservability } from "@/app/lib/api-observability";
 
@@ -41,7 +42,7 @@ function resultRows(result: QueryResponse) {
 async function handleGET(request: Request) {
   try {
     const user = await getUserFromRequest(request);
-    if (!user || user.role !== "ADMIN") {
+    if (!user || !isAdminRole(user.role)) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 

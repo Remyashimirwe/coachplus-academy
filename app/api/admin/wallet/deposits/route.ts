@@ -1,4 +1,5 @@
 import { withApiObservability } from "@/app/lib/api-observability";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import { getUserFromRequest } from "@/app/lib/auth";
 import { createPlatformDeposit, getWalletErrorResponse, serializeWalletTransaction } from "@/app/lib/wallet-service";
 import { requireWalletAccess } from "@/app/lib/wallet-security";
@@ -6,7 +7,7 @@ import { NextResponse } from "next/server";
 
 async function handlePOST(request: Request) {
   const user = await getUserFromRequest(request);
-  if (!user || user.role !== "ADMIN") {
+  if (!user || !isAdminRole(user.role)) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
   const locked = await requireWalletAccess(user.id);

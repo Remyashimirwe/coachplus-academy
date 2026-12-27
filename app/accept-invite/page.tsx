@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useState } from "react";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -56,7 +57,7 @@ function AcceptInviteContent() {
 
       if (res.ok) {
         const role = data.role;
-        router.push(role === "ADMIN" ? "/admin" : role === "TEACHER" ? "/teacher" : "/student");
+        router.push(isAdminRole(role) ? "/admin" : role === "TEACHER" ? "/teacher" : "/student");
         router.refresh();
       } else {
         setError(data.message || "Failed to accept invitation. Please try again.");

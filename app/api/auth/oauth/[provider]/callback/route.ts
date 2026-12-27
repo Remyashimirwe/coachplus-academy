@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import { db } from "@/app/lib/db";
 import { login as setSession } from "@/app/lib/auth";
 import {
@@ -213,7 +214,7 @@ async function handleCallback(
 
 function roleDestination(role: string, onboardingComplete: boolean) {
   if (!onboardingComplete) return "/onboarding";
-  if (role === "ADMIN") return "/admin";
+  if (isAdminRole(role)) return "/admin";
   if (role === "TEACHER") return "/teacher";
   return "/student";
 }

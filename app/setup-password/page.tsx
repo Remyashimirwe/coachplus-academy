@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -42,7 +43,7 @@ export default function SetupPasswordPage() {
       if (res.ok) {
         const data = await res.json();
         const role = data.role;
-        router.push(role === "ADMIN" ? "/admin" : role === "TEACHER" ? "/teacher" : "/student");
+        router.push(isAdminRole(role) ? "/admin" : role === "TEACHER" ? "/teacher" : "/student");
         router.refresh();
       } else {
         setError("Failed to set password. Please try again.");

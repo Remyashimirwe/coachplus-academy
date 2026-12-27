@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import bcrypt from "bcryptjs";
 import { getUserByEmail } from "@/app/lib/db";
 import { login as setSession, logout as clearSession } from "@/app/lib/auth-actions";
@@ -27,7 +28,7 @@ export async function login(
 
   const user = await getUserByEmail(email);
 
-  if (!user || user.role !== "ADMIN") {
+  if (!user || !isAdminRole(user.role)) {
     return { error: "Access denied. Only administrators can sign in here." };
   }
 

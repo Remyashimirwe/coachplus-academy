@@ -1,5 +1,6 @@
 import { getUserFromRequest } from "@/app/lib/auth";
 import { isCronRequestAllowed } from "@/app/lib/cron-auth-plan";
+import { hasAdminPermission } from "@/app/lib/admin-permissions";
 
 /** Authorises cron routes by CRON_SECRET, a real admin session, or (only on Vercel) its cron header. */
 export async function isAuthorizedCronRequest(request: Request) {
@@ -17,5 +18,5 @@ export async function isAuthorizedCronRequest(request: Request) {
     return true;
   }
   const user = await getUserFromRequest(request);
-  return Boolean(user && user.role === "ADMIN");
+  return Boolean(user && hasAdminPermission(user.role, "settings.manage"));
 }

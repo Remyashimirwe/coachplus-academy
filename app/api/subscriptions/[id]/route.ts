@@ -1,4 +1,5 @@
 import { withApiObservability } from "@/app/lib/api-observability";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
@@ -51,7 +52,7 @@ async function handleGET(
     const isStudent = student?.id === subscription.studentId;
     const isTeacher = teacher?.id === subscription.teacherId;
 
-    if (!isStudent && !isTeacher && user.role !== "ADMIN") {
+    if (!isStudent && !isTeacher && !isAdminRole(user.role)) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 
@@ -121,7 +122,7 @@ async function handlePATCH(
     const isStudent = student?.id === subscription.studentId;
     const isTeacher = teacher?.id === subscription.teacherId;
 
-    if (!isStudent && !isTeacher && user.role !== "ADMIN") {
+    if (!isStudent && !isTeacher && !isAdminRole(user.role)) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 
@@ -136,10 +137,10 @@ async function handlePATCH(
 
     // Pausing, cancelling and reactivating are the student's decisions; admins
     // may act on any subscription. Teachers can view but not change billing.
-    if (!isStudent && user.role !== "ADMIN") {
+    if (!isStudent && !isAdminRole(user.role)) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
-    if (parsed.data.status === "expired" && user.role !== "ADMIN") {
+    if (parsed.data.status === "expired" && !isAdminRole(user.role)) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 
@@ -253,7 +254,7 @@ async function handleDELETE(
     const student = await prisma.student.findUnique({ where: { userId: user.id } });
     const isStudent = student?.id === subscription.studentId;
 
-    if (!isStudent && user.role !== "ADMIN") {
+    if (!isStudent && !isAdminRole(user.role)) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 

@@ -1,4 +1,5 @@
 import { withApiObservability } from "@/app/lib/api-observability";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
@@ -158,7 +159,7 @@ async function handleDELETE(request: Request) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
-    if (sessionUser.role === "ADMIN") {
+    if (isAdminRole(sessionUser.role)) {
       return NextResponse.json(
         { message: "Admin accounts cannot be deleted from the app." },
         { status: 403 }

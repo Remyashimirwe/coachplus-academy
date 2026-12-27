@@ -1,4 +1,5 @@
 import { withApiObservability } from "@/app/lib/api-observability";
+import { hasAdminPermission } from "@/app/lib/admin-permissions";
 import { getUserFromRequest } from "@/app/lib/auth";
 import { enforceRateLimit, rateLimitPolicies } from "@/app/lib/rate-limit";
 import {
@@ -11,7 +12,7 @@ import { NextResponse } from "next/server";
 
 async function handlePOST(request: Request) {
   const user = await getUserFromRequest(request);
-  if (!user || (user.role !== "ADMIN" && user.role !== "TEACHER")) {
+  if (!user || (!hasAdminPermission(user.role, "finance.manage") && user.role !== "TEACHER")) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
 

@@ -1,4 +1,5 @@
 import { withApiObservability } from "@/app/lib/api-observability";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import { NextResponse } from 'next/server';
 import { prisma } from '@/app/lib/db';
 import { getUserFromRequest } from '@/app/lib/auth';
@@ -11,7 +12,7 @@ async function handlePOST(
 ) {
   try {
     const user = await getUserFromRequest(request);
-    if (!user || user.role !== 'ADMIN') {
+    if (!user || !isAdminRole(user.role)) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
 

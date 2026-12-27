@@ -1,4 +1,5 @@
 import { prisma } from "@/app/lib/db";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import {
   attendanceDurationSeconds,
   parseLessonParticipantId,
@@ -92,7 +93,7 @@ export async function listLessonAttendance(bookingId: number, caller: { userId: 
   });
   if (!booking) throw new LessonAttendanceError("Lesson not found.", 404);
   const allowed =
-    caller.role === "ADMIN" ||
+    isAdminRole(caller.role) ||
     booking.student.userId === caller.userId ||
     booking.teacher.userId === caller.userId;
   if (!allowed) throw new LessonAttendanceError("Lesson not found.", 404);

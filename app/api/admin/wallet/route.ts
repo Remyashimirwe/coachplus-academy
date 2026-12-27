@@ -1,4 +1,5 @@
 import { withApiObservability } from "@/app/lib/api-observability";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import { getUserFromRequest } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/db";
 import { getAdminWalletDashboard, getWalletErrorResponse } from "@/app/lib/wallet-service";
@@ -7,7 +8,7 @@ import { NextResponse } from "next/server";
 
 async function handleGET(request: Request) {
   const user = await getUserFromRequest(request);
-  if (!user || user.role !== "ADMIN") {
+  if (!user || !isAdminRole(user.role)) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
   // The Flutter admin app has no wallet passcode flow (passcode setup/unlock
@@ -32,7 +33,7 @@ async function handleGET(request: Request) {
 
 async function handlePUT(request: Request) {
   const user = await getUserFromRequest(request);
-  if (!user || user.role !== "ADMIN") {
+  if (!user || !isAdminRole(user.role)) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
   const locked = await requireWalletAccess(user.id);

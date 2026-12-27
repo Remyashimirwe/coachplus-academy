@@ -1,4 +1,5 @@
 import { withApiObservability } from "@/app/lib/api-observability";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import { NextResponse } from "next/server";
 import { getUserFromRequest } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/db";
@@ -9,7 +10,7 @@ import { REFUND_STATUSES, serializeRefund } from "@/app/lib/refund-plan";
 async function handleGET(request: Request) {
   try {
     const user = await getUserFromRequest(request);
-    if (!user || user.role !== "ADMIN") {
+    if (!user || !isAdminRole(user.role)) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
     const status = new URL(request.url).searchParams.get("status") ?? undefined;

@@ -2,6 +2,7 @@
 
 import { cache } from "react";
 import { getSession as getAuthSession } from "@/app/lib/auth";
+import { isAdminRole } from "@/app/lib/admin-permissions";
 import { redirect } from "next/navigation";
 
 export const getSession = cache(async () => {
@@ -23,7 +24,7 @@ export const requireAuth = cache(async (role?: string) => {
 
 export const requireAdmin = cache(async () => {
   const user = await getSession();
-  if (!user || user.role !== "ADMIN") {
+  if (!user || !isAdminRole(user.role)) {
     redirect("/admin/login");
   }
   return user;
