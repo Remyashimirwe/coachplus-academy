@@ -289,6 +289,7 @@ model Report {
   message    String
   status     String   @default("new") // "new", "reviewed", "resolved"
   adminReply String?
+  events     ReportEvent[] @relation("ReportEvents")
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 }
@@ -812,6 +813,42 @@ model RefundRequestEvent {
   createdAt       DateTime      @default(now())
 
   @@index([refundRequestId, createdAt])
+}
+
+// ── Admin operations: report history & admin activity feed ────────────
+
+model ReportEvent {
+  id          Int      @id @default(autoincrement())
+  reportId    Int
+  report      Report   @relation("ReportEvents", fields: [reportId], references: [id], onDelete: Restrict)
+  actorUserId Int?
+  actorName   String   @default("")
+  // "created" | "status" | "reply" | "internal_note"
+  kind        String
+  fromValue   String?
+  toValue     String?
+  content     String?
+  // Internal notes are visible to admins only and never returned to students.
+  isInternal  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([reportId, createdAt])
+}
+
+model AdminActivity {
+  id           Int      @id @default(autoincrement())
+  actorUserId  Int?
+  actorName    String   @default("")
+  actorRole    String   @default("")
+  action       String   // e.g. "report.updated", "settings.updated"
+  resourceType String?
+  resourceId   String?
+  summary      String
+  metadata     Json?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorUserId])
 }
 
 // ── Live classroom attendance (recorded from LiveKit webhooks) ────────

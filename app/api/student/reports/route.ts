@@ -29,7 +29,15 @@ async function handleGET(request: Request) {
 
     const reports = await prisma.report.findMany({
       where: { studentId: student.id },
-      include: { teacher: { include: { user: true } } },
+      include: {
+        teacher: { include: { user: true } },
+        // Students only ever see public history: status changes and public
+        // replies. Internal admin notes are filtered out here, not in the UI.
+        events: {
+          where: { isInternal: false },
+          orderBy: { createdAt: 'asc' },
+        },
+      },
       orderBy: { createdAt: 'desc' },
     });
 

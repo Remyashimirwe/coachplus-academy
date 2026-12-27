@@ -2,6 +2,7 @@ import { withApiObservability } from "@/app/lib/api-observability";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
+import { recordAdminActivity } from "@/app/lib/admin-activity";
 import { sendTeacherFiredEmail } from "@/app/lib/email";
 import { notifyAdmins, notifyUsers } from "@/app/lib/notifications";
 
@@ -77,6 +78,14 @@ async function handlePOST(
       message: `${teacher.user.name} has been dismissed.`,
       type: "warning",
       exceptUserId: user.id,
+    });
+
+    await recordAdminActivity({
+      actor: { id: user.id, name: user.name ?? user.email, role: user.role },
+      action: "teacher.fired",
+      resourceType: "teacher",
+      resourceId: teacherId,
+      summary: `Dismissed teacher ${teacher.user.name}`,
     });
 
     const emailResult = await sendTeacherFiredEmail({

@@ -1,5 +1,6 @@
 import { after, NextResponse } from "next/server";
-import { db, getSetting } from "@/app/lib/db";
+import { db } from "@/app/lib/db";
+import { isTeacherApplicationsOpen } from "@/app/lib/admin-settings";
 import { notifyAdmins } from "@/app/lib/notifications";
 import { sendApplicationReceivedEmail } from "@/app/lib/email";
 import { isUnavailableError } from "@/app/lib/publicError";
@@ -96,7 +97,7 @@ async function handlePOST(request: Request) {
       return NextResponse.json({ ...existing, emailSent: true, alreadySubmitted: true }, { status: 200 });
     }
 
-    const applicationsOpen = await getSetting("teacher_applications_open", "true") === "true";
+    const applicationsOpen = await isTeacherApplicationsOpen();
     if (!applicationsOpen) {
       return NextResponse.json(
         { error: "Teacher applications are currently closed." },

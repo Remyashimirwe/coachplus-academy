@@ -17,7 +17,7 @@ import {
 } from "react-icons/fi";
 import { useToast } from "@/app/components/ToastProvider";
 
-export default function OverviewView({ programs, requests, teacherApplications, pendingApplications }: any) {
+export default function OverviewView({ programs, requests, teacherApplications, pendingApplications, activity = [] }: any) {
   const [isMounted, setIsMounted] = useState(false);
   const [pending, setPending] = useState<any[]>(pendingApplications || []);
   const [decisionId, setDecisionId] = useState<number | null>(null);
@@ -204,24 +204,25 @@ export default function OverviewView({ programs, requests, teacherApplications, 
         </section>
 
         <section className="rounded-3xl bg-white p-8 shadow-sm border border-slate-200">
-          <h2 className="text-base sm:text-lg font-semibold text-slate-900 mb-6">System Activity</h2>
+          <h2 className="text-base sm:text-lg font-semibold text-slate-900 mb-6">Recent Activity</h2>
           <div className="space-y-6">
-            {[
-              { label: "New Program Added", time: "2 hours ago", icon: FiActivity, color: "text-blue-500" },
-              { label: "Teacher Application Received", time: "5 hours ago", icon: FiUsers, color: "text-indigo-500" },
-              { label: "Database Backup Completed", time: "Yesterday", icon: FiActivity, color: "text-emerald-500" },
-              { label: "New Parent Request", time: "2 days ago", icon: FiMessageSquare, color: "text-rose-500" },
-            ].map((activity, i) => (
-              <div key={i} className="flex gap-4">
+            {activity.length === 0 && (
+              <p className="text-[13px] text-slate-400 italic">No recent admin activity yet.</p>
+            )}
+            {activity.map((item: any, i: number) => (
+              <div key={item.id ?? i} className="flex gap-4">
                 <div className="relative">
-                  <div className={`size-10 rounded-xl bg-slate-50 ${activity.color} flex items-center justify-center z-10 relative`}>
-                    <activity.icon className="size-5" />
+                  <div className="size-10 rounded-xl bg-slate-50 text-blue-500 flex items-center justify-center z-10 relative">
+                    <FiActivity className="size-5" />
                   </div>
-                  {i !== 3 && <div className="absolute top-10 left-1/2 -translate-x-1/2 w-px h-8 bg-slate-100" />}
+                  {i !== activity.length - 1 && <div className="absolute top-10 left-1/2 -translate-x-1/2 w-px h-8 bg-slate-100" />}
                 </div>
-                <div>
-                  <p className="text-[13px] font-semibold text-slate-900">{activity.label}</p>
-                  <p className="text-[11px] text-slate-500">{activity.time}</p>
+                <div className="min-w-0">
+                  <p className="text-[13px] font-semibold text-slate-900 break-words">{item.summary}</p>
+                  <p className="text-[11px] text-slate-500">
+                    {item.actorName || "Admin"}
+                    {item.createdAt && isMounted ? ` · ${new Date(item.createdAt).toLocaleString()}` : ""}
+                  </p>
                 </div>
               </div>
             ))}

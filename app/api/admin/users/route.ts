@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { prisma } from '@/app/lib/db';
 import { getUserFromRequest } from '@/app/lib/auth';
+import { recordAdminActivity } from '@/app/lib/admin-activity';
 import { sendInviteEmail } from '@/app/lib/email';
 import { SITE_URL } from '@/app/lib/site-url';
 
@@ -50,6 +51,14 @@ async function handlePOST(request: Request) {
     });
 
     const emailResult = await sendInviteEmail({ to: email, name, role, token: inviteToken });
+
+    await recordAdminActivity({
+      actor: { id: authUser.id, name: authUser.name ?? authUser.email, role: authUser.role },
+      action: "user.invited",
+      resourceType: "user",
+      resourceId: user.id,
+      summary: `Invited ${role.toLowerCase()} ${name} (${email})`,
+    });
 
     const { passwordHash, inviteToken: _token, ...safeUser } = user;
     const inviteUrl = `${SITE_URL}/accept-invite?token=${inviteToken}`;

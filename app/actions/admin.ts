@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/app/lib/db";
 import { requireAdmin } from "@/app/lib/dal";
+import { updateAdminSettings } from "@/app/lib/admin-settings";
 import { uploadBufferToCloudinary } from "@/app/lib/cloudinary";
 import {
   validateTeacherTerms,
@@ -504,17 +505,18 @@ export async function updateRequestStatus(formData: FormData) {
 }
 
 export async function toggleTeacherApplications(isOpen: boolean) {
-  await requireAdmin();
-  
-  await db.setting.upsert({
-    where: { key: "teacher_applications_open" },
-    update: { value: isOpen ? "true" : "false" },
-    create: { key: "teacher_applications_open", value: isOpen ? "true" : "false" },
-  });
+  const user = await requireAdmin();
+
+  // Shared write path with GET/PUT /api/admin/settings so the Flutter admin
+  // sees the same setting and the change appears in the shared activity feed.
+  await updateAdminSettings(
+    { teacherApplicationsOpen: isOpen },
+    { id: user.id, name: user.name ?? user.email, role: user.role },
+  );
 
   revalidatePath("/admin/settings");
   revalidatePath("/become-a-teacher");
-  
+
   return { success: true };
 }
 

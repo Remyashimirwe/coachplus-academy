@@ -4,6 +4,7 @@ import { getUserFromRequest } from "@/app/lib/auth";
 import { decideRefund, RefundServiceError } from "@/app/lib/refund-service";
 import { serializeRefund } from "@/app/lib/refund-plan";
 import { prisma } from "@/app/lib/db";
+import { recordAdminActivity } from "@/app/lib/admin-activity";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -28,6 +29,13 @@ async function handlePOST(request: Request, { params }: RouteContext) {
     }
     const note = typeof body.note === "string" ? body.note : "";
     const result = await decideRefund(user.id, refundId, { decision: body.decision, note });
+    await recordAdminActivity({
+      actor: { id: user.id, name: user.name ?? user.email, role: user.role },
+      action: body.decision === "approve" ? "refund.approved" : "refund.rejected",
+      resourceType: "refund",
+      resourceId: refundId,
+      summary: `Refund #${refundId} ${body.decision === "approve" ? "approved" : "declined"}${note ? `: ${note}` : ""}`,
+    });
     const refund = await prisma.refundRequest.findUnique({ where: { id: refundId } });
     return NextResponse.json({ result, refund: refund ? serializeRefund(refund) : null });
   } catch (error) {

@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/app/lib/dal";
-import { getSetting, db } from "@/app/lib/db";
+import { db } from "@/app/lib/db";
+import { getAdminSettings } from "@/app/lib/admin-settings";
 import SettingsView from "../components/SettingsView";
 
 export const dynamic = "force-dynamic";
@@ -7,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function SettingsPage() {
   await requireAdmin();
 
-  const teacherApplicationsOpen = await getSetting("teacher_applications_open", "true") === "true";
+  const { teacherApplicationsOpen } = await getAdminSettings();
 
   const teacherApplications = await db.teacherApplication.findMany({
     orderBy: { createdAt: "desc" },

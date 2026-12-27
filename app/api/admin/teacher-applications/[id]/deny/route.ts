@@ -2,6 +2,7 @@ import { withApiObservability } from "@/app/lib/api-observability";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
+import { recordAdminActivity } from "@/app/lib/admin-activity";
 import { buildTeacherApplicationEmailDraft } from "@/app/lib/teacherApplicationEmailDraft";
 import { sendTeacherApplicationEmailNow } from "@/app/lib/sendTeacherApplicationEmailNow";
 
@@ -47,6 +48,14 @@ async function handlePOST(
     if (!result.success) {
       return NextResponse.json({ message: result.message || "Email could not be sent.", application: result.application }, { status: 502 });
     }
+
+    await recordAdminActivity({
+      actor: { id: user.id, name: user.name ?? user.email, role: user.role },
+      action: "teacher_application.rejected",
+      resourceType: "teacher_application",
+      resourceId: applicationId,
+      summary: `Rejected teacher application: ${application.fullName}`,
+    });
 
     return NextResponse.json({ 
       message: "Rejection email sent.",

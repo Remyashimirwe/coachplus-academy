@@ -14,6 +14,7 @@ async function handleGET(request: Request) {
       include: {
         student: { include: { user: true } },
         teacher: { include: { user: true } },
+        events: { orderBy: { createdAt: 'asc' } },
       },
       orderBy: { createdAt: 'desc' },
     });

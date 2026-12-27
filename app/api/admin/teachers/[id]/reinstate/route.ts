@@ -2,6 +2,7 @@ import { withApiObservability } from "@/app/lib/api-observability";
 import { NextResponse } from 'next/server';
 import { prisma } from '@/app/lib/db';
 import { getUserFromRequest } from '@/app/lib/auth';
+import { recordAdminActivity } from '@/app/lib/admin-activity';
 import { notifyAdmins, notifyUsers } from '@/app/lib/notifications';
 
 async function handlePOST(
@@ -51,6 +52,14 @@ async function handlePOST(
       message: `${teacher.user.name} has been reinstated as a teacher.`,
       type: 'success',
       exceptUserId: user.id,
+    });
+
+    await recordAdminActivity({
+      actor: { id: user.id, name: user.name ?? user.email, role: user.role },
+      action: "teacher.reinstated",
+      resourceType: "teacher",
+      resourceId: teacherId,
+      summary: `Reinstated teacher ${teacher.user.name}`,
     });
 
     return NextResponse.json({ message: 'Teacher reinstated successfully' });

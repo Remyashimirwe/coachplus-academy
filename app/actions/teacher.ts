@@ -1,6 +1,7 @@
 "use server";
 
-import { db, getSetting } from "@/app/lib/db";
+import { db } from "@/app/lib/db";
+import { isTeacherApplicationsOpen } from "@/app/lib/admin-settings";
 import { uploadBufferToCloudinary } from "@/app/lib/cloudinary";
 import { isUnavailableError, safeErrorMessage } from "@/app/lib/publicError";
 
@@ -29,7 +30,7 @@ async function fileToDocumentInput(file: File | null | undefined, kind: DocKind)
 
 export async function saveTeacherApplication(formData: FormData) {
   // Check if applications are open
-  const isOpen = await getSetting("teacher_applications_open", "true") === "true";
+  const isOpen = await isTeacherApplicationsOpen();
   if (!isOpen) {
     return { success: false, error: "Applications are currently closed." };
   }

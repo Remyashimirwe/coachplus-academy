@@ -1,4 +1,5 @@
-import { getSetting, getCachedPrograms } from "@/app/lib/db";
+import { getCachedPrograms } from "@/app/lib/db";
+import { isTeacherApplicationsOpen } from "@/app/lib/admin-settings";
 import { getTeacherTerms } from "@/app/lib/teacherTermsServer";
 import BecomeTeacherForm from "./BecomeTeacherForm";
 import Footer from "../components/Footer";
@@ -15,7 +16,7 @@ export const metadata = pageMetadata({
 });
 
 export default async function BecomeTeacherPage() {
-  const isOpen = await getSetting("teacher_applications_open", "true") === "true";
+  const isOpen = await isTeacherApplicationsOpen();
   const terms = await getTeacherTerms();
   const rawPrograms = await getCachedPrograms({ onlyForTeacherForm: true });
   const programs = rawPrograms.map((p) => ({

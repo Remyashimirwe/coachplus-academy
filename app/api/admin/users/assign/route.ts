@@ -2,6 +2,7 @@ import { withApiObservability } from "@/app/lib/api-observability";
 import { NextResponse } from 'next/server';
 import { prisma } from '@/app/lib/db';
 import { getUserFromRequest } from '@/app/lib/auth';
+import { recordAdminActivity } from '@/app/lib/admin-activity';
 import { sendTeacherAssignedToParentEmail, sendRequestAssignedToTeacherEmail } from '@/app/lib/email';
 
 async function handlePOST(request: Request) {
@@ -47,6 +48,16 @@ async function handlePOST(request: Request) {
       ]);
       emailSent = parentEmailResult.success && teacherEmailResult.success;
     }
+
+    await recordAdminActivity({
+      actor: { id: user.id, name: user.name ?? user.email, role: user.role },
+      action: teacherId ? "student.assigned" : "student.unassigned",
+      resourceType: "student",
+      resourceId: studentId,
+      summary: teacherId && student.teacher
+        ? `Assigned ${student.user.name} to ${student.teacher.user.name}`
+        : `Unassigned ${student.user.name}`,
+    });
 
     return NextResponse.json({
       message: teacherId ? 'Student assigned successfully' : 'Student unassigned successfully',

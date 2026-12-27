@@ -14,6 +14,17 @@ import {
   FiMessageSquare,
 } from "react-icons/fi";
 
+interface ReportEventRow {
+  id: number;
+  kind: string;
+  fromValue: string | null;
+  toValue: string | null;
+  content: string | null;
+  isInternal: boolean;
+  actorName: string;
+  createdAt: string;
+}
+
 interface ReportRow {
   id: number;
   category: string;
@@ -21,6 +32,7 @@ interface ReportRow {
   status: string;
   adminReply: string | null;
   createdAt: string;
+  events?: ReportEventRow[];
   student: { user: { name: string; email: string } };
   teacher: { user: { name: string } } | null;
 }
@@ -41,21 +53,44 @@ function ReportModal({
   onUpdated: (id: number, patch: Partial<ReportRow>) => void;
 }) {
   const [reply, setReply] = useState(report.adminReply || "");
+  const [internalNote, setInternalNote] = useState("");
   const [saving, setSaving] = useState<string | null>(null);
   const [status, setStatus] = useState<{ success: boolean; text: string } | null>(null);
 
-  const updateStatus = async (newStatus: string) => {
-    setSaving(newStatus);
+  const save = async (action: "reply" | "note" | "reviewed" | "resolved") => {
+    const payload: Record<string, unknown> = {};
+    if (action === "reply") {
+      if (!reply.trim()) {
+        setStatus({ success: false, text: "Write a reply first." });
+        return;
+      }
+      payload.adminReply = reply;
+    } else if (action === "note") {
+      if (!internalNote.trim()) {
+        setStatus({ success: false, text: "Write an internal note first." });
+        return;
+      }
+      payload.internalNote = internalNote;
+    } else {
+      payload.status = action;
+      if (reply.trim()) payload.adminReply = reply;
+    }
+    setSaving(action);
     setStatus(null);
     try {
       const res = await fetch(`/api/admin/reports/${report.id}`, {
         method: "PATCH",
-        body: JSON.stringify({ status: newStatus, adminReply: reply || undefined }),
+        body: JSON.stringify(payload),
         headers: { "Content-Type": "application/json" },
       });
       const data = await res.json();
       if (res.ok) {
-        onUpdated(report.id, { status: newStatus, adminReply: reply || report.adminReply });
+        onUpdated(report.id, {
+          status: data.report?.status ?? report.status,
+          adminReply: data.report?.adminReply ?? report.adminReply,
+          events: data.report?.events ?? report.events,
+        });
+        if (action === "note") setInternalNote("");
         setStatus({ success: true, text: data.message || "Updated!" });
       } else {
         setStatus({ success: false, text: data.message || "Failed to update" });
@@ -114,6 +149,25 @@ function ReportModal({
             />
           </div>
 
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-600 mb-1.5">Internal note (admins only, never shown to the student)</label>
+            <textarea
+              value={internalNote}
+              onChange={(e) => setInternalNote(e.target.value)}
+              rows={2}
+              placeholder="Visible only to admins in the history below..."
+              className="w-full rounded-xl border border-amber-200 bg-amber-50/50 px-4 py-3 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-amber-200 transition-all resize-none"
+            />
+            <button
+              onClick={() => save("note")}
+              disabled={!!saving}
+              className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-50 text-amber-700 border-2 border-amber-200 px-4 py-2 text-[12px] font-semibold hover:bg-amber-100 transition-all disabled:opacity-50"
+            >
+              {saving === "note" ? <FiLoader className="size-4 animate-spin" /> : <FiMessageSquare className="size-4" />}
+              Add Internal Note
+            </button>
+          </div>
+
           {status && (
             <p className={`text-[11px] font-semibold flex items-center gap-1.5 ${status.success ? "text-emerald-600" : "text-rose-600"}`}>
               {status.success ? <FiCheckCircle /> : <FiAlertCircle />}
@@ -123,7 +177,15 @@ function ReportModal({
 
           <div className="flex flex-col sm:flex-row gap-2">
             <button
-              onClick={() => updateStatus("reviewed")}
+              onClick={() => save("reply")}
+              disabled={!!saving}
+              className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-100 text-slate-700 border-2 border-slate-200 px-4 py-2.5 text-[13px] font-semibold hover:bg-slate-200 transition-all disabled:opacity-50"
+            >
+              {saving === "reply" ? <FiLoader className="size-4 animate-spin" /> : <FiSend className="size-4" />}
+              Send Reply
+            </button>
+            <button
+              onClick={() => save("reviewed")}
               disabled={!!saving}
               className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-50 text-blue-700 border-2 border-blue-200 px-4 py-2.5 text-[13px] font-semibold hover:bg-blue-100 transition-all disabled:opacity-50"
             >
@@ -131,13 +193,40 @@ function ReportModal({
               Mark Reviewed
             </button>
             <button
-              onClick={() => updateStatus("resolved")}
+              onClick={() => save("resolved")}
               disabled={!!saving}
               className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 text-white px-4 py-2.5 text-[13px] font-semibold shadow-lg shadow-emerald-500/20 hover:bg-emerald-600 transition-all disabled:opacity-50"
             >
               {saving === "resolved" ? <FiLoader className="size-4 animate-spin" /> : <FiSend className="size-4" />}
               Resolve &amp; Notify
             </button>
+          </div>
+
+          <div>
+            <p className="text-[11px] font-semibold text-slate-400 uppercase mb-2">History</p>
+            <div className="space-y-2">
+              {(report.events?.length ?? 0) === 0 && (
+                <p className="text-xs text-slate-400 italic">No history recorded for this report yet.</p>
+              )}
+              {report.events?.map((event) => (
+                <div
+                  key={event.id}
+                  className={`rounded-xl border p-3 text-[12px] ${event.isInternal ? "bg-amber-50 border-amber-100" : "bg-slate-50 border-slate-100"}`}
+                >
+                  <p className="font-semibold text-slate-700 capitalize">
+                    {event.kind.replace("_", " ")}
+                    {event.isInternal ? " · internal" : ""}
+                    <span className="font-normal text-slate-400"> · {event.actorName || "Admin"}</span>
+                  </p>
+                  {event.kind === "status" && (
+                    <p className="text-slate-600">{event.fromValue} → {event.toValue}</p>
+                  )}
+                  {event.content && (
+                    <p className="text-slate-600 whitespace-pre-wrap mt-1">{event.content}</p>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
