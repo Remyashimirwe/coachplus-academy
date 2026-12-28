@@ -4,6 +4,7 @@ import { signToken } from "@/app/lib/auth";
 import { consumeVerificationCode, checkVerificationCode, isVerificationPurpose } from "@/app/lib/verification";
 import { enforceRateLimit, rateLimitPolicies } from "@/app/lib/rate-limit";
 import { withApiObservability } from "@/app/lib/api-observability";
+import { isTeacherProfileComplete } from "@/app/lib/teacher-profile";
 
 /**
  * POST /api/auth/verify
@@ -39,7 +40,14 @@ async function handlePOST(request: Request) {
 
     const user = await db.user.findUnique({
       where: { email: String(email).trim() },
-      include: { teacherProfile: true, studentProfile: true },
+      include: {
+        teacherProfile: {
+          include: {
+            tutorProfile: { select: { bio: true, introVideoUrl: true } },
+          },
+        },
+        studentProfile: true,
+      },
     });
 
     if (!user) {
@@ -83,7 +91,10 @@ async function issueToken(user: {
   role: string;
   isFirstLogin: boolean;
   onboardingComplete: boolean;
-  teacherProfile?: { id: number } | null;
+  teacherProfile?: {
+    id: number;
+    tutorProfile?: { bio?: string | null; introVideoUrl?: string | null } | null;
+  } | null;
   studentProfile?: {
     id: number;
     program?: string | null;
@@ -113,6 +124,10 @@ async function issueToken(user: {
       studentId: user.studentProfile?.id ?? null,
       program: user.studentProfile?.program ?? "",
       subjects: user.studentProfile?.subjects ?? "",
+      teacherProfileComplete:
+        user.role === "TEACHER"
+          ? isTeacherProfileComplete(user.teacherProfile?.tutorProfile)
+          : true,
     },
   };
 }

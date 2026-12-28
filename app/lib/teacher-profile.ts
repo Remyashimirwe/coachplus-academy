@@ -1,5 +1,15 @@
 import { z } from "zod";
 
+export const TEACHER_BIO_MIN_LENGTH = 20;
+
+const YOUTUBE_URL_PATTERN =
+  /^https?:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?.*\bv=|shorts\/|embed\/|live\/)|youtu\.be\/)[A-Za-z0-9_-]{11}/i;
+
+export function isYouTubeVideoUrl(value: string | null | undefined): boolean {
+  const raw = String(value ?? "").trim();
+  return raw.length <= 500 && YOUTUBE_URL_PATTERN.test(raw);
+}
+
 export const TEACHER_DELIVERY_MODES = [
   "Online",
   "Home coaching",
@@ -15,12 +25,16 @@ export const TUTOR_LANGUAGE_LEVELS = [
 
 export const teacherProfileSchema = z.object({
   headline: z.string().trim().min(2).max(160),
-  bio: z.string().trim().max(3000).optional().default(""),
+  bio: z
+    .string()
+    .trim()
+    .min(TEACHER_BIO_MIN_LENGTH, `Write a short bio (at least ${TEACHER_BIO_MIN_LENGTH} characters).`)
+    .max(3000),
   qualifications: z.string().trim().max(2000).optional().default(""),
   subjects: z
-    .array(z.string().trim().min(1).max(80))
+    .array(z.string().trim().min(1).max(160))
     .min(1)
-    .max(20),
+    .max(60),
   specialties: z
     .array(z.string().trim().min(1).max(80))
     .max(30)
@@ -47,15 +61,24 @@ export const teacherProfileSchema = z.object({
   introVideoUrl: z
     .string()
     .trim()
-    .url()
+    .min(1, "Add your YouTube introduction video link.")
     .max(500)
-    .refine((value) => /^https?:\/\//i.test(value), {
-      message: "Enter a valid http(s) video link.",
-    })
-    .optional()
-    .or(z.literal("")),
+    .refine(isYouTubeVideoUrl, {
+      message: "Enter a valid YouTube video link.",
+    }),
   introVideoDuration: z.string().trim().max(20).optional().default("1:24"),
 });
+
+export function isTeacherProfileComplete(profile: {
+  bio?: string | null;
+  introVideoUrl?: string | null;
+} | null | undefined): boolean {
+  if (!profile) return false;
+  return (
+    (profile.bio ?? "").trim().length >= TEACHER_BIO_MIN_LENGTH &&
+    isYouTubeVideoUrl(profile.introVideoUrl)
+  );
+}
 
 export function uniqueStrings(values: string[]): string[] {
   const seen = new Set<string>();

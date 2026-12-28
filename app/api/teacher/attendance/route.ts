@@ -1,3 +1,4 @@
+﻿import { teacherDashboardGate } from "@/app/lib/teacher-gate";
 import { withApiObservability } from "@/app/lib/api-observability";
 import { NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
@@ -12,6 +13,8 @@ function startOfDay(input?: string | null) {
 
 async function handleGET(request: Request) {
   try {
+    const teacherGate = await teacherDashboardGate(request);
+    if (teacherGate) return teacherGate;
     const user = await getUserFromRequest(request);
     if (!user || user.role !== 'TEACHER') {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });

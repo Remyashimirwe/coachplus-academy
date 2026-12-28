@@ -1,3 +1,4 @@
+﻿import { teacherDashboardGate } from "@/app/lib/teacher-gate";
 import { withApiObservability } from "@/app/lib/api-observability";
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/db";
@@ -21,6 +22,8 @@ const courseSchema = z.object({
  */
 async function handleGET(request: Request) {
   try {
+    const teacherGate = await teacherDashboardGate(request);
+    if (teacherGate) return teacherGate;
     const user = await getUserFromRequest(request);
     const { searchParams } = new URL(request.url);
     const teacherIdRaw = searchParams.get("teacherId");
@@ -87,6 +90,8 @@ async function handleGET(request: Request) {
  */
 async function handlePOST(request: Request) {
   try {
+    const teacherGate = await teacherDashboardGate(request);
+    if (teacherGate) return teacherGate;
     const user = await getUserFromRequest(request);
     if (!user || user.role !== "TEACHER") {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });

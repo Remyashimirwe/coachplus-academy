@@ -1,3 +1,4 @@
+﻿import { teacherDashboardGate } from "@/app/lib/teacher-gate";
 import { withApiObservability } from "@/app/lib/api-observability";
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/db";
@@ -91,6 +92,8 @@ async function handlePUT(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
+    const teacherGate = await teacherDashboardGate(request);
+    if (teacherGate) return teacherGate;
     const user = await getUserFromRequest(request);
     if (!user || user.role !== "TEACHER") {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
@@ -157,6 +160,8 @@ async function handleDELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
+    const teacherGate = await teacherDashboardGate(request);
+    if (teacherGate) return teacherGate;
     const user = await getUserFromRequest(request);
     if (!user || user.role !== "TEACHER") {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });

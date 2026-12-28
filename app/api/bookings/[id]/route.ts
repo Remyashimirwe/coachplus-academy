@@ -1,3 +1,4 @@
+﻿import { teacherDashboardGate } from "@/app/lib/teacher-gate";
 import { withApiObservability } from "@/app/lib/api-observability";
 import { isAdminRole } from "@/app/lib/admin-permissions";
 import { NextResponse } from "next/server";
@@ -30,6 +31,8 @@ async function handleGET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
+    const teacherGate = await teacherDashboardGate(request);
+    if (teacherGate) return teacherGate;
     const user = await getUserFromRequest(request);
     if (!user) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
@@ -101,6 +104,8 @@ async function handlePATCH(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
+    const teacherGate = await teacherDashboardGate(request);
+    if (teacherGate) return teacherGate;
     const user = await getUserFromRequest(request);
     if (!user) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
@@ -348,6 +353,8 @@ async function handleDELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
+    const teacherGate = await teacherDashboardGate(request);
+    if (teacherGate) return teacherGate;
     const user = await getUserFromRequest(request);
     if (!user) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });

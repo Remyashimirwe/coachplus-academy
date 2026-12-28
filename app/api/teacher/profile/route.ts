@@ -4,11 +4,16 @@ import { getUserFromRequest } from "@/app/lib/auth";
 import { withApiObservability } from "@/app/lib/api-observability";
 import { getWalletCurrency } from "@/app/lib/wallet-money";
 import {
+  isTeacherProfileComplete,
   resolveExperienceLabel,
   teacherProfileSchema,
   uniqueLanguages,
   uniqueStrings,
 } from "@/app/lib/teacher-profile";
+import {
+  extractYouTubeVideoId,
+  normalizeYouTubeVideoUrl,
+} from "@/app/lib/youtube";
 
 async function loadTeacher(userId: number) {
   return prisma.teacher.findUnique({
@@ -47,9 +52,11 @@ function serializeProfile(teacher: TeacherProfileRecord) {
       .map((mode) => mode.trim())
       .filter(Boolean),
     introVideoUrl: profile?.introVideoUrl ?? "",
+    introVideoId: extractYouTubeVideoId(profile?.introVideoUrl) ?? "",
     introVideoDuration: profile?.introVideoDuration ?? "1:24",
     availableDays: teacher.availableDays ?? "",
     availableHours: teacher.availableHours ?? "",
+    profileComplete: isTeacherProfileComplete(profile),
   };
 }
 
@@ -111,9 +118,10 @@ async function handlePUT(request: Request) {
     }
     const parsed = teacherProfileSchema.safeParse(body);
     if (!parsed.success) {
+      const firstIssue = parsed.error.issues[0];
       return NextResponse.json(
         {
-          message: "Invalid teaching profile data",
+          message: firstIssue?.message || "Invalid teaching profile data",
           errors: parsed.error.flatten(),
         },
         { status: 400 },
@@ -135,7 +143,7 @@ async function handlePUT(request: Request) {
       data.experienceYears,
       data.experienceLabel,
     );
-    const introVideoUrl = data.introVideoUrl?.trim() || null;
+    const introVideoUrl = normalizeYouTubeVideoUrl(data.introVideoUrl);
 
     await prisma.$transaction(async (tx) => {
       await tx.teacher.update({

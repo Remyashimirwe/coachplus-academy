@@ -1,3 +1,4 @@
+﻿import { teacherDashboardGate } from "@/app/lib/teacher-gate";
 import { withApiObservability } from "@/app/lib/api-observability";
 import {
   flushPostHogLogs,
@@ -28,6 +29,8 @@ async function expectedDay(teacherId: number, day: Date): Promise<boolean> {
 
 async function handleGET(request: Request) {
   try {
+    const teacherGate = await teacherDashboardGate(request);
+    if (teacherGate) return teacherGate;
     const user = await getUserFromRequest(request);
     if (!user || user.role !== 'TEACHER') {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
@@ -61,6 +64,8 @@ async function handleGET(request: Request) {
 
 async function handlePOST(request: Request) {
   try {
+    const teacherGate = await teacherDashboardGate(request);
+    if (teacherGate) return teacherGate;
     const user = await getUserFromRequest(request);
     if (!user || user.role !== 'TEACHER') {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });

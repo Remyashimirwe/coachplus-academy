@@ -2,6 +2,7 @@ import { withApiObservability } from "@/app/lib/api-observability";
 import { NextResponse } from "next/server";
 import { db } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
+import { isTeacherProfileComplete } from "@/app/lib/teacher-profile";
 
 /**
  * GET /api/auth/me
@@ -23,7 +24,14 @@ async function handleGET(request: Request) {
 
     const user = await db.user.findUnique({
       where: { id: sessionUser.id },
-      include: { teacherProfile: true, studentProfile: true },
+      include: {
+        teacherProfile: {
+          include: {
+            tutorProfile: { select: { bio: true, introVideoUrl: true } },
+          },
+        },
+        studentProfile: true,
+      },
     });
 
     if (!user) {
@@ -43,6 +51,10 @@ async function handleGET(request: Request) {
         studentId: user.studentProfile?.id ?? null,
         program: user.studentProfile?.program ?? "",
         subjects: user.studentProfile?.subjects ?? "",
+        teacherProfileComplete:
+          user.role === "TEACHER"
+            ? isTeacherProfileComplete(user.teacherProfile?.tutorProfile)
+            : true,
       },
     });
   } catch (error) {

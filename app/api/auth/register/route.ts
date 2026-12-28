@@ -182,6 +182,7 @@ async function handlePOST(request: Request) {
           studentId: user.studentProfile?.id ?? null,
           program: user.studentProfile?.program ?? "",
           subjects: user.studentProfile?.subjects ?? "",
+          teacherProfileComplete: true,
         },
       },
       { status: 201 },

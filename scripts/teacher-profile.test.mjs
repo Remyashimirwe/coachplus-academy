@@ -23,7 +23,7 @@ const validProfile = {
   pricePerLesson: 12000,
   lessonDurationMinutes: 50,
   deliveryModes: ["Online", "Home coaching"],
-  introVideoUrl: "https://example.com/intro.mp4",
+  introVideoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
   introVideoDuration: "1:30",
 };
 
@@ -62,6 +62,27 @@ test("rejects invalid profile prices, modes and video links", () => {
     false,
   );
   assert.equal(
+    teacherProfileSchema.safeParse({
+      ...validProfile,
+      introVideoUrl: "https://example.com/intro.mp4",
+    }).success,
+    false,
+  );
+  assert.equal(
+    teacherProfileSchema.safeParse({
+      ...validProfile,
+      introVideoUrl: "",
+    }).success,
+    false,
+  );
+  assert.equal(
+    teacherProfileSchema.safeParse({
+      ...validProfile,
+      bio: "Too short",
+    }).success,
+    false,
+  );
+  assert.equal(
     teacherProfileSchema.safeParse({ ...validProfile, subjects: [] }).success,
     false,
   );
@@ -86,6 +107,25 @@ test("normalizes duplicate subjects, languages and empty experience labels", () 
   assert.equal(resolveExperienceLabel(5, ""), "5 years experience");
   assert.equal(resolveExperienceLabel(1, ""), "1 year experience");
   assert.equal(resolveExperienceLabel(5, "Senior tutor"), "Senior tutor");
+});
+
+test("extracts YouTube video ids from common link formats", async () => {
+  const { extractYouTubeVideoId, isYouTubeVideoUrl, normalizeYouTubeVideoUrl } =
+    await import("../app/lib/youtube.ts");
+  assert.equal(
+    extractYouTubeVideoId("https://www.youtube.com/watch?v=dQw4w9WgXcQ"),
+    "dQw4w9WgXcQ",
+  );
+  assert.equal(extractYouTubeVideoId("https://youtu.be/dQw4w9WgXcQ?si=abc"), "dQw4w9WgXcQ");
+  assert.equal(extractYouTubeVideoId("https://youtube.com/shorts/dQw4w9WgXcQ"), "dQw4w9WgXcQ");
+  assert.equal(
+    isYouTubeVideoUrl("https://example.com/intro.mp4"),
+    false,
+  );
+  assert.equal(
+    normalizeYouTubeVideoUrl("https://youtu.be/dQw4w9WgXcQ"),
+    "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  );
 });
 
 test("validates curriculum modules and lessons with objectives", () => {

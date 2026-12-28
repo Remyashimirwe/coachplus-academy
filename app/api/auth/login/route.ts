@@ -5,6 +5,7 @@ import { signToken } from "@/app/lib/auth";
 import { issueVerificationCode } from "@/app/lib/verification";
 import { enforceRateLimit, rateLimitPolicies } from "@/app/lib/rate-limit";
 import { withApiObservability } from "@/app/lib/api-observability";
+import { isTeacherProfileComplete } from "@/app/lib/teacher-profile";
 
 /**
  * Mobile-friendly login used by the Flutter app.
@@ -33,7 +34,11 @@ async function handlePOST(request: Request) {
     const user = await db.user.findUnique({
       where: { email: String(email).trim() },
       include: {
-        teacherProfile: true,
+        teacherProfile: {
+          include: {
+            tutorProfile: { select: { bio: true, introVideoUrl: true } },
+          },
+        },
         studentProfile: true,
       },
     });
@@ -66,6 +71,10 @@ async function handlePOST(request: Request) {
       studentId: user.studentProfile?.id ?? null,
       program: user.studentProfile?.program ?? "",
       subjects: user.studentProfile?.subjects ?? "",
+      teacherProfileComplete:
+        user.role === "TEACHER"
+          ? isTeacherProfileComplete(user.teacherProfile?.tutorProfile)
+          : true,
     };
 
     // ── Google Play reviewer bypass ──────────────────────────────────
