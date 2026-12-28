@@ -12,11 +12,50 @@ import {
 
 export const maxDuration = 30;
 
-function htmlPage(title: string, message: string) {
+const APP_SCHEME = "coachplus";
+const ANDROID_PACKAGE = "com.remyashimirwe.wecoach";
+
+function appReturnUrls(status: "success" | "error") {
+  const schemeUrl = `${APP_SCHEME}://oauth?status=${status}`;
+  const androidIntentUrl =
+    `intent://oauth?status=${status}#Intent;scheme=${APP_SCHEME};` +
+    `package=${ANDROID_PACKAGE};end`;
+  return { schemeUrl, androidIntentUrl };
+}
+
+function htmlPage(
+  title: string,
+  message: string,
+  options?: { appReturn?: boolean; status?: "success" | "error" },
+) {
   const safeTitle = title.replace(/[<>&]/g, "");
   const safeMessage = message.replace(/[<>&]/g, (c) =>
     c === "<" ? "&lt;" : c === ">" ? "&gt;" : "&amp;",
   );
+  const appReturn = options?.appReturn === true;
+  const status = options?.status ?? "success";
+  const { schemeUrl, androidIntentUrl } = appReturnUrls(status);
+  const appButton = appReturn
+    ? `<a id="return-app" class="btn" href="${schemeUrl}">Return to CoachPlus app</a>`
+    : "";
+  const appScript = appReturn
+    ? `<script>
+    (function () {
+      var isAndroid = /Android/i.test(navigator.userAgent || "");
+      var schemeUrl = ${JSON.stringify(schemeUrl)};
+      var target = isAndroid ? ${JSON.stringify(androidIntentUrl)} : schemeUrl;
+      var button = document.getElementById("return-app");
+      if (button) button.href = schemeUrl;
+      // Bring the CoachPlus app straight back to the foreground. The app is
+      // already polling for completion and finishes sign-in on resume.
+      setTimeout(function () {
+        try { window.location.href = target; } catch (_) {}
+      }, 350);
+    })();
+  </script>`
+    : `<script>
+    // Web sign-in already redirected back to the site; nothing else to do.
+  </script>`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -29,6 +68,7 @@ function htmlPage(title: string, message: string) {
   .mark { width:56px; height:56px; margin:0 auto 18px; border-radius:18px; background:linear-gradient(135deg,#e91e63,#8b5cf6); color:#fff; display:grid; place-items:center; font-weight:800; font-size:22px; }
   h1 { font-size:20px; margin:0 0 8px; }
   p { margin:0; color:#64748b; line-height:1.5; font-size:14px; }
+  .btn { display:inline-block; margin-top:20px; padding:12px 20px; border-radius:12px; background:linear-gradient(135deg,#e91e63,#8b5cf6); color:#fff; font-weight:700; font-size:14px; text-decoration:none; }
 </style>
 </head>
 <body>
@@ -36,12 +76,9 @@ function htmlPage(title: string, message: string) {
     <div class="mark">C+</div>
     <h1>${safeTitle}</h1>
     <p>${safeMessage}</p>
+    ${appButton}
   </main>
-  <script>
-    // Try to close the tab opened for sign-in; the Flutter app is already
-    // polling for completion and will continue on its own.
-    setTimeout(function () { try { window.close(); } catch (_) {} }, 900);
-  </script>
+  ${appScript}
 </body>
 </html>`;
 }
@@ -85,7 +122,7 @@ async function handleCallback(
   const state = params.state || "";
   const code = params.code || "";
 
-  const finishError = async (message: string, sessionMode = "app") => {
+  const finishError = async (message: string, sessionMode?: string) => {
     if (state) {
       await db.oAuthSession
         .updateMany({
@@ -99,10 +136,16 @@ async function handleCallback(
         new URL(`/login?oauth_error=${encodeURIComponent("sign_in_failed")}`, request.url),
       );
     }
-    return new NextResponse(htmlPage("Sign-in failed", message), {
-      status: 400,
-      headers: { "Content-Type": "text/html; charset=utf-8" },
-    });
+    return new NextResponse(
+      htmlPage("Sign-in failed", message, {
+        appReturn: sessionMode === "app",
+        status: "error",
+      }),
+      {
+        status: 400,
+        headers: { "Content-Type": "text/html; charset=utf-8" },
+      },
+    );
   };
 
   if (!state) {
@@ -188,7 +231,8 @@ async function handleCallback(
     return new NextResponse(
       htmlPage(
         "You're signed in",
-        "You can close this window and return to the CoachPlus app. It will continue automatically.",
+        "Taking you back to the CoachPlus app automatically...",
+        { appReturn: true, status: "success" },
       ),
       { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } },
     );

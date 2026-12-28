@@ -180,6 +180,8 @@ async function handlePOST(request: Request) {
           profileId: user.studentProfile?.id ?? null,
           teacherId: user.teacherProfile?.id ?? null,
           studentId: user.studentProfile?.id ?? null,
+          program: user.studentProfile?.program ?? "",
+          subjects: user.studentProfile?.subjects ?? "",
         },
       },
       { status: 201 },

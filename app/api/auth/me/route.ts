@@ -41,6 +41,8 @@ async function handleGET(request: Request) {
         profileId: user.teacherProfile?.id ?? user.studentProfile?.id,
         teacherId: user.teacherProfile?.id ?? null,
         studentId: user.studentProfile?.id ?? null,
+        program: user.studentProfile?.program ?? "",
+        subjects: user.studentProfile?.subjects ?? "",
       },
     });
   } catch (error) {

@@ -9,7 +9,11 @@ type AuthUserRecord = {
   onboardingComplete?: boolean | null;
   image?: string | null;
   teacherProfile?: { id: number } | null;
-  studentProfile?: { id: number } | null;
+  studentProfile?: {
+    id: number;
+    program?: string | null;
+    subjects?: string | null;
+  } | null;
 };
 
 /** Shape returned to the Flutter app and the website's API clients. */
@@ -24,6 +28,8 @@ export function serializeAuthUser(user: AuthUserRecord) {
     profileId: user.teacherProfile?.id ?? user.studentProfile?.id ?? null,
     teacherId: user.teacherProfile?.id ?? null,
     studentId: user.studentProfile?.id ?? null,
+    program: user.studentProfile?.program ?? "",
+    subjects: user.studentProfile?.subjects ?? "",
   };
 }
 

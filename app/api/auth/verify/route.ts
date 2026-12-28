@@ -84,7 +84,11 @@ async function issueToken(user: {
   isFirstLogin: boolean;
   onboardingComplete: boolean;
   teacherProfile?: { id: number } | null;
-  studentProfile?: { id: number } | null;
+  studentProfile?: {
+    id: number;
+    program?: string | null;
+    subjects?: string | null;
+  } | null;
 }) {
   const token = await signToken({
     id: user.id,
@@ -107,6 +111,8 @@ async function issueToken(user: {
       profileId: user.teacherProfile?.id ?? user.studentProfile?.id,
       teacherId: user.teacherProfile?.id ?? null,
       studentId: user.studentProfile?.id ?? null,
+      program: user.studentProfile?.program ?? "",
+      subjects: user.studentProfile?.subjects ?? "",
     },
   };
 }
