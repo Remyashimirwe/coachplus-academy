@@ -41,10 +41,17 @@ export interface TutorPricingProfile {
   lessonDurationMinutes: number;
 }
 
-/** Server-authoritative booking price and currency for a tutor. */
+/**
+ * Server-authoritative booking price and currency for a tutor.
+ *
+ * When a shorter/longer lesson length is requested (for example the 25 minute
+ * trial option), the tutor's base lesson price is scaled proportionally and
+ * rounded to the nearest minor unit.
+ */
 export function resolveBookingPrice(
   profile: TutorPricingProfile | null | undefined,
   currency: string,
+  requestedDurationMinutes?: number,
 ) {
   if (!profile) {
     throw new BookingServiceError(
@@ -58,10 +65,30 @@ export function resolveBookingPrice(
       409,
     );
   }
+  const baseDuration =
+    Number.isFinite(profile.lessonDurationMinutes) &&
+    profile.lessonDurationMinutes > 0
+      ? Math.trunc(profile.lessonDurationMinutes)
+      : 50;
+  const durationMinutes =
+    typeof requestedDurationMinutes === "number" &&
+    Number.isFinite(requestedDurationMinutes) &&
+    requestedDurationMinutes >= 15 &&
+    requestedDurationMinutes <= 480
+      ? Math.trunc(requestedDurationMinutes)
+      : baseDuration;
+  let price = profile.pricePerLesson;
+  if (durationMinutes !== baseDuration) {
+    const base = BigInt(baseDuration);
+    price =
+      (profile.pricePerLesson * BigInt(durationMinutes) + base / BigInt(2)) /
+      base;
+    if (price <= BigInt(0)) price = BigInt(1);
+  }
   return {
-    price: profile.pricePerLesson,
+    price,
     currency: currency.toUpperCase(),
-    durationMinutes: profile.lessonDurationMinutes,
+    durationMinutes,
   };
 }
 

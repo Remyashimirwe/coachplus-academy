@@ -197,6 +197,15 @@ async function handleGET(request: Request) {
         orderBy: { createdAt: "desc" },
         take: 5,
       },
+      availabilities: {
+        where: { isActive: true },
+        select: { dayOfWeek: true, startTime: true, endTime: true },
+        orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
+      },
+      availabilityExceptions: {
+        where: { isBlocked: true },
+        select: { date: true },
+      },
     } satisfies Prisma.TeacherInclude;
     type TeacherWithProfile = Prisma.TeacherGetPayload<{
       include: typeof includeShape;
@@ -272,6 +281,12 @@ async function handleGET(request: Request) {
         isProfessionalTutor: profile.isProfessionalTutor,
         availableDays: teacher.availableDays.split(",").filter(Boolean),
         availableSlots: availableSlotsFromHours(teacher.availableHours),
+        availability: teacher.availabilities.map((slot) => ({
+          dayOfWeek: slot.dayOfWeek,
+          startTime: slot.startTime,
+          endTime: slot.endTime,
+        })),
+        blockedDates: teacher.availabilityExceptions.map((exception) => exception.date),
         freeSwitchCount: profile.freeSwitchCount,
         subjects: [...subjectsRaw, ...profile.specialties.map((s) => s.name)].map((s) => ({
           name: s.trim(),

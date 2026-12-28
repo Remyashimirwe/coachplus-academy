@@ -197,7 +197,11 @@ async function handlePOST(request: Request) {
 
     let pricing: ReturnType<typeof resolveBookingPrice>;
     try {
-      pricing = resolveBookingPrice(teacher.tutorProfile, walletCurrency);
+      pricing = resolveBookingPrice(
+        teacher.tutorProfile,
+        walletCurrency,
+        parsed.data.durationMinutes,
+      );
     } catch (error) {
       if (error instanceof BookingServiceError) {
         return NextResponse.json(
@@ -223,8 +227,7 @@ async function handlePOST(request: Request) {
       );
     }
 
-    const durationMinutes =
-      parsed.data.durationMinutes ?? pricing.durationMinutes;
+    const durationMinutes = pricing.durationMinutes;
     const timezone = parsed.data.timezone;
     const scheduledAt = new Date(parsed.data.scheduledAt);
 

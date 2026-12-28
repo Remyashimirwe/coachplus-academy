@@ -23,6 +23,23 @@ test("derives booking price and duration from the tutor profile", () => {
     durationMinutes: 50,
   });
 
+  assert.deepEqual(
+    resolveBookingPrice(
+      { pricePerLesson: 12000n, lessonDurationMinutes: 50 },
+      "RWF",
+      25,
+    ),
+    { price: 6000n, currency: "RWF", durationMinutes: 25 },
+  );
+  assert.deepEqual(
+    resolveBookingPrice(
+      { pricePerLesson: 12000n, lessonDurationMinutes: 50 },
+      "RWF",
+      50,
+    ),
+    { price: 12000n, currency: "RWF", durationMinutes: 50 },
+  );
+
   assert.throws(
     () => resolveBookingPrice(null, "RWF"),
     (error) =>
