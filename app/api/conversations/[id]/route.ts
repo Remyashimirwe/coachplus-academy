@@ -1,4 +1,8 @@
 import { withApiObservability } from "@/app/lib/api-observability";
+import {
+  conversationPeerSelect,
+  serializeConversationPeer,
+} from "@/app/lib/conversation-peer";
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
@@ -26,8 +30,8 @@ async function handleGET(
     const conversation = await prisma.conversation.findUnique({
       where: { id: conversationId },
       include: {
-        peerA: { select: { id: true, name: true, image: true, email: true } },
-        peerB: { select: { id: true, name: true, image: true, email: true } },
+        peerA: { select: conversationPeerSelect },
+        peerB: { select: conversationPeerSelect },
         messages: {
           orderBy: { createdAt: "desc" },
           take: 20,
@@ -49,12 +53,7 @@ async function handleGET(
 
     return NextResponse.json({
       id: conversation.id,
-      peer: {
-        id: peer.id.toString(),
-        name: peer.name,
-        photoUrl: peer.image ?? null,
-        headline: "",
-      },
+      peer: serializeConversationPeer(peer),
       messages: messages.map((m) => ({
         id: m.id,
         author: m.senderId === user.id ? "me" : "peer",

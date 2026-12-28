@@ -1,4 +1,8 @@
 import { withApiObservability } from "@/app/lib/api-observability";
+import {
+  conversationPeerSelect,
+  serializeConversationPeer,
+} from "@/app/lib/conversation-peer";
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
@@ -31,8 +35,8 @@ async function handleGET(request: Request) {
         OR: [{ peerAId: user.id }, { peerBId: user.id }],
       },
       include: {
-        peerA: { select: { id: true, name: true, image: true, email: true } },
-        peerB: { select: { id: true, name: true, image: true, email: true } },
+        peerA: { select: conversationPeerSelect },
+        peerB: { select: conversationPeerSelect },
         messages: {
           orderBy: { createdAt: "desc" },
           take: 1,
@@ -66,12 +70,7 @@ async function handleGET(request: Request) {
         const last = c.messages[0];
         return {
           id: c.id,
-          peer: {
-            id: peer.id.toString(),
-            name: peer.name,
-            photoUrl: peer.image ?? null,
-            headline: "",
-          },
+          peer: serializeConversationPeer(peer),
           lastMessage: last
             ? {
                 id: last.id,
@@ -134,8 +133,8 @@ async function handlePOST(request: Request) {
         ],
       },
       include: {
-        peerA: { select: { id: true, name: true, image: true } },
-        peerB: { select: { id: true, name: true, image: true } },
+        peerA: { select: conversationPeerSelect },
+        peerB: { select: conversationPeerSelect },
         messages: {
           orderBy: { createdAt: "desc" },
           take: 1,
@@ -155,12 +154,7 @@ async function handlePOST(request: Request) {
       });
       return NextResponse.json({
         id: existing.id,
-        peer: {
-          id: peerData.id.toString(),
-          name: peerData.name,
-          photoUrl: peerData.image ?? null,
-          headline: "",
-        },
+        peer: serializeConversationPeer(peerData),
         lastMessage: last
           ? {
               id: last.id,
@@ -183,20 +177,15 @@ async function handlePOST(request: Request) {
         lastMessageAt: new Date(),
       },
       include: {
-        peerA: { select: { id: true, name: true, image: true } },
-        peerB: { select: { id: true, name: true, image: true } },
+        peerA: { select: conversationPeerSelect },
+        peerB: { select: conversationPeerSelect },
       },
     });
 
     const peerData = conversation.peerAId === user.id ? conversation.peerB : conversation.peerA;
     return NextResponse.json({
       id: conversation.id,
-      peer: {
-        id: peerData.id.toString(),
-        name: peerData.name,
-        photoUrl: peerData.image ?? null,
-        headline: "",
-      },
+      peer: serializeConversationPeer(peerData),
       lastMessage: null,
       unreadCount: 0,
       lastMessageAt: conversation.lastMessageAt,
