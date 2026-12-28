@@ -86,16 +86,6 @@ async function handlePOST(
       : "Home or Center";
     const hasCustomDraft = application.pendingStatus === "approved" &&
       Boolean(application.pendingEmailSubject && application.pendingEmailBody);
-    await db.teacherApplication.update({
-      where: { id: applicationId },
-      data: {
-        emailScheduledAt: null,
-        emailScheduledFor: null,
-        pendingStatus: null,
-        pendingEmailSubject: null,
-        pendingEmailBody: null,
-      },
-    });
     const emailResult = hasCustomDraft
       ? await sendCustomApplicationEmail({
           to: application.email,
@@ -114,10 +104,6 @@ async function handlePOST(
           guidelinesLink: `${APP_URL}/terms-of-service`,
         });
 
-    if (!emailResult.success) {
-      return NextResponse.json({ message: emailResult.message || "Approval email could not be sent." }, { status: 502 });
-    }
-
     const updatedApp = await db.teacherApplication.update({
       where: { id: applicationId },
       data: {
@@ -135,13 +121,17 @@ async function handlePOST(
       notifyUsers({
         userIds: [teacherUser.id],
         title: "Welcome to CoachPlus Academy",
-        message: "Your teacher application was approved. Check your email to set up your account.",
+        message: emailResult.success
+          ? "Your teacher application was approved. Check your email to set up your account."
+          : "Your teacher application was approved. Ask your administrator for your invitation link to set up your account.",
         type: "success",
       }),
       notifyAdmins({
         title: "Teacher application approved",
-        message: `${application.fullName} was approved as a teacher.`,
-        type: "success",
+        message: emailResult.success
+          ? `${application.fullName} was approved as a teacher.`
+          : `${application.fullName} was approved, but the invitation email could not be sent.`,
+        type: emailResult.success ? "success" : "warning",
       }),
     ]);
 
@@ -153,10 +143,13 @@ async function handlePOST(
       summary: `Approved teacher application: ${application.fullName}`,
     });
 
-    return NextResponse.json({ 
-      message: "Approval email sent and teacher account created.",
-      emailSent: true,
+    return NextResponse.json({
+      message: emailResult.success
+        ? "Approval email sent and teacher account created."
+        : "Application approved, but the invitation email could not be sent. Share the invite link or code with the teacher.",
+      emailSent: emailResult.success,
       application: updatedApp,
+      ...(emailResult.success ? {} : { inviteUrl, inviteToken }),
     });
   } catch (error: any) {
     if (error.code === "P2002") {

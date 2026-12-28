@@ -2,11 +2,13 @@ import { withApiObservability } from "@/app/lib/api-observability";
 import { NextResponse } from 'next/server';
 import { prisma } from '@/app/lib/db';
 import { login } from '@/app/lib/auth';
+import { normalizeInviteToken } from '@/app/lib/invite-token';
 import bcrypt from 'bcryptjs';
 
 async function handlePOST(request: Request) {
   try {
-    const { token, password } = await request.json();
+    const { token: rawToken, password } = await request.json();
+    const token = normalizeInviteToken(rawToken);
 
     if (!token || !password) {
       return NextResponse.json({ message: 'Missing token or password' }, { status: 400 });

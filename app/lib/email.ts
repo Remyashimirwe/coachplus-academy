@@ -208,6 +208,13 @@ export async function sendApplicationApprovedEmail({
   const safeGuidelines = escapeHtml(guidelinesLink || "#");
   const safeLocation = escapeHtml(location || "");
   const safeInviteUrl = escapeHtml(inviteUrl);
+  let inviteCode = "";
+  try {
+    inviteCode = new URL(inviteUrl).searchParams.get("token") || "";
+  } catch {
+    inviteCode = "";
+  }
+  const safeInviteCode = escapeHtml(inviteCode);
 
   try {
     const { error } = await client.emails.send({
@@ -223,6 +230,17 @@ export async function sendApplicationApprovedEmail({
             CoachPlus Academy as a verified educator for <strong>${safeProgram}</strong> (${safeSubject}).
           </p>
           <p><strong>Your Location:</strong> ${safeLocation}</p>
+          <h3 style="margin-top:24px;color:#0f172a;font-size:15px;">Activate Your Teacher Account</h3>
+          <p>Create your password using your personal invitation link:</p>
+          <p style="margin:16px 0;">
+            <a href="${safeInviteUrl}" style="display:inline-block;background:#E91E63;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px;">Activate My Teacher Account</a>
+          </p>
+          <p>
+            Using the CoachPlus Academy mobile app? Open Sign In with this email, choose
+            <strong>Set Your Password</strong>, and paste this invite code or the invitation link:
+          </p>
+          ${safeInviteCode ? `<p style="font-family:monospace;font-size:13px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;word-break:break-all;">${safeInviteCode}</p>` : ""}
+          <p>Once your password is set, log in on the mobile app or teacher portal anytime.</p>
           <h3 style="margin-top:24px;color:#0f172a;font-size:15px;">How You Will Receive Students:</h3>
           <ol style="margin:12px 0;padding-left:24px;">
             <li>

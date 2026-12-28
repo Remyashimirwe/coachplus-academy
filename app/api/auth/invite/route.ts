@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { db } from "@/app/lib/db";
 import { signToken } from "@/app/lib/auth";
 import { serializeAuthUser, userWithProfilesInclude } from "@/app/lib/user-payload";
+import { normalizeInviteToken } from "@/app/lib/invite-token";
 import { enforceRateLimit, rateLimitPolicies } from "@/app/lib/rate-limit";
 import { withApiObservability } from "@/app/lib/api-observability";
 
@@ -20,8 +21,7 @@ const MIN_PASSWORD_LENGTH = 6;
 async function handlePOST(request: Request) {
   try {
     const body = await request.json().catch(() => null);
-    const inviteToken =
-      typeof body?.inviteToken === "string" ? body.inviteToken.trim() : "";
+    const inviteToken = normalizeInviteToken(body?.inviteToken);
     const password = typeof body?.password === "string" ? body.password : "";
     const email = typeof body?.email === "string" ? body.email.trim() : "";
 
