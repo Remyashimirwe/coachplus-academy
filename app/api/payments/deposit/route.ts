@@ -11,11 +11,44 @@ import {
 } from "@/app/lib/pawapay";
 import { formatPawaAmount } from "@/app/lib/wallet-money";
 import { createPawaPayId } from "@/app/lib/pawapay-id";
+import { normalizePawaPayPhoneNumber } from "@/app/lib/pawapay-phone";
 import {
   ensurePendingSubscriptionCycle,
   markSubscriptionPaymentFailed,
 } from "@/app/lib/subscription-service";
 import { z } from "zod";
+
+function pawaPayFailureDetails(payload: unknown, fallback: string) {
+  if (!payload || typeof payload !== "object") {
+    return { code: null as string | null, message: fallback };
+  }
+  const root = payload as Record<string, unknown>;
+  const reason = root.failureReason;
+  if (typeof reason === "string" && reason.trim()) {
+    return { code: null, message: reason.trim().slice(0, 240) };
+  }
+  if (reason && typeof reason === "object") {
+    const details = reason as Record<string, unknown>;
+    return {
+      code:
+        typeof details.failureCode === "string"
+          ? details.failureCode.slice(0, 100)
+          : null,
+      message:
+        typeof details.failureMessage === "string" && details.failureMessage.trim()
+          ? details.failureMessage.trim().slice(0, 240)
+          : fallback,
+    };
+  }
+  if (typeof root.failureMessage === "string" && root.failureMessage.trim()) {
+    return {
+      code:
+        typeof root.failureCode === "string" ? root.failureCode.slice(0, 100) : null,
+      message: root.failureMessage.trim().slice(0, 240),
+    };
+  }
+  return { code: null, message: fallback };
+}
 
 const depositSchema = z.object({
   amount: z.number().int().positive(),
@@ -58,8 +91,18 @@ async function handlePOST(request: Request) {
       );
     }
 
-    const { amount, phoneNumber, provider, reference, bookingId, subscriptionId } =
+    const { amount, provider, reference, bookingId, subscriptionId } =
       parsed.data;
+    const phoneNumber = normalizePawaPayPhoneNumber(parsed.data.phoneNumber);
+    if (!/^[1-9]\d{7,14}$/.test(phoneNumber)) {
+      return NextResponse.json(
+        {
+          message:
+            "Enter a valid mobile money number including the country code.",
+        },
+        { status: 400 },
+      );
+    }
     const currency = parsed.data.currency.toUpperCase();
 
     // Verify the booking exists, belongs to this user and matches the amount.
@@ -247,6 +290,10 @@ async function handlePOST(request: Request) {
       typeof pawaResult?.status === "string" ? pawaResult.status : "PENDING";
 
     if (["FAILED", "REJECTED", "CANCELLED"].includes(pawaStatus)) {
+      const failure = pawaPayFailureDetails(
+        pawaResult,
+        "PawaPay rejected the deposit. Please try again.",
+      );
       await prisma.$transaction(async (tx) => {
         await tx.walletTransaction.update({
           where: { id: walletTransaction.id },
@@ -254,7 +301,8 @@ async function handlePOST(request: Request) {
             status: "FAILED",
             pawaPayId: depositId,
             pawaPayStatus: pawaStatus,
-            failureMessage: "PawaPay rejected the deposit.",
+            failureCode: failure.code,
+            failureMessage: failure.message,
             completedAt: new Date(),
           },
         });
@@ -269,7 +317,7 @@ async function handlePOST(request: Request) {
         }
       });
       return NextResponse.json(
-        { message: "PawaPay rejected the deposit. Please try again." },
+        { message: failure.message },
         { status: 502 },
       );
     }

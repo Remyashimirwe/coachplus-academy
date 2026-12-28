@@ -78,7 +78,11 @@ async function requestPawaPay(path: string, init?: RequestInit): Promise<Record<
       : {};
     const message = typeof failure.failureMessage === "string"
       ? failure.failureMessage.slice(0, 240)
-      : `PawaPay returned HTTP ${response.status}.`;
+      : typeof data.failureReason === "string" && data.failureReason.trim()
+        ? data.failureReason.trim().slice(0, 240)
+        : typeof data.failureMessage === "string" && data.failureMessage.trim()
+          ? data.failureMessage.trim().slice(0, 240)
+          : `PawaPay returned HTTP ${response.status}.`;
     throw new PawaPayError(message, response.status);
   }
   return data;
