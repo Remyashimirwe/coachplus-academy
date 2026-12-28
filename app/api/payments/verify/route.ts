@@ -40,8 +40,13 @@ async function handlePOST(request: Request) {
 
     const { depositId } = parsed.data;
 
-    const transaction = await prisma.walletTransaction.findUnique({
-      where: { idempotencyKey: depositId },
+    // New deposits return the backend-generated PawaPay UUID (stored as
+    // pawaPayId). Also accept the legacy `deposit-<reference>` idempotency key
+    // so payments initiated before the UUID fix can still be verified.
+    const transaction = await prisma.walletTransaction.findFirst({
+      where: {
+        OR: [{ pawaPayId: depositId }, { idempotencyKey: depositId }],
+      },
     });
     if (!transaction) {
       return NextResponse.json({ message: "Deposit not found" }, { status: 404 });
@@ -78,6 +83,12 @@ async function handlePOST(request: Request) {
     }
 
     if (transaction.status === "FAILED" || transaction.status === "REJECTED") {
+      if (transaction.bookingId) {
+        await prisma.booking.updateMany({
+          where: { id: transaction.bookingId, status: "pending" },
+          data: { status: "cancelled" },
+        });
+      }
       return NextResponse.json({
         success: false,
         status: "FAILED",
@@ -105,6 +116,12 @@ async function handlePOST(request: Request) {
 
     const success = updated.status === "SUCCESSFUL";
     const failed = updated.status === "FAILED" || updated.status === "REJECTED";
+    if (failed && updated.bookingId) {
+      await prisma.booking.updateMany({
+        where: { id: updated.bookingId, status: "pending" },
+        data: { status: "cancelled" },
+      });
+    }
     const subscription = updated.subscriptionId
       ? await prisma.subscription.findUnique({
           where: { id: updated.subscriptionId },

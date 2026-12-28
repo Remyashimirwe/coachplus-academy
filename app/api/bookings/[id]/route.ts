@@ -8,6 +8,7 @@ import {
   BOOKING_BUFFER_MINUTES,
   findConflictingBooking,
   isWithinTutorAvailability,
+  unpaidBookingHoldCutoff,
   validateBookingWindow,
   validateRescheduleNotice,
 } from "@/app/lib/booking-service";
@@ -263,16 +264,30 @@ async function handlePATCH(
       }
 
       const lookbackMs = 480 * 60_000;
+      const holdCutoff = unpaidBookingHoldCutoff();
       const result = await prisma.$transaction(async (tx) => {
         // Same per-teacher lock as booking creation, so reschedules and new
         // bookings cannot both claim the same slot.
         await tx.$queryRaw`SELECT id FROM "Teacher" WHERE id = ${booking.teacherId} FOR UPDATE`;
 
+        // Expire stale unpaid requests for this tutor before checking conflicts.
+        await tx.booking.updateMany({
+          where: {
+            teacherId: booking.teacherId,
+            status: "pending",
+            createdAt: { lt: holdCutoff },
+          },
+          data: { status: "cancelled" },
+        });
+
         const existing = await tx.booking.findMany({
           where: {
             teacherId: booking.teacherId,
             id: { not: bookingId },
-            status: { in: ["pending", "confirmed"] },
+            OR: [
+              { status: "confirmed" },
+              { status: "pending", createdAt: { gte: holdCutoff } },
+            ],
             scheduledAt: {
               gte: new Date(newStart.getTime() - lookbackMs),
               lt: new Date(

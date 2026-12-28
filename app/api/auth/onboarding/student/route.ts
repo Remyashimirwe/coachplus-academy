@@ -49,6 +49,15 @@ async function handlePOST(request: Request) {
       );
     }
 
+    const learningMode =
+      typeof body?.learningMode === "string" ? body.learningMode.trim() : "";
+    if (learningMode.length > 80) {
+      return NextResponse.json(
+        { error: "That learning mode is too long." },
+        { status: 400 },
+      );
+    }
+
     const current = await db.user.findUnique({
       where: { id: Number(sessionUser.id) },
       include: userWithProfilesInclude(),
@@ -63,8 +72,13 @@ async function handlePOST(request: Request) {
       );
     }
 
-    const studentData: { program: string; subjects?: string } = { program };
+    const studentData: {
+      program: string;
+      subjects?: string;
+      learningMode?: string;
+    } = { program };
     if (subjects) studentData.subjects = subjects;
+    if (learningMode) studentData.learningMode = learningMode;
 
     const updated = await db.user.update({
       where: { id: current.id },

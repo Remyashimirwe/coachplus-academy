@@ -100,6 +100,7 @@ async function issueToken(user: {
     id: number;
     program?: string | null;
     subjects?: string | null;
+    learningMode?: string | null;
   } | null;
 }) {
   const token = await signToken({
@@ -126,6 +127,7 @@ async function issueToken(user: {
       studentId: user.studentProfile?.id ?? null,
       program: user.studentProfile?.program ?? "",
       subjects: user.studentProfile?.subjects ?? "",
+      learningMode: user.studentProfile?.learningMode ?? "",
       teacherProfileComplete:
         user.role === "TEACHER"
           ? isTeacherProfileComplete(user.teacherProfile?.tutorProfile)

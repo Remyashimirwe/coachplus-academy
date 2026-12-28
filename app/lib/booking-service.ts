@@ -5,6 +5,27 @@ export const ACTIVE_BOOKING_STATUSES = ["pending", "confirmed"] as const;
 export const BOOKING_BUFFER_MINUTES = 10;
 /** Students must reschedule at least this long before the lesson starts. */
 export const STUDENT_RESCHEDULE_MIN_NOTICE_MS = 12 * 60 * 60 * 1000;
+/**
+ * How long an unpaid pending booking may hold a slot while the student is
+ * actively paying. Abandoned or timed-out checkout requests expire and release
+ * the slot; only paid/confirmed bookings remain reserved indefinitely.
+ */
+export const UNPAID_BOOKING_HOLD_MS = 15 * 60 * 1000;
+
+export function unpaidBookingHoldCutoff(now = new Date()) {
+  return new Date(now.getTime() - UNPAID_BOOKING_HOLD_MS);
+}
+
+export function isUnpaidBookingHoldActive(
+  booking: { status: string; createdAt?: Date | string | null },
+  now = new Date(),
+) {
+  if (booking.status !== "pending") return false;
+  if (!booking.createdAt) return false;
+  const created = new Date(booking.createdAt).getTime();
+  if (Number.isNaN(created)) return false;
+  return created >= unpaidBookingHoldCutoff(now).getTime();
+}
 
 export class BookingServiceError extends Error {
   readonly status: number;

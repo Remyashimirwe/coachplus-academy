@@ -8,6 +8,9 @@ import {
   isWithinTutorAvailability,
   parseClockMinutes,
   resolveBookingPrice,
+  unpaidBookingHoldCutoff,
+  isUnpaidBookingHoldActive,
+  UNPAID_BOOKING_HOLD_MS,
   validateBookingWindow,
   validateRescheduleNotice,
 } from "../app/lib/booking-service.ts";
@@ -214,4 +217,19 @@ test("detects overlapping pending/confirmed bookings by real duration", () => {
     ),
     null,
   );
+});
+
+test("unpaid pending holds expire after the checkout window so slots are released", () => {
+  const now = new Date("2026-12-29T10:00:00.000Z");
+  const fresh = new Date(now.getTime() - 60_000);
+  const stale = new Date(now.getTime() - UNPAID_BOOKING_HOLD_MS - 1_000);
+
+  assert.equal(
+    unpaidBookingHoldCutoff(now).getTime(),
+    now.getTime() - UNPAID_BOOKING_HOLD_MS,
+  );
+  assert.equal(isUnpaidBookingHoldActive({ status: "pending", createdAt: fresh }, now), true);
+  assert.equal(isUnpaidBookingHoldActive({ status: "pending", createdAt: stale }, now), false);
+  assert.equal(isUnpaidBookingHoldActive({ status: "confirmed", createdAt: stale }, now), false);
+  assert.equal(isUnpaidBookingHoldActive({ status: "cancelled", createdAt: fresh }, now), false);
 });

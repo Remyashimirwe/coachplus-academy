@@ -72,6 +72,7 @@ async function handlePOST(request: Request) {
       studentId: user.studentProfile?.id ?? null,
       program: user.studentProfile?.program ?? "",
       subjects: user.studentProfile?.subjects ?? "",
+      learningMode: user.studentProfile?.learningMode ?? "",
       teacherProfileComplete:
         user.role === "TEACHER"
           ? isTeacherProfileComplete(user.teacherProfile?.tutorProfile)

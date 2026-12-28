@@ -10,6 +10,7 @@ import {
   PawaPayError,
 } from "@/app/lib/pawapay";
 import { formatPawaAmount } from "@/app/lib/wallet-money";
+import { createPawaPayId } from "@/app/lib/pawapay-id";
 import {
   ensurePendingSubscriptionCycle,
   markSubscriptionPaymentFailed,
@@ -153,7 +154,10 @@ async function handlePOST(request: Request) {
 
     // Create a wallet transaction record before calling PawaPay so we can
     // track it and update it when the payment is verified or webhook arrives.
+    // The client `reference` is only our idempotency key; PawaPay's depositId
+    // must be a backend-generated 36-character UUID.
     const idempotencyKey = `deposit-${reference}`;
+    const depositId = createPawaPayId();
     let created: {
       walletTransaction: Awaited<ReturnType<typeof prisma.walletTransaction.create>>;
       cycleId: number | null;
@@ -178,6 +182,7 @@ async function handlePOST(request: Request) {
             provider,
             phoneNumber,
             description: reference,
+            pawaPayId: depositId,
             pawaPayStatus: "PENDING",
             bookingId: bookingId ?? null,
             subscriptionId: subscriptionId ?? null,
@@ -200,11 +205,11 @@ async function handlePOST(request: Request) {
 
     const { walletTransaction, cycleId } = created;
 
-    // Call PawaPay to initiate the deposit.
+    // Call PawaPay to initiate the deposit with the exact 36-char UUID.
     let pawaResult;
     try {
       pawaResult = await initiateDeposit({
-        depositId: idempotencyKey,
+        depositId,
         phoneNumber,
         provider,
         amount: formatPawaAmount(BigInt(amount), currency),
@@ -217,6 +222,7 @@ async function handlePOST(request: Request) {
           where: { id: walletTransaction.id },
           data: {
             status: "FAILED",
+            pawaPayId: depositId,
             failureMessage:
               error instanceof PawaPayError
                 ? error.message
@@ -224,6 +230,12 @@ async function handlePOST(request: Request) {
             completedAt: new Date(),
           },
         });
+        if (bookingId) {
+          await tx.booking.updateMany({
+            where: { id: bookingId, status: "pending" },
+            data: { status: "cancelled" },
+          });
+        }
         if (subscriptionId) {
           await markSubscriptionPaymentFailed(tx, { subscriptionId });
         }
@@ -231,12 +243,6 @@ async function handlePOST(request: Request) {
       throw error;
     }
 
-    const pawaPayId =
-      typeof pawaResult?.depositId === "string"
-        ? pawaResult.depositId
-        : typeof pawaResult?.id === "string"
-          ? pawaResult.id
-          : idempotencyKey;
     const pawaStatus =
       typeof pawaResult?.status === "string" ? pawaResult.status : "PENDING";
 
@@ -246,12 +252,18 @@ async function handlePOST(request: Request) {
           where: { id: walletTransaction.id },
           data: {
             status: "FAILED",
-            pawaPayId,
+            pawaPayId: depositId,
             pawaPayStatus: pawaStatus,
             failureMessage: "PawaPay rejected the deposit.",
             completedAt: new Date(),
           },
         });
+        if (bookingId) {
+          await tx.booking.updateMany({
+            where: { id: bookingId, status: "pending" },
+            data: { status: "cancelled" },
+          });
+        }
         if (subscriptionId) {
           await markSubscriptionPaymentFailed(tx, { subscriptionId });
         }
@@ -269,7 +281,7 @@ async function handlePOST(request: Request) {
         where: { id: walletTransaction.id },
         data: {
           status: "PROCESSING",
-          pawaPayId,
+          pawaPayId: depositId,
           pawaPayStatus: pawaStatus,
           providerTransactionId:
             typeof pawaResult?.providerTransactionId === "string"
@@ -280,15 +292,15 @@ async function handlePOST(request: Request) {
       if (cycleId) {
         await tx.subscriptionCycle.update({
           where: { id: cycleId },
-          data: { pawaPayId },
+          data: { pawaPayId: depositId },
         });
       }
     });
 
     return NextResponse.json({
       success: true,
-      depositId: idempotencyKey,
-      pawaPayId,
+      depositId,
+      pawaPayId: depositId,
       amount,
       currency,
       status: "PENDING",

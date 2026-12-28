@@ -17,6 +17,7 @@ type AuthUserRecord = {
     id: number;
     program?: string | null;
     subjects?: string | null;
+    learningMode?: string | null;
   } | null;
 };
 
@@ -36,6 +37,7 @@ export function serializeAuthUser(user: AuthUserRecord) {
     studentId: user.studentProfile?.id ?? null,
     program: user.studentProfile?.program ?? "",
     subjects: user.studentProfile?.subjects ?? "",
+    learningMode: user.studentProfile?.learningMode ?? "",
     teacherProfileComplete: isTeacher
       ? isTeacherProfileComplete(user.teacherProfile?.tutorProfile)
       : true,

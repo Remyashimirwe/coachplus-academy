@@ -397,7 +397,7 @@ async function markDepositFailed(transactionId: string, payload: Record<string, 
   await prisma.$transaction(async (tx) => {
     const transaction = await tx.walletTransaction.findUnique({
       where: { id: transactionId },
-      select: { id: true, type: true, subscriptionId: true },
+      select: { id: true, type: true, subscriptionId: true, bookingId: true },
     });
     if (!transaction || transaction.type !== "PLATFORM_DEPOSIT") return;
 
@@ -413,6 +413,12 @@ async function markDepositFailed(transactionId: string, payload: Record<string, 
       },
     });
     if (changed.count !== 1) return;
+    if (transaction.bookingId) {
+      await tx.booking.updateMany({
+        where: { id: transaction.bookingId, status: "pending" },
+        data: { status: "cancelled" },
+      });
+    }
     await markSubscriptionPaymentFailed(tx, transaction);
   }, WALLET_TRANSACTION_OPTIONS);
 }

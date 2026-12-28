@@ -10,6 +10,7 @@ import {
   findConflictingBooking,
   isWithinTutorAvailability,
   resolveBookingPrice,
+  unpaidBookingHoldCutoff,
   validateBookingWindow,
 } from "@/app/lib/booking-service";
 import {
@@ -53,6 +54,16 @@ async function handleGET(request: Request) {
     const teacherIdRaw = searchParams.get("teacherId");
     const status = searchParams.get("status");
     const upcoming = searchParams.get("upcoming") === "true";
+
+    // Release abandoned/timed-out checkout holds so they never appear as real
+    // lessons or block a tutor's slot. Only verified payments confirm bookings.
+    await prisma.booking.updateMany({
+      where: {
+        status: "pending",
+        createdAt: { lt: unpaidBookingHoldCutoff() },
+      },
+      data: { status: "cancelled" },
+    });
 
     const where: Record<string, unknown> = {};
 
@@ -259,15 +270,29 @@ async function handlePOST(request: Request) {
       "Lesson";
 
     const lookbackMs = 480 * 60_000;
+    const holdCutoff = unpaidBookingHoldCutoff();
     const result = await prisma.$transaction(async (tx) => {
       // Serialise bookings per teacher so two students cannot both pass the
       // overlap check for the same slot.
       await tx.$queryRaw`SELECT id FROM "Teacher" WHERE id = ${parsed.data.teacherId} FOR UPDATE`;
 
+      // Expire stale unpaid requests for this tutor before checking conflicts.
+      await tx.booking.updateMany({
+        where: {
+          teacherId: parsed.data.teacherId,
+          status: "pending",
+          createdAt: { lt: holdCutoff },
+        },
+        data: { status: "cancelled" },
+      });
+
       const existing = await tx.booking.findMany({
         where: {
           teacherId: parsed.data.teacherId,
-          status: { in: ["pending", "confirmed"] },
+          OR: [
+            { status: "confirmed" },
+            { status: "pending", createdAt: { gte: holdCutoff } },
+          ],
           scheduledAt: {
             gte: new Date(scheduledAt.getTime() - lookbackMs),
             lt: new Date(
