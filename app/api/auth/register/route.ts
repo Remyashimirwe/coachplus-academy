@@ -175,6 +175,7 @@ async function handlePOST(request: Request) {
           email: user.email,
           name: user.name,
           role: user.role,
+          image: user.image ?? null,
           isFirstLogin: user.isFirstLogin,
           onboardingComplete: user.onboardingComplete,
           profileId: user.studentProfile?.id ?? null,

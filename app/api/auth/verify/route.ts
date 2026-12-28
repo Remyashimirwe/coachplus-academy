@@ -89,6 +89,7 @@ async function issueToken(user: {
   email: string;
   name: string;
   role: string;
+  image?: string | null;
   isFirstLogin: boolean;
   onboardingComplete: boolean;
   teacherProfile?: {
@@ -117,6 +118,7 @@ async function issueToken(user: {
       email: user.email,
       name: user.name,
       role: user.role,
+      image: user.image ?? null,
       isFirstLogin: user.isFirstLogin,
       onboardingComplete: user.onboardingComplete,
       profileId: user.teacherProfile?.id ?? user.studentProfile?.id,
