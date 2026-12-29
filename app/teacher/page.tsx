@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  FiAlertCircle,
   FiArrowRight,
   FiArrowUpRight,
   FiBookOpen,
@@ -386,6 +387,30 @@ export default function TeacherPage() {
           </Link>
         </div>
       </div>
+
+      {!profileComplete && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white text-amber-600 shadow-sm">
+              <FiAlertCircle className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[13.5px] font-semibold text-[#21121f]">
+                Complete your teaching profile
+              </p>
+              <p className="mt-0.5 text-[12px] leading-relaxed text-slate-600">
+                Add a bio (20+ characters), a YouTube intro video and a video thumbnail so students can discover and book you.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/teacher/settings"
+            className="shrink-0 rounded-xl bg-[#16121A] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#2a2430]"
+          >
+            Complete profile
+          </Link>
+        </div>
+      )}
 
       {error && (
         <div className="flex items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
