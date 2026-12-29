@@ -6,7 +6,7 @@ import { CONTACT_PHONE, CONTACT_PHONE_DISPLAY, WHATSAPP_PHONE } from "@/app/lib/
 
 import { useState, useEffect } from "react";
 import { FaWhatsapp, FaPhoneAlt } from "react-icons/fa";
-import { FiArrowUpRight, FiCode, FiMail } from "react-icons/fi";
+import { FiArrowUpRight } from "react-icons/fi";
 import { getSession } from "@/app/lib/auth-actions";
 import PlayStoreButton from "./PlayStoreButton";
 import { t, useSiteLocale } from "../lib/site-i18n";
@@ -136,26 +136,6 @@ export default function Footer() {
               </a>
             </div>
 
-            <div className="mt-5 border-t border-white/10 pt-4">
-              <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/35">
-                <FiCode className="size-3" /> {t(locale, "Developer")}
-              </p>
-              <a
-                href={`mailto:${DEVELOPER_EMAIL}`}
-                className="group mt-2 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2.5 transition hover:border-[#E91E63]/60 hover:bg-[#E91E63]/10"
-              >
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-white">
-                    {DEVELOPER_NAME}
-                  </span>
-                  <span className="mt-0.5 flex items-center gap-1 text-[11px] text-white/45">
-                    <FiMail className="size-3" />
-                    {DEVELOPER_EMAIL}
-                  </span>
-                </span>
-                <FiArrowUpRight className="size-4 shrink-0 text-white/40 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#FF8FB3]" />
-              </a>
-            </div>
           </div>
         </div>
 
