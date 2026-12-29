@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiArrowRight, FiCheckCircle, FiStar, FiVideo } from "react-icons/fi";
+import PlayStoreButton from "./PlayStoreButton";
 import { localizedContent, useSiteLocale } from "../lib/site-i18n";
 
 type HeroProgram = {
@@ -126,6 +127,10 @@ export default function Hero({ programs = [] }: { programs?: HeroProgram[] }) {
             >
               Become a tutor
             </Link>
+            <PlayStoreButton
+              variant="outline"
+              className="min-h-[52px] rounded-xl px-5 text-left"
+            />
           </div>
           <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3 text-[12.5px] font-medium text-white/90">
             <span className="inline-flex items-center gap-2">

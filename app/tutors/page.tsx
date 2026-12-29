@@ -16,7 +16,7 @@ export default async function TutorsPage({
 }) {
   const params = await searchParams;
   return (
-    <main className="min-h-screen bg-[#f8f7fb] pt-[72px]">
+    <main className="min-h-screen bg-[#f8f7fb] pt-[72px] font-poppins">
       <div className="border-b border-slate-100 bg-white">
         <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 px-4 py-5 sm:px-6 lg:px-8">
           <div>

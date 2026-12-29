@@ -173,7 +173,7 @@ export default function TutorDirectory({
   };
 
   return (
-    <div className={embedded ? "" : "bg-white"}>
+    <div className={`${embedded ? "" : "bg-white"} font-poppins`}>
       <div className={embedded ? "" : "mx-auto max-w-[1320px] px-4 py-8 sm:px-6 lg:px-8"}>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
