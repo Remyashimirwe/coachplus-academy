@@ -10,10 +10,11 @@ import {
   FiCreditCard,
   FiSearch,
   FiShield,
+  FiStar,
   FiTrendingUp,
   FiVideo,
 } from "react-icons/fi";
-import TutorCard, { TutorSummary } from "./TutorCard";
+import TutorCard, { TutorAvatar, TutorSummary } from "./TutorCard";
 import { useSiteLocale } from "../lib/site-i18n";
 
 type Program = {
@@ -25,9 +26,18 @@ type Program = {
   image: string | null;
 };
 
+function youtubeId(url?: string | null) {
+  if (!url) return null;
+  const match = url.match(
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/,
+  );
+  return match?.[1] ?? null;
+}
+
 function FeaturedTutors() {
   const [tutors, setTutors] = useState<TutorSummary[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedId, setSelectedId] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -35,7 +45,11 @@ function FeaturedTutors() {
       try {
         const res = await fetch("/api/tutors?limit=4", { cache: "no-store" });
         const data = await res.json().catch(() => ({}));
-        if (!cancelled) setTutors(Array.isArray(data.tutors) ? data.tutors : []);
+        if (!cancelled) {
+          const list = Array.isArray(data.tutors) ? (data.tutors as TutorSummary[]) : [];
+          setTutors(list);
+          setSelectedId(list[0]?.id || "");
+        }
       } catch {
         if (!cancelled) setTutors([]);
       } finally {
@@ -46,6 +60,9 @@ function FeaturedTutors() {
       cancelled = true;
     };
   }, []);
+
+  const selectedTutor =
+    tutors.find((tutor) => tutor.id === selectedId) || tutors[0] || null;
 
   return (
     <section className="bg-white py-16 sm:py-20">
@@ -64,17 +81,20 @@ function FeaturedTutors() {
           </div>
           <Link
             href="/tutors"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#16121A] px-5 py-3 text-sm font-semibold text-[#16121A] transition hover:bg-[#16121A] hover:text-white"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#21121f] px-5 py-3 text-sm font-semibold text-[#21121f] transition hover:bg-[#21121f] hover:text-white"
           >
             Browse all tutors <FiArrowRight className="size-4" />
           </Link>
         </div>
 
         {loading ? (
-          <div className="grid gap-4 lg:grid-cols-2">
-            {[0, 1, 2, 3].map((item) => (
-              <div key={item} className="h-[230px] animate-pulse rounded-2xl border border-slate-200 bg-slate-50" />
-            ))}
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="space-y-4">
+              {[0, 1, 2].map((item) => (
+                <div key={item} className="h-[220px] animate-pulse rounded-2xl border border-slate-200 bg-slate-50" />
+              ))}
+            </div>
+            <div className="hidden h-[380px] animate-pulse rounded-2xl border border-slate-200 bg-slate-50 lg:block" />
           </div>
         ) : tutors.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-[#fff9fb] p-10 text-center">
@@ -84,16 +104,85 @@ function FeaturedTutors() {
             </p>
             <Link
               href="/request"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#16121A] px-5 py-3 text-sm font-semibold text-white"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#E91E63] px-5 py-3 text-sm font-semibold text-white"
             >
               Request a teacher <FiArrowRight className="size-4" />
             </Link>
           </div>
         ) : (
-          <div className="grid gap-4 lg:grid-cols-2">
-            {tutors.map((tutor) => (
-              <TutorCard key={tutor.id} tutor={tutor} />
-            ))}
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="space-y-4">
+              {tutors.map((tutor) => (
+                <TutorCard
+                  key={tutor.id}
+                  tutor={tutor}
+                  selected={tutor.id === selectedTutor?.id}
+                  onSelect={(item) => setSelectedId(item.id)}
+                />
+              ))}
+            </div>
+
+            {selectedTutor && (
+              <aside className="sticky top-24 hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_10px_35px_rgba(15,23,42,0.07)] lg:block">
+                <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+                  {youtubeId(selectedTutor.introVideoUrl) ? (
+                    <iframe
+                      title={`${selectedTutor.name} intro video`}
+                      src={`https://www.youtube.com/embed/${youtubeId(selectedTutor.introVideoUrl)}`}
+                      className="h-full w-full"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center bg-gradient-to-br from-[#fff0f5] to-[#f5f3ff]">
+                      <TutorAvatar
+                        tutor={selectedTutor}
+                        className="size-24 rounded-full"
+                        textClassName="text-3xl"
+                      />
+                    </div>
+                  )}
+                  <span className="absolute left-3 top-3 rounded-lg bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[#21121f] shadow">
+                    {selectedTutor.primarySubject || "Tutor"}
+                  </span>
+                </div>
+                <div className="p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-lg font-bold text-[#21121f]">{selectedTutor.name}</h3>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        {selectedTutor.experienceLabel || `${selectedTutor.experienceYears || 1}+ years experience`}
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold text-[#21121f]">
+                      <FiStar className="size-3 fill-[#f5a623] text-[#f5a623]" />
+                      {selectedTutor.rating || 0}
+                    </span>
+                  </div>
+                  <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600">
+                    {selectedTutor.bio || selectedTutor.headline}
+                  </p>
+                  <div className="mt-4 rounded-xl bg-[#fff7fa] px-3.5 py-3">
+                    <p className="text-[11px] font-medium text-slate-500">Trial lesson from</p>
+                    <p className="text-xl font-extrabold text-[#21121f]">
+                      {`${selectedTutor.currency || "RWF"} ${Math.round(selectedTutor.pricePerLesson || 0).toLocaleString("en-US")}`}
+                    </p>
+                  </div>
+                  <Link
+                    href={`/checkout?teacherId=${encodeURIComponent(selectedTutor.id)}`}
+                    className="mt-4 flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] px-4 py-3 text-sm font-semibold text-white transition hover:shadow-md hover:brightness-105"
+                  >
+                    Book trial lesson
+                  </Link>
+                  <Link
+                    href={`/tutors/${encodeURIComponent(selectedTutor.id)}`}
+                    className="mt-2 flex w-full items-center justify-center rounded-xl border border-[#21121f] px-4 py-3 text-sm font-semibold text-[#21121f] transition hover:bg-[#21121f] hover:text-white"
+                  >
+                    See {selectedTutor.name.split(" ")[0]}&apos;s profile
+                  </Link>
+                </div>
+              </aside>
+            )}
           </div>
         )}
       </div>
