@@ -20,7 +20,7 @@ export default function AuthShell({
   const isLogin = mode === "login";
   return (
     <main className="min-h-screen bg-[#FFFBFD] text-[#21121f] lg:grid lg:grid-cols-[1.04fr_0.96fr]">
-      <section className="relative hidden min-h-screen overflow-hidden bg-gradient-to-br from-[#FF5733] via-[#E91E63] to-[#7B1FA2] p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
+      <section className="relative hidden min-h-screen overflow-hidden bg-gradient-to-br from-[#FF5733] via-[#E91E63] to-[#7B1FA2] p-10 text-white lg:flex lg:flex-col xl:p-14">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(255,255,255,0.22),transparent_32%),radial-gradient(circle_at_90%_85%,rgba(33,18,31,0.30),transparent_40%)]" />
         <div className="relative z-10 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
@@ -41,6 +41,22 @@ export default function AuthShell({
           >
             Find a tutor
           </Link>
+        </div>
+
+        <div className="relative z-10 mt-6 overflow-hidden rounded-[24px] border border-white/25 bg-white/10 p-1.5 shadow-2xl backdrop-blur-sm">
+          <div className="relative h-[150px] overflow-hidden rounded-[18px] bg-[#f4f1ff] xl:h-[170px]">
+            <Image
+              src="/image2.jpeg"
+              alt="CoachPlus learners"
+              fill
+              sizes="(min-width: 1024px) 520px, 0px"
+              className="object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#21121f]/45 via-transparent to-transparent" />
+            <span className="absolute bottom-3 right-3 rounded-full bg-white/90 px-3 py-1 text-[9px] font-semibold text-[#21121f]">
+              CoachPlus Academy
+            </span>
+          </div>
         </div>
 
         <div className="relative z-10 my-6 max-w-[560px]">
@@ -77,22 +93,6 @@ export default function AuthShell({
               </span>
               <span className="text-sm font-medium">Pay with Airtel Money or MTN Mobile Money</span>
             </div>
-          </div>
-        </div>
-
-        <div className="relative z-10 overflow-hidden rounded-[24px] border border-white/25 bg-white/10 p-1.5 shadow-2xl backdrop-blur-sm">
-          <div className="relative h-[150px] overflow-hidden rounded-[18px] bg-[#f4f1ff] xl:h-[170px]">
-            <Image
-              src="/image2.jpeg"
-              alt="CoachPlus learners"
-              fill
-              sizes="(min-width: 1024px) 520px, 0px"
-              className="object-cover object-center"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#21121f]/45 via-transparent to-transparent" />
-            <span className="absolute bottom-3 right-3 rounded-full bg-white/90 px-3 py-1 text-[9px] font-semibold text-[#21121f]">
-              CoachPlus Academy
-            </span>
           </div>
         </div>
       </section>
