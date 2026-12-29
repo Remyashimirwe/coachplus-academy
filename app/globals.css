@@ -12,7 +12,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: "Inter", Arial, Helvetica, sans-serif;
+  --font-sans: "Poppins", Arial, Helvetica, sans-serif;
   --font-mono: "Courier New", Courier, monospace;
 
   @keyframes spin-slow {
@@ -82,13 +82,13 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: "Inter", Arial, Helvetica, sans-serif;
+  font-family: "Poppins", Arial, Helvetica, sans-serif;
   cursor: default;
 }
 
 /* Preply-style tutor card / profile typography. */
 .font-poppins {
-  font-family: "Poppins", "Inter", Arial, Helvetica, sans-serif;
+  font-family: "Poppins", Arial, Helvetica, sans-serif;
 }
 
 input,

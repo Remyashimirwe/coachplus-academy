@@ -15,12 +15,10 @@ export const metadata = pageMetadata({
 
 export default async function Home() {
   const programs = await getCachedPrograms();
-  const featuredPrograms = programs.filter((program) => program.featuredInHero);
-  const heroPrograms = featuredPrograms.length > 0 ? featuredPrograms : programs;
 
   return (
     <main className="min-h-screen bg-white">
-      <Hero programs={heroPrograms} />
+      <Hero programs={programs} />
       <LandingSections programs={programs} />
       <Footer />
     </main>

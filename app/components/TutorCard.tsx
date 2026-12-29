@@ -4,11 +4,50 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   FiAward,
-  FiCheckCircle,
   FiGlobe,
   FiMessageCircle,
   FiStar,
 } from "react-icons/fi";
+import { PiSealCheckBold } from "react-icons/pi";
+import { resolveCountryCode, resolveCountryFlag } from "@/app/lib/country-flag";
+
+export function VerifiedBadge({ className = "size-[18px]" }: { className?: string }) {
+  return (
+    <PiSealCheckBold
+      className={`${className} shrink-0 text-[#0E9F6E]`}
+      aria-label="Verified tutor"
+    />
+  );
+}
+
+export function CountryFlag({
+  country,
+  countryFlag,
+  className = "h-[16px] w-[23px]",
+}: {
+  country?: string | null;
+  countryFlag?: string | null;
+  className?: string;
+}) {
+  const [broken, setBroken] = useState(false);
+  const code = resolveCountryCode(country, countryFlag);
+  if (code && !broken) {
+    return (
+      <img
+        src={`https://flagcdn.com/w40/${code}.png`}
+        alt={country || "Country flag"}
+        title={country || undefined}
+        onError={() => setBroken(true)}
+        className={`${className} shrink-0 rounded-[2px] object-cover shadow-[0_0_0_1px_rgba(15,23,42,0.08)]`}
+      />
+    );
+  }
+  return (
+    <span className="leading-none" title={country || undefined}>
+      {resolveCountryFlag(country, countryFlag)}
+    </span>
+  );
+}
 
 export type TutorSummary = {
   id: string;
@@ -110,6 +149,8 @@ export default function TutorCard({
   return (
     <article
       onClick={() => onSelect?.(tutor)}
+      onMouseEnter={() => onSelect?.(tutor)}
+      onTouchStart={() => onSelect?.(tutor)}
       className={`font-poppins flex flex-col gap-4 rounded-2xl border bg-white p-4 transition sm:flex-row sm:p-5 ${
         selected
           ? "border-[#16121A] shadow-[0_10px_30px_rgba(15,23,42,0.10)]"
@@ -132,8 +173,10 @@ export default function TutorCard({
             <h3 className="truncate text-[24px] font-[600] leading-tight tracking-[-0.3px] text-[#16121A]">
               {tutor.name}
             </h3>
-            <FiCheckCircle className="size-[18px] shrink-0 text-[#16121A]" />
-            {tutor.countryFlag && <span className="text-base">{tutor.countryFlag}</span>}
+            <VerifiedBadge className="size-[19px]" />
+            {(tutor.countryFlag || tutor.country) && (
+              <CountryFlag country={tutor.country} countryFlag={tutor.countryFlag} />
+            )}
           </div>
 
           {(experience || tutor.country) && (

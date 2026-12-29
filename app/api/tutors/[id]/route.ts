@@ -3,6 +3,7 @@ import { prisma } from "@/app/lib/db";
 import { withApiObservability } from "@/app/lib/api-observability";
 import { getWalletCurrency } from "@/app/lib/wallet-money";
 import { availableSlotsFromHours } from "@/app/lib/tutor-filters";
+import { resolveCountryFlag } from "@/app/lib/country-flag";
 
 /**
  * GET /api/tutors/:id
@@ -89,7 +90,7 @@ async function handleGET(
       subheadline: `${profile.country ?? "Rwanda"} · ${profile.deliveryModes.split(",")[0]?.trim() || "available"}`,
       bio: profile.bio || `Experienced tutor dedicated to helping students reach their goals.`,
       country: profile.country ?? "Rwanda",
-      countryFlag: profile.countryFlag ?? "🌍",
+      countryFlag: resolveCountryFlag(profile.country, profile.countryFlag),
       photoUrl: teacher.user.image ?? null,
       introVideoUrl: profile.introVideoUrl ?? null,
       introVideoDuration: profile.introVideoDuration || "1:24",

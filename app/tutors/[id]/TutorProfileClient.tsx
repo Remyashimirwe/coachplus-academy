@@ -6,13 +6,18 @@ import { useRouter } from "next/navigation";
 import {
   FiArrowLeft,
   FiBookOpen,
-  FiCheckCircle,
   FiLoader,
   FiMessageCircle,
   FiStar,
   FiVideo,
 } from "react-icons/fi";
-import { TutorAvatar, TutorSummary, formatMoney } from "../../components/TutorCard";
+import {
+  CountryFlag,
+  TutorAvatar,
+  TutorSummary,
+  VerifiedBadge,
+  formatMoney,
+} from "../../components/TutorCard";
 
 type TutorDetail = TutorSummary & {
   bio?: string;
@@ -140,20 +145,29 @@ export default function TutorProfileClient({
         <section className="mt-5 grid gap-6 rounded-[28px] border border-slate-200 bg-white p-5 shadow-[0_10px_40px_rgba(15,23,42,0.06)] sm:p-7 lg:grid-cols-[1fr_320px]">
           <div>
             <div className="flex flex-wrap items-start gap-5">
-              <TutorAvatar
-                tutor={tutor}
-                className="size-28 rounded-3xl sm:size-32"
-                textClassName="text-4xl"
-              />
+              <div className="relative shrink-0 rounded-[18px] border-[3px] border-white bg-white shadow-[0_4px_16px_rgba(15,23,42,0.12)]">
+                <TutorAvatar
+                  tutor={tutor}
+                  className="size-[156px] rounded-[14px] sm:size-[184px]"
+                  textClassName="text-5xl"
+                />
+                <span className="absolute -bottom-1.5 -right-1.5 size-[18px] rounded-[3px] border-[2.5px] border-white bg-[#12B886]" />
+              </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-[25.2px] font-extrabold tracking-[-0.04em] text-[#16121A] sm:text-[30.6px]">
+                  <h1 className="text-[26px] font-[600] tracking-[-0.4px] text-[#16121A] sm:text-[32px]">
                     {tutor.name}
                   </h1>
-                  <FiCheckCircle className="size-5 text-[#16121A]" />
-                  {tutor.countryFlag && <span>{tutor.countryFlag}</span>}
+                  <VerifiedBadge className="size-[21px] sm:size-[23px]" />
+                  {(tutor.countryFlag || tutor.country) && (
+                    <CountryFlag
+                      country={tutor.country}
+                      countryFlag={tutor.countryFlag}
+                      className="h-[20px] w-[29px]"
+                    />
+                  )}
                 </div>
-                <p className="mt-1 text-sm font-medium text-slate-600">
+                <p className="mt-1.5 text-[14px] font-[500] text-slate-600">
                   {tutor.headline || tutor.primarySubject || "Verified CoachPlus tutor"}
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-600">
@@ -267,7 +281,7 @@ export default function TutorProfileClient({
                 </p>
                 <Link
                   href={`/checkout?teacherId=${encodeURIComponent(tutor.id)}`}
-                  className="mt-4 flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] px-4 py-3.5 text-sm font-bold text-white transition hover:shadow-md hover:brightness-105"
+                  className="mt-4 flex h-12 w-full items-center justify-center rounded-xl border border-[#21121f] bg-[#FFE4EF] px-4 text-[15px] font-[500] text-[#21121f] transition hover:bg-[#FFD1E2]"
                 >
                   Book trial lesson
                 </Link>
@@ -275,7 +289,7 @@ export default function TutorProfileClient({
                   type="button"
                   onClick={startMessage}
                   disabled={messaging || !tutor.userId}
-                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-[#16121A] px-4 py-3 text-sm font-semibold text-[#16121A] transition hover:bg-[#16121A] hover:text-white disabled:opacity-60"
+                  className="mt-2.5 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-[15px] font-[500] text-[#21121f] transition hover:border-[#21121f] disabled:opacity-60"
                 >
                   <FiMessageCircle className="size-4" />
                   {messaging ? "Opening chat..." : "Send message"}

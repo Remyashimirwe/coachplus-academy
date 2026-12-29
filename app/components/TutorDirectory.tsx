@@ -402,8 +402,8 @@ export default function TutorDirectory({
           </div>
 
           {selectedTutor && (
-            <aside className="sticky top-24 hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_10px_35px_rgba(15,23,42,0.07)] lg:block">
-              <div className="relative h-[175px] overflow-hidden bg-slate-100">
+            <aside className="sticky top-24 hidden rounded-2xl border border-slate-200 bg-white p-3.5 shadow-[0_10px_35px_rgba(15,23,42,0.07)] lg:block">
+              <div className="relative h-[148px] overflow-hidden rounded-xl bg-slate-100">
                 {youtubeId(selectedTutor.introVideoUrl) ? (
                   <iframe
                     title={`${selectedTutor.name} intro video`}
@@ -422,16 +422,16 @@ export default function TutorDirectory({
                   </div>
                 )}
               </div>
-              <div className="space-y-2 p-3.5">
+              <div className="mt-3 space-y-2.5">
                 <Link
                   href={`${profileBasePath}/${encodeURIComponent(selectedTutor.id)}`}
-                  className="flex h-9 w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-[#16121A] transition hover:border-[#16121A]"
+                  className="flex h-11 w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-3 text-[14px] font-[500] text-[#16121A] transition hover:border-[#16121A]"
                 >
                   View full schedule
                 </Link>
                 <Link
                   href={`${profileBasePath}/${encodeURIComponent(selectedTutor.id)}`}
-                  className="flex h-9 w-full items-center justify-center rounded-lg border border-[#16121A] px-3 text-xs font-semibold text-[#16121A] transition hover:bg-[#16121A] hover:text-white"
+                  className="flex h-11 w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-3 text-[14px] font-[500] text-[#16121A] transition hover:border-[#16121A]"
                 >
                   See {selectedTutor.name.split(" ")[0]}&apos;s profile
                 </Link>
