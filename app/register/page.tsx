@@ -129,7 +129,7 @@ export default function RegisterPage() {
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] px-6 py-3 text-sm font-bold text-white"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#16121A] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#2a2430]"
             >
               {t(locale, "Back Home")}
             </Link>
@@ -324,7 +324,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] px-5 text-sm font-bold text-white shadow-lg shadow-[#E91E63]/20 transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#16121A] px-5 text-sm font-bold text-white shadow-lg shadow-black/15 transition hover:bg-[#2a2430] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? (
                 <span className="size-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />

@@ -408,13 +408,13 @@ function FinalCta() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/tutors"
-                className="brand-gradient inline-flex items-center gap-2 rounded-xl border border-white/40 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-black/20 transition hover:brightness-110"
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-[#21121f] shadow-lg shadow-black/15 transition hover:bg-[#21121f] hover:text-white"
               >
                 Find your tutor <FiArrowRight className="size-4" />
               </Link>
               <Link
                 href="/register"
-                className="brand-gradient inline-flex items-center rounded-xl border border-white/40 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-black/20 transition hover:brightness-110"
+                className="inline-flex items-center rounded-xl border-2 border-white px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white hover:text-[#21121f]"
               >
                 Create account
               </Link>

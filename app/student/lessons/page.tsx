@@ -212,7 +212,7 @@ export default function StudentLessonsPage() {
                     <button
                       type="button"
                       onClick={() => setPayBooking(booking)}
-                      className="rounded-xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] px-4 py-2.5 text-sm font-semibold text-white transition hover:shadow-md hover:brightness-105"
+                      className="rounded-xl bg-[#16121A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2a2430]"
                     >
                       Pay now
                     </button>

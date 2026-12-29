@@ -188,7 +188,7 @@ export default function ProgramDetailView({ program }: { program: Program }) {
 
                 <Link
                   href={`/tutors?program=${encodeURIComponent(program.title)}&subject=${encodeURIComponent(subject.name)}`}
-                  className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] py-2.5 text-xs font-bold text-white transition-all hover:brightness-105 active:scale-95 shadow-lg shadow-rose-500/20"
+                  className="flex items-center justify-center gap-2 rounded-xl bg-[#16121A] py-2.5 text-xs font-bold text-white transition-all hover:bg-[#2a2430] active:scale-95 shadow-lg shadow-black/15"
                 >
                   {t(locale, "Find a tutor")}
                   <FiArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
@@ -220,7 +220,7 @@ export default function ProgramDetailView({ program }: { program: Program }) {
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href={`/tutors?program=${encodeURIComponent(program.title)}`}
-                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] px-5 text-xs font-bold text-white shadow-xl shadow-rose-500/25 transition-all hover:-translate-y-1 hover:brightness-105"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[#16121A] px-5 text-xs font-bold text-white shadow-xl shadow-black/25 transition-all hover:-translate-y-1 hover:bg-[#2a2430]"
                 >
                   {t(locale, "Find a tutor")}
                   <FiArrowRight className="size-4" />

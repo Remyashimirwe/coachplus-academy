@@ -152,7 +152,7 @@ export default function AdminLoginPage() {
                 <button
                   type="submit"
                   disabled={pending}
-                  className="group w-full relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#FF5733] via-[#E91E63] to-[#D81B60] py-4 font-semibold text-white shadow-lg shadow-[#E91E63]/25 hover:shadow-[#E91E63]/40 transition-all active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-8"
+                  className="group w-full relative overflow-hidden rounded-2xl bg-[#16121A] py-4 font-semibold text-white shadow-lg shadow-black/15 hover:bg-[#2a2430] transition-all active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-8"
                 >
                   {pending ? (
                     <div className="size-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

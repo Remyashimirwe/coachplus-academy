@@ -213,7 +213,7 @@ export default function OtpStep({ email, role, purpose = "login", onVerified, on
         <button
           type="submit"
           disabled={verifying || code.length !== 6}
-          className="group w-full bg-[#E91E63] text-white rounded-2xl py-4 font-bold shadow-lg shadow-[#E91E63]/25 hover:bg-[#D81B60] hover:shadow-[#E91E63]/35 transition-all active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="group w-full bg-[#16121A] text-white rounded-2xl py-4 font-bold shadow-lg shadow-black/15 hover:bg-[#2a2430] transition-all active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           {verifying ? (
             <div className="size-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

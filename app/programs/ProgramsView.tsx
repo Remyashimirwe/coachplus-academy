@@ -84,7 +84,7 @@ export default function ProgramsPage({
               </p>
               <Link
                 href="/tutors"
-                className="mt-8 inline-flex items-center justify-center rounded-2xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] px-8 py-4 text-sm font-bold text-white transition-all hover:brightness-105 active:scale-95 shadow-lg shadow-rose-500/20"
+                className="mt-8 inline-flex items-center justify-center rounded-2xl bg-[#16121A] px-8 py-4 text-sm font-bold text-white transition-all hover:bg-[#2a2430] active:scale-95 shadow-lg shadow-black/15"
               >
                 {t(locale, "Find a tutor")}
               </Link>
@@ -152,14 +152,14 @@ export default function ProgramsPage({
                             e.stopPropagation();
                             openDetails(program);
                           }}
-                          className="flex items-center justify-center gap-2 rounded-2xl border-2 border-[#E91E63] py-3 text-sm font-bold text-[#E91E63] transition-all hover:bg-[#E91E63] hover:text-white active:scale-95 shadow-sm"
+                          className="flex items-center justify-center gap-2 rounded-2xl border-2 border-[#16121A] py-3 text-sm font-bold text-[#16121A] transition-all hover:bg-[#16121A] hover:text-white active:scale-95 shadow-sm"
                         >
                           {t(locale, "Read more")}
                           <FiArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
                         </button>
                         <button
                           onClick={(e) => handleFindTutor(e, program.title)}
-                          className="flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] py-3 text-sm font-bold text-white transition-all hover:brightness-105 active:scale-95 shadow-lg shadow-rose-500/20"
+                          className="flex items-center justify-center gap-2 rounded-2xl bg-[#16121A] py-3 text-sm font-bold text-white transition-all hover:bg-[#2a2430] active:scale-95 shadow-lg shadow-black/15"
                         >
                           {t(locale, "Find a tutor")}
                           <FiArrowRight className="size-4 transition-transform group-hover:translate-x-1" />

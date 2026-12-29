@@ -172,7 +172,7 @@ export default function ProgramModal({ program, isOpen, onClose }: ProgramModalP
 
                       <Link
                         href={`/tutors?program=${encodeURIComponent(program.title)}&subject=${encodeURIComponent(subject.name)}`}
-                        className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] py-2.5 text-[9px] font-bold text-white shadow-sm transition-all hover:brightness-105 active:scale-95"
+                        className="flex items-center justify-center gap-2 rounded-xl bg-[#16121A] py-2.5 text-[9px] font-bold text-white shadow-sm transition-all hover:bg-[#2a2430] active:scale-95"
                       >
                         {t(locale, "Find a tutor")}
                         <FiArrowRight className="size-3" />

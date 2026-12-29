@@ -152,7 +152,7 @@ export default function ProgramsSection({ programs }: { programs: Program[] }) {
                       </button>
                       <button
                         onClick={(e) => handleFindTutor(e, program.title)}
-                        className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] text-sm font-bold text-white shadow-md transition-all hover:brightness-105 active:scale-95"
+                        className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl bg-[#16121A] text-sm font-bold text-white shadow-md transition-all hover:bg-[#2a2430] active:scale-95"
                       >
                         {t(locale, "Find a tutor")}
                       </button>

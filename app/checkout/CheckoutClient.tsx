@@ -387,7 +387,7 @@ export default function CheckoutClient({
       <div className="mx-auto max-w-xl px-5 py-16 text-center">
         <FiAlertCircle className="mx-auto size-10 text-rose-500" />
         <h1 className="mt-4 text-2xl font-bold">{loadError || "Checkout is unavailable"}</h1>
-        <Link href="/tutors" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#16121A] px-5 py-3 text-sm font-semibold text-white">
+        <Link href="/student/find-tutor" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#16121A] px-5 py-3 text-sm font-semibold text-white">
           <FiArrowLeft className="size-4" /> Browse tutors
         </Link>
       </div>
@@ -409,7 +409,7 @@ export default function CheckoutClient({
           <Link href="/student/lessons" className="rounded-xl bg-[#16121A] px-5 py-3 text-sm font-semibold text-white">
             View my lessons
           </Link>
-          <Link href="/tutors" className="rounded-xl border border-[#16121A] px-5 py-3 text-sm font-semibold text-[#16121A]">
+          <Link href="/student/find-tutor" className="rounded-xl border border-[#16121A] px-5 py-3 text-sm font-semibold text-[#16121A]">
             Find another tutor
           </Link>
         </div>
@@ -419,7 +419,7 @@ export default function CheckoutClient({
 
   return (
     <div className="mx-auto max-w-[1180px] px-4 py-8 sm:px-6">
-      <Link href={`/tutors/${encodeURIComponent(tutor.id)}`} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[#16121A]">
+      <Link href={`/student/tutors/${encodeURIComponent(tutor.id)}`} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[#16121A]">
         <FiArrowLeft className="size-4" /> Back to tutor profile
       </Link>
 
