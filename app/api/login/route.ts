@@ -75,23 +75,32 @@ async function handlePOST(request: Request) {
         }
     }
 
+    // ── Reviewer/test-account bypass ─────────────────────────────────
+    const bypassEmails = (process.env.REVIEW_BYPASS_EMAIL ?? '')
+        .split(',')
+        .map((e) => e.trim().toLowerCase())
+        .filter(Boolean);
+    const isReviewerBypass = bypassEmails.includes(String(user.email).trim().toLowerCase());
+
     // ── Email verification (required on EVERY sign-in) ───────────────
-    const outcome = await issueVerificationCode(user, 'login');
+    if (!isReviewerBypass) {
+      const outcome = await issueVerificationCode(user, 'login');
 
-    if (outcome.sent || outcome.reason === 'cooldown') {
-      // A code is outstanding (or one landed seconds ago and we hit the 60s
-      // cooldown). Either way: no session yet. Treating "cooldown" as a
-      // pending-code state matters — otherwise tapping sign-in twice inside
-      // 60s would bypass verification entirely.
-      return NextResponse.json({
-        requiresVerification: true,
-        email: user.email, 
-        message: `We sent a 6-digit code to ${user.email}. Enter it to finish signing in.`,
-      });
+      if (outcome.sent || outcome.reason === 'cooldown') {
+        // A code is outstanding (or one landed seconds ago and we hit the 60s
+        // cooldown). Either way: no session yet. Treating "cooldown" as a
+        // pending-code state matters — otherwise tapping sign-in twice inside
+        // 60s would bypass verification entirely.
+        return NextResponse.json({
+          requiresVerification: true,
+          email: user.email, 
+          message: `We sent a 6-digit code to ${user.email}. Enter it to finish signing in.`,
+        });
+      }
+
+      // `send_failed` — the code never left our systems, so don't demand it.
+      console.warn(JSON.stringify({ event: "login_verification_delivery_failed", category: "email_provider_error" }));
     }
-
-    // `send_failed` — the code never left our systems, so don't demand it.
-    console.warn(JSON.stringify({ event: "login_verification_delivery_failed", category: "email_provider_error" }));
 
     await login({
         id: user.id,

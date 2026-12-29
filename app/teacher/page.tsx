@@ -305,7 +305,11 @@ export default function TeacherPage() {
     if (walletRes.status === 200) {
       const walletPayload = walletRes.data as { wallet?: WalletInfo };
       setWallet(walletPayload?.wallet || null);
-    } else if (walletRes.status === 423 || walletRes.status === 401) {
+    } else if (
+      walletRes.status === 423 ||
+      walletRes.status === 403 ||
+      walletRes.status === 401
+    ) {
       setWalletLocked(true);
     }
     setLoading(false);
@@ -487,7 +491,7 @@ export default function TeacherPage() {
           </section>
 
           {/* Stats */}
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3">
             <StatCard
               href="/teacher/students"
               icon={<FiUsers className="size-[18px]" />}
