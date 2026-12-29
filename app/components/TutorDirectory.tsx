@@ -416,9 +416,6 @@ export default function TutorDirectory({
                     />
                   </div>
                 )}
-                <span className="absolute left-2.5 top-2.5 max-w-[calc(100%-1.25rem)] truncate rounded-md bg-white/90 px-2 py-0.5 text-[9px] font-semibold text-[#16121A] shadow">
-                  {selectedTutor.primarySubject || "Tutor"}
-                </span>
               </div>
               <div className="p-3.5">
                 <div className="flex items-center justify-between gap-2">
