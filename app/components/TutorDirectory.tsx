@@ -404,7 +404,7 @@ export default function TutorDirectory({
 
           {selectedTutor && (
             <aside className="sticky top-24 hidden rounded-2xl border border-slate-200 bg-white p-3.5 shadow-[0_10px_35px_rgba(15,23,42,0.07)] lg:block">
-              <div className="relative h-[148px] overflow-hidden rounded-xl bg-slate-100">
+              <div className="relative h-[176px] overflow-hidden rounded-xl bg-slate-100">
                 {youtubeId(selectedTutor.introVideoUrl) ? (
                   <TutorVideo
                     key={selectedTutor.introVideoUrl}
