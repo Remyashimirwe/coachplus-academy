@@ -94,7 +94,7 @@ export default function Hero({ programs = [] }: { programs?: HeroProgram[] }) {
   return (
     <section
       id="home"
-      className="relative overflow-hidden bg-gradient-to-br from-[#FF5733] via-[#E91E63] to-[#7B1FA2] pb-[46px] pt-[72px] text-white"
+      className="relative overflow-hidden bg-gradient-to-br from-[#FF5733] via-[#E91E63] to-[#7B1FA2] pt-[72px] text-white"
     >
       <div className="absolute inset-0 bg-black/40" />
       <div className="absolute -left-32 top-24 size-96 rounded-full bg-white/5 blur-3xl" />
@@ -189,16 +189,6 @@ export default function Hero({ programs = [] }: { programs?: HeroProgram[] }) {
         </div>
       )}
 
-      {/* Bottom wave transition matching the reference background */}
-      <div className="pointer-events-none absolute bottom-0 left-0 z-10 w-full overflow-hidden leading-[0]">
-        <svg
-          viewBox="0 0 1200 120"
-          preserveAspectRatio="none"
-          className="relative block h-[46px] w-full fill-white"
-        >
-          <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118.43,243.93,70.9,321.39,56.44Z" />
-        </svg>
-      </div>
     </section>
   );
 }
