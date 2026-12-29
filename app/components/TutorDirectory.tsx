@@ -9,6 +9,7 @@ import {
   FiX,
 } from "react-icons/fi";
 import TutorCard, { TutorAvatar, TutorSummary } from "./TutorCard";
+import TutorVideo from "./TutorVideo";
 
 const subjectOptions = [
   "English",
@@ -405,12 +406,10 @@ export default function TutorDirectory({
             <aside className="sticky top-24 hidden rounded-2xl border border-slate-200 bg-white p-3.5 shadow-[0_10px_35px_rgba(15,23,42,0.07)] lg:block">
               <div className="relative h-[148px] overflow-hidden rounded-xl bg-slate-100">
                 {youtubeId(selectedTutor.introVideoUrl) ? (
-                  <iframe
+                  <TutorVideo
+                    key={selectedTutor.introVideoUrl}
+                    url={selectedTutor.introVideoUrl}
                     title={`${selectedTutor.name} intro video`}
-                    src={`https://www.youtube.com/embed/${youtubeId(selectedTutor.introVideoUrl)}`}
-                    className="h-full w-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center bg-gradient-to-br from-[#fff0f5] to-[#f5f3ff]">

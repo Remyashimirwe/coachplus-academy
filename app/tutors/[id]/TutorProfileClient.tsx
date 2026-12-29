@@ -28,6 +28,7 @@ import {
   VerifiedBadge,
   formatMoney,
 } from "../../components/TutorCard";
+import TutorVideo, { youtubeId } from "../../components/TutorVideo";
 
 type Review = {
   author?: string;
@@ -51,14 +52,6 @@ type TutorDetail = TutorSummary & {
   isSuperTutor?: boolean;
   isProfessionalTutor?: boolean;
 };
-
-function youtubeId(url?: string | null) {
-  if (!url) return null;
-  const match = url.match(
-    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/,
-  );
-  return match?.[1] ?? null;
-}
 
 function initialsOf(name?: string) {
   return (
@@ -87,21 +80,24 @@ function StarRow({ rating = 5, className = "size-4" }: { rating?: number; classN
 }
 
 function VideoFrame({
-  videoId,
+  url,
   title,
-  className = "",
+  playing,
+  onPlay,
 }: {
-  videoId: string;
+  url?: string | null;
   title: string;
-  className?: string;
+  playing?: boolean;
+  onPlay?: () => void;
 }) {
   return (
-    <iframe
+    <TutorVideo
+      key={url}
+      url={url}
       title={title}
-      src={`https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1`}
-      className={`h-full w-full ${className}`}
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-      allowFullScreen
+      playing={playing}
+      onPlay={onPlay}
+      className="h-full w-full"
     />
   );
 }
@@ -126,6 +122,7 @@ export default function TutorProfileClient({
   const [openSpecialty, setOpenSpecialty] = useState<string | null>(null);
   const [expandedReviews, setExpandedReviews] = useState<Record<number, boolean>>({});
   const [showAsideVideo, setShowAsideVideo] = useState(false);
+  const [videoPlaying, setVideoPlaying] = useState(false);
   const videoSlotRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -404,7 +401,12 @@ export default function TutorProfileClient({
               className="relative aspect-video overflow-hidden rounded-2xl border border-slate-200 bg-[#16121A] shadow-[0_10px_30px_rgba(15,23,42,0.12)]"
             >
               {video ? (
-                <VideoFrame videoId={video} title={`${tutor.name} intro video`} />
+                <VideoFrame
+                  url={tutor.introVideoUrl}
+                  title={`${tutor.name} intro video`}
+                  playing={videoPlaying && !showAsideVideo}
+                  onPlay={() => setVideoPlaying(true)}
+                />
               ) : (
                 <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#fff0f5] to-[#f5f3ff] text-center">
                   <span className="grid size-16 place-items-center rounded-full bg-[#E91E63] text-white shadow-lg">
@@ -784,7 +786,12 @@ export default function TutorProfileClient({
             {showAsideVideo && video && (
               <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-black shadow-[0_10px_30px_rgba(15,23,42,0.14)] lg:block">
                 <div className="relative aspect-video">
-                  <VideoFrame videoId={video} title={`${tutor.name} intro video`} />
+                  <VideoFrame
+                    url={tutor.introVideoUrl}
+                    title={`${tutor.name} intro video`}
+                    playing={videoPlaying}
+                    onPlay={() => setVideoPlaying(true)}
+                  />
                 </div>
               </div>
             )}
