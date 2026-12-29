@@ -255,7 +255,7 @@ export default function TutorCard({
             <Link
               href={`/checkout?teacherId=${encodeURIComponent(tutor.id)}`}
               onClick={(event) => event.stopPropagation()}
-              className="inline-flex h-12 items-center justify-center rounded-xl border border-[#21121f] bg-[#FFE4EF] px-4 text-[14.5px] font-[500] text-[#21121f] transition hover:bg-[#FFD1E2]"
+              className="hero-gradient inline-flex h-12 items-center justify-center rounded-xl border border-white/25 px-4 text-[14.5px] font-[500] text-white shadow-md shadow-black/15 transition hover:brightness-110"
             >
               Book trial lesson
             </Link>

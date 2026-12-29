@@ -312,7 +312,7 @@ export default function TutorProfileClient({
 
       <Link
         href={`/checkout?teacherId=${encodeURIComponent(tutor.id)}`}
-        className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#21121f] bg-[#FFB3D1] px-4 text-[15px] font-[500] text-[#21121f] transition hover:bg-[#FF9CC4]"
+        className="hero-gradient mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/25 px-4 text-[15px] font-[500] text-white shadow-md shadow-black/15 transition hover:brightness-110"
       >
         <FiZap className="size-4" /> Book trial lesson
       </Link>

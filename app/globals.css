@@ -100,6 +100,13 @@ textarea {
   font-family: "Poppins", Arial, Helvetica, sans-serif;
 }
 
+/* Same dark brand gradient treatment as the homepage hero. */
+.hero-gradient {
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)),
+    linear-gradient(135deg, #ff5733 0%, #e91e63 50%, #7b1fa2 100%);
+}
+
 @keyframes marquee {
   from {
     transform: translateX(0);

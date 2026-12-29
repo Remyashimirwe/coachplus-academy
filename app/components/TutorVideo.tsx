@@ -67,7 +67,7 @@ export default function TutorVideo({
         className="h-full w-full object-cover"
       />
       <span className="absolute inset-0 bg-black/10 transition group-hover:bg-black/25" />
-      <span className="absolute bottom-4 right-4 grid size-14 place-items-center rounded-full bg-[#FF8FB3] text-[#16121A] shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition group-hover:scale-105">
+      <span className="hero-gradient absolute bottom-4 right-4 grid size-14 place-items-center rounded-full text-white shadow-[0_8px_24px_rgba(0,0,0,0.35)] ring-2 ring-white/70 transition group-hover:scale-105">
         <FiPlay className="size-6 translate-x-0.5 fill-current" />
       </span>
     </button>
