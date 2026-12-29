@@ -442,7 +442,7 @@ export default function TeacherApplicationModal({
   const fieldClass =
     "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition-all focus:border-[#E91E63] focus:ring-2 focus:ring-[#E91E63]/20";
   const labelClass =
-    "mb-1 block text-[10px] font-semibold uppercase tracking-wider text-slate-400";
+    "mb-1 block text-[9px] font-semibold uppercase tracking-wider text-slate-400";
   const statusOptions: Record<string, string[]> = {
     pending: ["documents_needed", "shortlisted", "approved", "rejected"],
     documents_needed: ["shortlisted", "approved", "rejected"],
@@ -616,24 +616,24 @@ export default function TeacherApplicationModal({
             <div className="min-w-0">
               <h3 className="text-base sm:text-lg font-semibold text-slate-900 truncate" title={app.fullName}>{app.fullName}</h3>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1">
-                <p className="text-[13px] font-semibold text-slate-500 flex items-center gap-1.5 min-w-0">
+                <p className="text-[11.7px] font-semibold text-slate-500 flex items-center gap-1.5 min-w-0">
                   <FiMail className="text-indigo-500 shrink-0" /> <span className="truncate">{app.email}</span>
                 </p>
                 {app.phone && (
-                  <p className="text-[13px] font-semibold text-slate-500 flex items-center gap-1.5">
+                  <p className="text-[11.7px] font-semibold text-slate-500 flex items-center gap-1.5">
                     <FiPhone className="text-emerald-500 shrink-0" /> {app.phone}
                   </p>
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1">
-                <p className="text-[13px] font-semibold text-slate-500 flex items-center gap-1.5">
+                <p className="text-[11.7px] font-semibold text-slate-500 flex items-center gap-1.5">
                   <FiClock className="text-indigo-500" /> {app.experienceYears} Years
                 </p>
-                <p className="text-[13px] font-semibold text-slate-500 flex items-center gap-1.5">
+                <p className="text-[11.7px] font-semibold text-slate-500 flex items-center gap-1.5">
                   <FiMapPin className="text-rose-500" /> {[app.district || app.country].filter(Boolean).join(" · ")}
                 </p>
                 <span
-                  className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-tighter ${
+                  className={`text-[9.9px] font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-tighter ${
                     app.status === "pending"
                       ? "bg-amber-100 text-amber-700"
                       : app.status === "documents_needed"
@@ -700,45 +700,45 @@ export default function TeacherApplicationModal({
           </div>
 
           <section className="rounded-2xl border border-slate-100 bg-slate-50 p-5">
-            <h4 className="mb-4 text-[11px] font-semibold uppercase tracking-widest text-slate-500">Personal &amp; Previous Experience</h4>
+            <h4 className="mb-4 text-[9.9px] font-semibold uppercase tracking-widest text-slate-500">Personal &amp; Previous Experience</h4>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {app.fullName.length > 32 && (
                 <div className="sm:col-span-2 xl:col-span-3">
-                  <p className="text-[10px] font-semibold uppercase text-slate-400">Full applicant name</p>
-                  <p className="break-words text-[13px] text-slate-700">{app.fullName}</p>
+                  <p className="text-[9px] font-semibold uppercase text-slate-400">Full applicant name</p>
+                  <p className="break-words text-[11.7px] text-slate-700">{app.fullName}</p>
                 </div>
               )}
               <div>
-                <p className="text-[10px] font-semibold uppercase text-slate-400">Email Address</p>
-                <p className="break-words text-[13px] text-slate-700">{app.email || "Not provided"}</p>
+                <p className="text-[9px] font-semibold uppercase text-slate-400">Email Address</p>
+                <p className="break-words text-[11.7px] text-slate-700">{app.email || "Not provided"}</p>
               </div>
               <div>
-                <p className="text-[10px] font-semibold uppercase text-slate-400">Phone Number</p>
-                <p className="text-[13px] text-slate-700">{app.phone || "Not provided"}</p>
+                <p className="text-[9px] font-semibold uppercase text-slate-400">Phone Number</p>
+                <p className="text-[11.7px] text-slate-700">{app.phone || "Not provided"}</p>
               </div>
               <div className="sm:col-span-2 xl:col-span-1">
-                <p className="text-[10px] font-semibold uppercase text-slate-400">Address</p>
-                <p className="break-words text-[13px] text-slate-700">
+                <p className="text-[9px] font-semibold uppercase text-slate-400">Address</p>
+                <p className="break-words text-[11.7px] text-slate-700">
                   {[app.village, app.cell, app.sector, app.district, app.province, app.country].filter(Boolean).join(", ") || "Not provided"}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-semibold uppercase text-slate-400">Previous School / Organization</p>
-                <p className="break-words text-[13px] text-slate-700">{app.previousOrg || "Not provided"}</p>
+                <p className="text-[9px] font-semibold uppercase text-slate-400">Previous School / Organization</p>
+                <p className="break-words text-[11.7px] text-slate-700">{app.previousOrg || "Not provided"}</p>
               </div>
               <div>
-                <p className="text-[10px] font-semibold uppercase text-slate-400">Previous Teaching Position</p>
-                <p className="break-words text-[13px] text-slate-700">{app.previousPos || "Not provided"}</p>
+                <p className="text-[9px] font-semibold uppercase text-slate-400">Previous Teaching Position</p>
+                <p className="break-words text-[11.7px] text-slate-700">{app.previousPos || "Not provided"}</p>
               </div>
               <div>
-                <p className="text-[10px] font-semibold uppercase text-slate-400">Portfolio / Sample Work</p>
+                <p className="text-[9px] font-semibold uppercase text-slate-400">Portfolio / Sample Work</p>
                 {app.portfolioUrl ? (
-                  <a href={app.portfolioUrl} target="_blank" rel="noopener noreferrer" className="break-all text-[13px] text-indigo-600 underline">{app.portfolioUrl}</a>
-                ) : <p className="text-[13px] text-slate-700">Not provided</p>}
+                  <a href={app.portfolioUrl} target="_blank" rel="noopener noreferrer" className="break-all text-[11.7px] text-indigo-600 underline">{app.portfolioUrl}</a>
+                ) : <p className="text-[11.7px] text-slate-700">Not provided</p>}
               </div>
               <div className="sm:col-span-2 xl:col-span-3">
-                <p className="text-[10px] font-semibold uppercase text-slate-400">Social Profiles / Website</p>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px]">
+                <p className="text-[9px] font-semibold uppercase text-slate-400">Social Profiles / Website</p>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10.8px]">
                   {([['LinkedIn', app.linkedin], ['Instagram', app.instagram], ['YouTube', app.youtube], ['Other', app.otherSocial]] as const).map(([label, url]) => url ? (
                     <a key={label} href={url} target="_blank" rel="noopener noreferrer" className="break-all text-indigo-600 underline">{label}: {url}</a>
                   ) : null)}
@@ -746,8 +746,8 @@ export default function TeacherApplicationModal({
                 </div>
               </div>
               <div className="sm:col-span-2 xl:col-span-3">
-                <p className="text-[10px] font-semibold uppercase text-slate-400">Teacher Partner Terms &amp; Privacy Policy</p>
-                <p className="text-[13px] font-semibold text-slate-700">{app.agreedToTerms ? "Accepted" : "Not accepted"}</p>
+                <p className="text-[9px] font-semibold uppercase text-slate-400">Teacher Partner Terms &amp; Privacy Policy</p>
+                <p className="text-[11.7px] font-semibold text-slate-700">{app.agreedToTerms ? "Accepted" : "Not accepted"}</p>
               </div>
             </div>
           </section>
@@ -755,17 +755,17 @@ export default function TeacherApplicationModal({
           <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-8">
             {/* Education & Experience */}
             <div className="space-y-4">
-              <h4 className="text-[11px] font-semibold text-indigo-400 uppercase tracking-widest flex items-center gap-2">
+              <h4 className="text-[9.9px] font-semibold text-indigo-400 uppercase tracking-widest flex items-center gap-2">
                 <FiAward /> Education & Experience
               </h4>
               <div className="space-y-3 bg-slate-50 p-5 rounded-2xl border border-slate-100 h-full">
                 <div>
-                  <p className="text-[10px] text-slate-400 font-semibold uppercase">Education</p>
-                  <p className="text-[13px] font-semibold text-slate-700 break-words">{app.educationLevel} in {app.fieldOfStudy}</p>
-                  <p className="text-[11px] text-slate-500 break-words">{app.institution} ({app.graduationYear})</p>
+                  <p className="text-[9px] text-slate-400 font-semibold uppercase">Education</p>
+                  <p className="text-[11.7px] font-semibold text-slate-700 break-words">{app.educationLevel} in {app.fieldOfStudy}</p>
+                  <p className="text-[9.9px] text-slate-500 break-words">{app.institution} ({app.graduationYear})</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-400 font-semibold uppercase">Teaching Subjects</p>
+                  <p className="text-[9px] text-slate-400 font-semibold uppercase">Teaching Subjects</p>
                   {groupSubjects(app.subjects).length > 0 ? (
                     <div className="mt-1.5 space-y-3">
                       {groupSubjects(app.subjects).map((cat) => (
@@ -773,13 +773,13 @@ export default function TeacherApplicationModal({
                           key={cat.category}
                           className="rounded-xl border border-slate-200 bg-white px-3 py-2.5"
                         >
-                          <p className="text-[13px] font-bold text-slate-800">{cat.category}</p>
+                          <p className="text-[11.7px] font-bold text-slate-800">{cat.category}</p>
                           <ul className="mt-1.5 space-y-1.5">
                             {cat.subjects.map((sub) => (
-                              <li key={sub.name} className="text-[12px] text-slate-600">
+                              <li key={sub.name} className="text-[10.8px] text-slate-600">
                                 <span className="font-semibold text-slate-700">{sub.name}</span>
                                 {sub.topics.length > 0 && (
-                                  <ul className="ml-4 mt-0.5 list-disc space-y-0.5 text-[11px] text-slate-500">
+                                  <ul className="ml-4 mt-0.5 list-disc space-y-0.5 text-[9.9px] text-slate-500">
                                     {sub.topics.map((t) => (
                                       <li key={t}>{t}</li>
                                     ))}
@@ -792,59 +792,59 @@ export default function TeacherApplicationModal({
                       ))}
                     </div>
                   ) : (
-                    <p className="text-[13px] font-semibold text-slate-700 break-words">{app.subjects}</p>
+                    <p className="text-[11.7px] font-semibold text-slate-700 break-words">{app.subjects}</p>
                   )}
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-400 font-semibold uppercase">Target Grades</p>
-                  <p className="text-[13px] font-semibold text-slate-700 break-words">{app.grades}</p>
+                  <p className="text-[9px] text-slate-400 font-semibold uppercase">Target Grades</p>
+                  <p className="text-[11.7px] font-semibold text-slate-700 break-words">{app.grades}</p>
                 </div>
               </div>
             </div>
 
             {/* Skills & Methods */}
             <div className="space-y-4">
-              <h4 className="text-[11px] font-semibold text-rose-400 uppercase tracking-widest flex items-center gap-2">
+              <h4 className="text-[9.9px] font-semibold text-rose-400 uppercase tracking-widest flex items-center gap-2">
                 <FiStar /> Teaching Skills
               </h4>
               <div className="space-y-3 bg-slate-50 p-5 rounded-2xl border border-slate-100 h-full">
                 <div>
-                  <p className="text-[10px] text-slate-400 font-semibold uppercase">Methods</p>
-                  <p className="text-[11px] text-slate-600 whitespace-pre-wrap break-words">{app.methods}</p>
+                  <p className="text-[9px] text-slate-400 font-semibold uppercase">Methods</p>
+                  <p className="text-[9.9px] text-slate-600 whitespace-pre-wrap break-words">{app.methods}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-400 font-semibold uppercase">Online Teaching</p>
-                  <p className="text-[13px] font-semibold text-slate-700">{app.teachOnline}</p>
+                  <p className="text-[9px] text-slate-400 font-semibold uppercase">Online Teaching</p>
+                  <p className="text-[11.7px] font-semibold text-slate-700">{app.teachOnline}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-400 font-semibold uppercase">Online Platforms</p>
-                  <p className="text-[11px] text-slate-600 break-words">{app.onlinePlatforms || "None specified"}</p>
+                  <p className="text-[9px] text-slate-400 font-semibold uppercase">Online Platforms</p>
+                  <p className="text-[9.9px] text-slate-600 break-words">{app.onlinePlatforms || "None specified"}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-400 font-semibold uppercase">Keeping Students Engaged</p>
-                  <p className="text-[11px] text-slate-600 whitespace-pre-wrap break-words">{app.engagement || "Not provided"}</p>
+                  <p className="text-[9px] text-slate-400 font-semibold uppercase">Keeping Students Engaged</p>
+                  <p className="text-[9.9px] text-slate-600 whitespace-pre-wrap break-words">{app.engagement || "Not provided"}</p>
                 </div>
               </div>
             </div>
 
             {/* Availability */}
             <div className="space-y-4 sm:col-span-2 xl:col-span-1">
-              <h4 className="text-[11px] font-semibold text-emerald-400 uppercase tracking-widest flex items-center gap-2">
+              <h4 className="text-[9.9px] font-semibold text-emerald-400 uppercase tracking-widest flex items-center gap-2">
                 <FiCalendar /> Availability
               </h4>
               <div className="space-y-3 bg-slate-50 p-5 rounded-2xl border border-slate-100 h-full">
                 <div>
-                  <p className="text-[10px] text-slate-400 font-semibold uppercase">Type</p>
-                  <p className="text-[13px] font-semibold text-slate-700">{app.employmentType}</p>
+                  <p className="text-[9px] text-slate-400 font-semibold uppercase">Type</p>
+                  <p className="text-[11.7px] font-semibold text-slate-700">{app.employmentType}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-400 font-semibold uppercase">Schedule</p>
-                  <p className="text-[11px] text-slate-600 break-words">{app.availableDays}</p>
-                  <p className="text-[11px] text-slate-600 break-words">{app.availableHours}</p>
+                  <p className="text-[9px] text-slate-400 font-semibold uppercase">Schedule</p>
+                  <p className="text-[9.9px] text-slate-600 break-words">{app.availableDays}</p>
+                  <p className="text-[9.9px] text-slate-600 break-words">{app.availableHours}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-400 font-semibold uppercase">Start Date</p>
-                  <p className="text-[13px] font-semibold text-slate-700">{app.startDate}</p>
+                  <p className="text-[9px] text-slate-400 font-semibold uppercase">Start Date</p>
+                  <p className="text-[11.7px] font-semibold text-slate-700">{app.startDate}</p>
                 </div>
               </div>
             </div>
@@ -853,38 +853,38 @@ export default function TeacherApplicationModal({
           <div className="grid lg:grid-cols-2 gap-5 sm:gap-8">
             {/* Detailed Q&A */}
             <div className="space-y-4">
-              <h4 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+              <h4 className="text-[9.9px] font-semibold text-slate-400 uppercase tracking-widest flex items-center gap-2">
                 <FiMessageSquare /> Motivation & Experience Description
               </h4>
               <div className="bg-slate-50 p-5 sm:p-6 rounded-3xl border border-slate-100 space-y-4 h-full">
                 <div>
-                  <p className="text-[10px] font-semibold text-indigo-500 uppercase mb-1">Teaching Experience</p>
-                  <p className="text-[13px] text-slate-600 leading-relaxed break-words">{app.expDescription}</p>
+                  <p className="text-[9px] font-semibold text-indigo-500 uppercase mb-1">Teaching Experience</p>
+                  <p className="text-[11.7px] text-slate-600 leading-relaxed break-words">{app.expDescription}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-semibold text-indigo-500 uppercase mb-1">Why CoachPlus Academy?</p>
-                  <p className="text-[13px] text-slate-600 leading-relaxed whitespace-pre-wrap break-words">{app.whyTeach}</p>
+                  <p className="text-[9px] font-semibold text-indigo-500 uppercase mb-1">Why CoachPlus Academy?</p>
+                  <p className="text-[11.7px] text-slate-600 leading-relaxed whitespace-pre-wrap break-words">{app.whyTeach}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-semibold text-indigo-500 uppercase mb-1">Why Should We Select You?</p>
-                  <p className="text-[13px] text-slate-600 leading-relaxed whitespace-pre-wrap break-words">{app.whySelect || "Not provided"}</p>
+                  <p className="text-[9px] font-semibold text-indigo-500 uppercase mb-1">Why Should We Select You?</p>
+                  <p className="text-[11.7px] text-slate-600 leading-relaxed whitespace-pre-wrap break-words">{app.whySelect || "Not provided"}</p>
                 </div>
               </div>
             </div>
 
             {/* Handling Students & Contribution */}
             <div className="space-y-4">
-              <h4 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+              <h4 className="text-[9.9px] font-semibold text-slate-400 uppercase tracking-widest flex items-center gap-2">
                 <FiTarget /> Handling Students & Contribution
               </h4>
               <div className="bg-slate-50 p-5 sm:p-6 rounded-3xl border border-slate-100 space-y-4 h-full">
                 <div>
-                  <p className="text-[10px] font-semibold text-rose-500 uppercase mb-1">Difficult Students</p>
-                  <p className="text-[13px] text-slate-600 leading-relaxed whitespace-pre-wrap break-words">{app.difficultStudents}</p>
+                  <p className="text-[9px] font-semibold text-rose-500 uppercase mb-1">Difficult Students</p>
+                  <p className="text-[11.7px] text-slate-600 leading-relaxed whitespace-pre-wrap break-words">{app.difficultStudents}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-semibold text-rose-500 uppercase mb-1">Contribution</p>
-                  <p className="text-[13px] text-slate-600 leading-relaxed whitespace-pre-wrap break-words">{app.contribution}</p>
+                  <p className="text-[9px] font-semibold text-rose-500 uppercase mb-1">Contribution</p>
+                  <p className="text-[11.7px] text-slate-600 leading-relaxed whitespace-pre-wrap break-words">{app.contribution}</p>
                 </div>
               </div>
             </div>
@@ -893,10 +893,10 @@ export default function TeacherApplicationModal({
           {/* Documents */}
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3">
-              <h4 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+              <h4 className="text-[9.9px] font-semibold text-slate-400 uppercase tracking-widest flex items-center gap-2">
                 <FiFileText /> Documents
               </h4>
-              <button type="button" onClick={refreshReviewDocuments} className="text-[10px] font-semibold text-slate-500 hover:text-slate-900">
+              <button type="button" onClick={refreshReviewDocuments} className="text-[9px] font-semibold text-slate-500 hover:text-slate-900">
                 Refresh
               </button>
             </div>
@@ -928,7 +928,7 @@ export default function TeacherApplicationModal({
                         className={`flex items-center gap-2 rounded-xl border px-4 py-2 transition-all ${isReupload ? "border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100" : "border-emerald-100 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"}`}
                       >
                         <FiEye />
-                        <span className="text-[11px] font-semibold uppercase tracking-tight">
+                        <span className="text-[9.9px] font-semibold uppercase tracking-tight">
                           {isReupload ? "Review re-upload" : `Preview ${DOCUMENT_LABELS[doc.kind] || doc.kind}`}
                         </span>
                       </button>
@@ -945,7 +945,7 @@ export default function TeacherApplicationModal({
                   })
               ) : (
                 <div className="flex items-center gap-2 px-4 py-2 bg-slate-100 rounded-xl text-slate-500">
-                  <FiFileText /> <span className="text-[11px] font-semibold uppercase tracking-tight">No documents uploaded</span>
+                  <FiFileText /> <span className="text-[9.9px] font-semibold uppercase tracking-tight">No documents uploaded</span>
                 </div>
               )}
             </div>
@@ -953,7 +953,7 @@ export default function TeacherApplicationModal({
 
           {/* Stage 4 — editable exam & demo lesson details */}
           <div className="space-y-4">
-            <h4 className="text-[11px] font-semibold text-blue-500 uppercase tracking-widest flex items-center gap-2">
+            <h4 className="text-[9.9px] font-semibold text-blue-500 uppercase tracking-widest flex items-center gap-2">
               <FiCalendar /> Exam &amp; Demo Lesson (Stage 4)
             </h4>
             <div
@@ -965,11 +965,11 @@ export default function TeacherApplicationModal({
               }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <p className="text-[12px] text-slate-500">
+                <p className="text-[10.8px] text-slate-500">
                   Add the date, time and meeting details. Saving sends the email immediately. Save again to resend.
                 </p>
                 {hasAssessmentDetails && (
-                  <span className="rounded-full bg-blue-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-blue-700">
+                  <span className="rounded-full bg-blue-100 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-blue-700">
                     Saved
                   </span>
                 )}
@@ -1033,12 +1033,12 @@ export default function TeacherApplicationModal({
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       {scheduleError && (
-                        <p className="text-[11px] font-semibold text-rose-600 flex items-center gap-1.5">
+                        <p className="text-[9.9px] font-semibold text-rose-600 flex items-center gap-1.5">
                           <FiAlertCircle /> {scheduleError}
                         </p>
                       )}
                       {scheduleSuccess && (
-                        <p className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1.5">
+                        <p className="text-[9.9px] font-semibold text-emerald-600 flex items-center gap-1.5">
                           <FiCheckCircle /> {scheduleSuccess}
                         </p>
                       )}
@@ -1047,7 +1047,7 @@ export default function TeacherApplicationModal({
                       type="button"
                       onClick={handleScheduleAssessment}
                       disabled={savingSchedule}
-                      className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-[12px] font-semibold text-white transition-all hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-[10.8px] font-semibold text-white transition-all hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <FiSend className="size-3.5" />
                       {savingSchedule
@@ -1059,30 +1059,30 @@ export default function TeacherApplicationModal({
                   </div>
                 </>
               ) : hasAssessmentDetails ? (
-                <dl className="grid gap-3 text-[12px] text-slate-600 sm:grid-cols-2">
+                <dl className="grid gap-3 text-[10.8px] text-slate-600 sm:grid-cols-2">
                   <div>
-                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Date</dt>
+                    <dt className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">Date</dt>
                     <dd className="font-semibold text-slate-800">{app.assessmentDate || "—"}</dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Time</dt>
+                    <dt className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">Time</dt>
                     <dd className="font-semibold text-slate-800">{app.assessmentTime || "—"}</dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Mode</dt>
+                    <dt className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">Mode</dt>
                     <dd className="font-semibold text-slate-800">{app.assessmentMode || "—"}</dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Location / link</dt>
+                    <dt className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">Location / link</dt>
                     <dd className="break-words font-semibold text-slate-800">{app.assessmentLocation || "—"}</dd>
                   </div>
                   <div className="sm:col-span-2">
-                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Contact phone</dt>
+                    <dt className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">Contact phone</dt>
                     <dd className="font-semibold text-slate-800">{app.assessmentContactPhone || "—"}</dd>
                   </div>
                 </dl>
               ) : (
-                <p className="text-[12px] font-medium text-slate-400">
+                <p className="text-[10.8px] font-medium text-slate-400">
                   Shortlist the applicant first, then schedule the exam and demo lesson here.
                 </p>
               )}
@@ -1091,7 +1091,7 @@ export default function TeacherApplicationModal({
 
           {/* Stage 2 — editable missing / unclear document request */}
           <div className="space-y-4">
-            <h4 className="text-[11px] font-semibold text-orange-500 uppercase tracking-widest flex items-center gap-2">
+            <h4 className="text-[9.9px] font-semibold text-orange-500 uppercase tracking-widest flex items-center gap-2">
               <FiFileText /> Missing / Unclear Document (Stage 2)
             </h4>
             <div
@@ -1102,7 +1102,7 @@ export default function TeacherApplicationModal({
                   : "border-slate-100 bg-slate-50"
               }`}
             >
-              <p className="text-[12px] text-slate-500">
+              <p className="text-[10.8px] text-slate-500">
                 Choose the document and reason. We’ll create a secure upload link and email it.
               </p>
 
@@ -1139,16 +1139,16 @@ export default function TeacherApplicationModal({
                       <label className={labelClass}>Secure upload link</label>
                       {hasSecureUploadLink ? (
                         <div className="flex min-w-0 flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2">
-                          <a href={reuploadLink} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 break-all px-2 py-1 text-[11px] font-medium text-blue-700 underline">
+                          <a href={reuploadLink} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 break-all px-2 py-1 text-[9.9px] font-medium text-blue-700 underline">
                             {reuploadLink}
                           </a>
-                          <button type="button" onClick={copyReuploadLink} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-2 text-[11px] font-semibold text-slate-700 hover:bg-slate-200">
+                          <button type="button" onClick={copyReuploadLink} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-2 text-[9.9px] font-semibold text-slate-700 hover:bg-slate-200">
                             {copiedReuploadLink ? <FiCheck /> : <FiCopy />}
                             {copiedReuploadLink ? "Copied" : "Copy"}
                           </button>
                         </div>
                       ) : (
-                        <p className="rounded-xl border border-dashed border-slate-300 bg-white px-3 py-2.5 text-[11px] text-slate-500">
+                        <p className="rounded-xl border border-dashed border-slate-300 bg-white px-3 py-2.5 text-[9.9px] text-slate-500">
                           Created when you send the request. Link expires in 7 days.
                         </p>
                       )}
@@ -1158,12 +1158,12 @@ export default function TeacherApplicationModal({
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       {missingDocsError && (
-                        <p className="text-[11px] font-semibold text-rose-600 flex items-center gap-1.5">
+                        <p className="text-[9.9px] font-semibold text-rose-600 flex items-center gap-1.5">
                           <FiAlertCircle /> {missingDocsError}
                         </p>
                       )}
                       {missingDocsSuccess && (
-                        <p className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1.5">
+                        <p className="text-[9.9px] font-semibold text-emerald-600 flex items-center gap-1.5">
                           <FiCheckCircle /> {missingDocsSuccess}
                         </p>
                       )}
@@ -1172,7 +1172,7 @@ export default function TeacherApplicationModal({
                       type="button"
                       onClick={handleMissingDocs}
                       disabled={savingMissingDocs}
-                      className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-[12px] font-semibold text-white transition-all hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-[10.8px] font-semibold text-white transition-all hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <FiSend className="size-3.5" />
                       {savingMissingDocs
@@ -1184,17 +1184,17 @@ export default function TeacherApplicationModal({
                   </div>
                 </>
               ) : hasDocumentRequest ? (
-                <dl className="grid gap-3 text-[12px] text-slate-600 sm:grid-cols-2">
+                <dl className="grid gap-3 text-[10.8px] text-slate-600 sm:grid-cols-2">
                   <div>
-                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Document</dt>
+                    <dt className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">Document</dt>
                     <dd className="font-semibold text-slate-800">{app.missingDocument}</dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Reason</dt>
+                    <dt className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">Reason</dt>
                     <dd className="font-semibold text-slate-800">{app.missingDocumentReason || "—"}</dd>
                   </div>
                   <div className="sm:col-span-2">
-                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Re-upload link</dt>
+                    <dt className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">Re-upload link</dt>
                     <dd className="break-words font-semibold text-slate-800">
                       {isSecureReuploadLink(app.reuploadLink)
                         ? <a href={app.reuploadLink} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">Open secure upload page</a>
@@ -1203,7 +1203,7 @@ export default function TeacherApplicationModal({
                   </div>
                 </dl>
               ) : (
-                <p className="text-[12px] font-medium text-slate-400">
+                <p className="text-[10.8px] font-medium text-slate-400">
                   This application has reached a final decision, so no document request can be sent.
                 </p>
               )}
@@ -1212,7 +1212,7 @@ export default function TeacherApplicationModal({
 
           {/* Send Message */}
           <div className="space-y-4">
-            <h4 className="text-[11px] font-semibold text-[#E91E63] uppercase tracking-widest flex items-center gap-2">
+            <h4 className="text-[9.9px] font-semibold text-[#E91E63] uppercase tracking-widest flex items-center gap-2">
               <FiSend /> Send a Message to {app.fullName.split(" ")[0]}
             </h4>
             <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 space-y-4">
@@ -1226,7 +1226,7 @@ export default function TeacherApplicationModal({
               <div className="flex items-center justify-between gap-4">
                 <div>
                   {sendStatus && (
-                    <p className={`text-[11px] font-semibold flex items-center gap-1.5 ${sendStatus.success ? "text-emerald-600" : "text-rose-600"}`}>
+                    <p className={`text-[9.9px] font-semibold flex items-center gap-1.5 ${sendStatus.success ? "text-emerald-600" : "text-rose-600"}`}>
                       {sendStatus.success ? <FiCheckCircle /> : <FiAlertCircle />}
                       {sendStatus.text}
                     </p>
@@ -1235,7 +1235,7 @@ export default function TeacherApplicationModal({
                 <button
                   onClick={handleSendMessage}
                   disabled={sending || !message.trim()}
-                  className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#0f172a] text-white text-[13px] font-semibold hover:bg-[#E91E63] transition-all shadow-lg shadow-slate-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#0f172a] text-white text-[11.7px] font-semibold hover:bg-[#E91E63] transition-all shadow-lg shadow-slate-200 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <FiSend className="size-4" />
                   {sending ? "Sending..." : "Send Message"}
@@ -1246,16 +1246,16 @@ export default function TeacherApplicationModal({
 
           {approveInviteUrl && (
             <div className="rounded-2xl p-4 border bg-emerald-50 border-emerald-100 text-emerald-700 space-y-3">
-              <p className="text-[13px] font-semibold flex items-start gap-2">
+              <p className="text-[11.7px] font-semibold flex items-start gap-2">
                 <FiAlertCircle className="mt-0.5 shrink-0" />
                 Activation email could not be sent automatically. Share this link with {app.fullName.split(" ")[0]} manually:
               </p>
               <div className="flex items-center gap-2 bg-white rounded-xl border border-emerald-200 p-2 pl-3">
-                <span className="text-[11px] text-slate-500 truncate flex-1">{approveInviteUrl}</span>
+                <span className="text-[9.9px] text-slate-500 truncate flex-1">{approveInviteUrl}</span>
                 <button
                   type="button"
                   onClick={copyInviteLink}
-                  className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-500 text-white text-[11px] font-semibold hover:bg-emerald-600 transition-all"
+                  className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-500 text-white text-[9.9px] font-semibold hover:bg-emerald-600 transition-all"
                 >
                   {copied ? <FiCheck className="size-3.5" /> : <FiCopy className="size-3.5" />}
                   {copied ? "Copied" : "Copy Link"}
@@ -1269,37 +1269,37 @@ export default function TeacherApplicationModal({
         <div className="sticky bottom-0 bg-white/95 backdrop-blur border-t border-slate-100 px-5 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="min-h-[1.25rem]">
             {decisionError && (
-              <p className="text-[11px] font-semibold text-rose-600 flex items-center gap-1.5">
+              <p className="text-[9.9px] font-semibold text-rose-600 flex items-center gap-1.5">
                 <FiAlertCircle /> {decisionError}
               </p>
             )}
             {shortlistError && (
-              <p className="text-[11px] font-semibold text-rose-600 flex items-center gap-1.5">
+              <p className="text-[9.9px] font-semibold text-rose-600 flex items-center gap-1.5">
                 <FiAlertCircle /> {shortlistError}
               </p>
             )}
             {scheduleError && (
-              <p className="text-[11px] font-semibold text-rose-600 flex items-center gap-1.5">
+              <p className="text-[9.9px] font-semibold text-rose-600 flex items-center gap-1.5">
                 <FiAlertCircle /> {scheduleError}
               </p>
             )}
             {scheduleSuccess && (
-              <p className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1.5">
+              <p className="text-[9.9px] font-semibold text-emerald-600 flex items-center gap-1.5">
                 <FiCheckCircle /> {scheduleSuccess}
               </p>
             )}
             {missingDocsError && (
-              <p className="text-[11px] font-semibold text-rose-600 flex items-center gap-1.5">
+              <p className="text-[9.9px] font-semibold text-rose-600 flex items-center gap-1.5">
                 <FiAlertCircle /> {missingDocsError}
               </p>
             )}
             {missingDocsSuccess && (
-              <p className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1.5">
+              <p className="text-[9.9px] font-semibold text-emerald-600 flex items-center gap-1.5">
                 <FiCheckCircle /> {missingDocsSuccess}
               </p>
             )}
             {!isPending && !decisionError && !shortlistError && !scheduleError && !scheduleSuccess && !missingDocsError && !missingDocsSuccess && (
-              <p className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1.5">
+              <p className="text-[9.9px] font-semibold text-emerald-600 flex items-center gap-1.5">
                 <FiCheckCircle /> {app.status === "rejected"
                   ? "Application rejected."
                   : app.status === "shortlisted"
@@ -1310,7 +1310,7 @@ export default function TeacherApplicationModal({
               </p>
             )}
             {app.status === "approved" && (
-              <p className="mt-1 text-[11px] font-medium text-slate-400">
+              <p className="mt-1 text-[9.9px] font-medium text-slate-400">
                 Next: assign a student from Requests.
               </p>
             )}
@@ -1345,7 +1345,7 @@ export default function TeacherApplicationModal({
                     <FiEye className="size-4" />
                     {previewLoading ? "Loading..." : "Preview / edit email"}
                   </button>
-                  {previewError && <p className="text-[11px] font-medium text-rose-600">{previewError}</p>}
+                  {previewError && <p className="text-[9.9px] font-medium text-rose-600">{previewError}</p>}
                 </div>
               </div>
               {app.pendingStatus && app.emailScheduledFor && (() => {
@@ -1436,7 +1436,7 @@ export default function TeacherApplicationModal({
                 <span className="mt-1 block text-right font-normal text-slate-400">{previewEmail.body.length}/12,000</span>
               </label>
               {previewEmail.stage === "approved" && (
-                <p className="text-[11px] text-slate-500">The account setup link is added when this email sends.</p>
+                <p className="text-[9.9px] text-slate-500">The account setup link is added when this email sends.</p>
               )}
               {previewError && <p className="text-xs font-medium text-rose-600">{previewError}</p>}
               {!previewEmail.queued && <p className="rounded-xl bg-amber-50 px-3 py-2.5 text-xs text-amber-800">Save your edits here, then save this stage to send the email.</p>}

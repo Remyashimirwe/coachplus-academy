@@ -452,7 +452,7 @@ function RequestFormContent({programs}: { programs: Program[] }) {
                                             </label>
                                             {selectionError && (
                                                 <span
-                                                    className="text-[10px] font-medium text-red-500 uppercase tracking-wider">{t(locale, "Please select at least one course")}</span>
+                                                    className="text-[9px] font-medium text-red-500 uppercase tracking-wider">{t(locale, "Please select at least one course")}</span>
                                             )}
                                         </div>
 
@@ -546,7 +546,7 @@ function RequestFormContent({programs}: { programs: Program[] }) {
 
                                                                 return (
                                                                     <div key={subName} className="space-y-3">
-                                                                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                                                                        <h4 className="text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
                                                                             {subName}
                                                                             <div className="h-px flex-1 bg-slate-200"/>
                                                                         </h4>
@@ -556,7 +556,7 @@ function RequestFormContent({programs}: { programs: Program[] }) {
                                                                                     key={topic.id}
                                                                                     type="button"
                                                                                     onClick={() => toggleTopic(subName, topic.name)}
-                                                                                    className={`group/btn flex items-center gap-2 px-3 py-2 rounded-xl text-[10px] sm:text-xs font-medium transition-all ${
+                                                                                    className={`group/btn flex items-center gap-2 px-3 py-2 rounded-xl text-[9px] sm:text-xs font-medium transition-all ${
                                                                                         selectedCourses[subName]?.includes(topic.name)
                                                                                             ? "bg-[#E91E63] text-white shadow-lg shadow-rose-200"
                                                                                             : "bg-white text-slate-500 border border-slate-200 hover:border-[#E91E63]/30"
@@ -599,7 +599,7 @@ function RequestFormContent({programs}: { programs: Program[] }) {
                                             </label>
                                             {modeError && (
                                                 <span
-                                                    className="text-[10px] font-medium text-red-500 uppercase tracking-wider">{t(locale, "Please choose a learning mode")}</span>
+                                                    className="text-[9px] font-medium text-red-500 uppercase tracking-wider">{t(locale, "Please choose a learning mode")}</span>
                                             )}
                                         </div>
                                         <div className="grid gap-4 sm:grid-cols-2">
@@ -643,7 +643,7 @@ function RequestFormContent({programs}: { programs: Program[] }) {
                                             </label>
                                             {daysError && (
                                                 <span
-                                                    className="text-[10px] font-medium text-red-500 uppercase tracking-wider">{t(locale, "Select days and set times")}</span>
+                                                    className="text-[9px] font-medium text-red-500 uppercase tracking-wider">{t(locale, "Select days and set times")}</span>
                                             )}
                                         </div>
                                         <p className="text-xs text-slate-500">
@@ -692,7 +692,7 @@ function RequestFormContent({programs}: { programs: Program[] }) {
                                                             />
                                                         </div>
                                                         {daysError && (!dayTimes[d]?.from || !dayTimes[d]?.to) && (
-                                                            <p className="mt-2 text-[10px] font-medium text-red-500">{t(locale, "Set a from and to time for ")}{d}</p>
+                                                            <p className="mt-2 text-[9px] font-medium text-red-500">{t(locale, "Set a from and to time for ")}{d}</p>
                                                         )}
                                                     </div>
                                                 ))}

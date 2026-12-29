@@ -96,7 +96,7 @@ export default function ProgramModal({ program, isOpen, onClose }: ProgramModalP
                     className="h-full w-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-                  <div className="absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#E91E63] shadow-lg">
+                  <div className="absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1 text-[9px] font-bold uppercase tracking-widest text-[#E91E63] shadow-lg">
                     {level}
                   </div>
                 </div>
@@ -157,14 +157,14 @@ export default function ProgramModal({ program, isOpen, onClose }: ProgramModalP
                               className="group/topic flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 shadow-sm transition-all hover:border-[#E91E63]/50 hover:bg-[#fff0f5]"
                             >
                               <span className="size-2 rounded-full bg-[#E91E63]/30 transition-colors group-hover/topic:bg-[#E91E63]" />
-                              <span className="text-[10px] font-bold text-slate-600 group-hover/topic:text-[#C2185B]">
+                              <span className="text-[9px] font-bold text-slate-600 group-hover/topic:text-[#C2185B]">
                                 {localizedContent(locale, topic.name, topic.nameFr)}
                               </span>
                             </Link>
                           ))}
                           {subject.topics.length === 0 && (
                             <div className="col-span-2">
-                              <span className="text-[10px] italic text-slate-400">{t(locale, "Core curriculum covered")}</span>
+                              <span className="text-[9px] italic text-slate-400">{t(locale, "Core curriculum covered")}</span>
                             </div>
                           )}
                         </div>
@@ -172,7 +172,7 @@ export default function ProgramModal({ program, isOpen, onClose }: ProgramModalP
 
                       <Link
                         href={`/tutors?program=${encodeURIComponent(program.title)}&subject=${encodeURIComponent(subject.name)}`}
-                        className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] py-2.5 text-[10px] font-bold text-white shadow-sm transition-all hover:brightness-105 active:scale-95"
+                        className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] py-2.5 text-[9px] font-bold text-white shadow-sm transition-all hover:brightness-105 active:scale-95"
                       >
                         {t(locale, "Find a tutor")}
                         <FiArrowRight className="size-3" />

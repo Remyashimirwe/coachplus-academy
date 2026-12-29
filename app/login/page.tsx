@@ -131,7 +131,7 @@ export default function LoginPage() {
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E91E63]">
               Welcome back
             </p>
-            <h1 className="mt-2 text-[32px] font-extrabold tracking-[-0.04em] text-[#21121f]">
+            <h1 className="mt-2 text-[28.8px] font-extrabold tracking-[-0.04em] text-[#21121f]">
               {t(locale, "Log in")}
             </h1>
             <p className="mt-2 text-sm text-slate-500">
@@ -156,7 +156,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t(locale, "Your email")}
-                  className="h-12 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 text-[15px] text-[#21121f] outline-none transition placeholder:text-slate-400 focus:border-[#E91E63] focus:ring-2 focus:ring-[#E91E63]/15"
+                  className="h-12 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 text-[13.5px] text-[#21121f] outline-none transition placeholder:text-slate-400 focus:border-[#E91E63] focus:ring-2 focus:ring-[#E91E63]/15"
                 />
               </div>
             </div>
@@ -183,7 +183,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={t(locale, "Your password")}
-                  className="h-12 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-11 text-[15px] text-[#21121f] outline-none transition placeholder:text-slate-400 focus:border-[#E91E63] focus:ring-2 focus:ring-[#E91E63]/15"
+                  className="h-12 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-11 text-[13.5px] text-[#21121f] outline-none transition placeholder:text-slate-400 focus:border-[#E91E63] focus:ring-2 focus:ring-[#E91E63]/15"
                 />
                 <button
                   type="button"

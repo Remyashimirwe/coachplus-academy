@@ -2,7 +2,7 @@
 
 import { t, useSiteLocale } from "@/app/lib/site-i18n";
 
-function startOAuth(provider: "google" | "facebook" | "apple") {
+function startOAuth(provider: "google" | "apple") {
   const next = new URLSearchParams(window.location.search).get("next");
   const safeNext =
     next && next.startsWith("/") && !next.startsWith("//") ? next : null;
@@ -34,21 +34,6 @@ export default function SocialAuthButtons({ compact = false }: { compact?: boole
 
       <button
         type="button"
-        onClick={() => startOAuth("facebook")}
-        className={buttonClass}
-      >
-        <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
-          <circle cx="12" cy="12" r="12" fill="#1877F2" />
-          <path
-            fill="#fff"
-            d="M15.9 12.55h-2.38v6.95h-2.9v-6.95H8.9V10h1.72V8.72c0-2.04.94-3.16 3.25-3.16h1.93v2.56h-1.38c-.73 0-.82.27-.82.8V10h2.25l-.3 2.55z"
-          />
-        </svg>
-        <span>{t(locale, "Continue with Facebook")}</span>
-      </button>
-
-      <button
-        type="button"
         onClick={() => startOAuth("apple")}
         className={buttonClass}
       >
@@ -60,7 +45,7 @@ export default function SocialAuthButtons({ compact = false }: { compact?: boole
 
       <div className="flex items-center gap-3 py-1">
         <span className="h-px flex-1 bg-slate-200" />
-        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+        <span className="text-[9.9px] font-semibold uppercase tracking-[0.16em] text-slate-400">
           {t(locale, "or")}
         </span>
         <span className="h-px flex-1 bg-slate-200" />

@@ -37,7 +37,7 @@ function SectionHeader({ icon, children }: { icon: React.ReactNode; children: Re
       <div className="size-7 rounded-lg bg-gradient-to-tr bg-slate-900/5 text-slate-900 flex items-center justify-center">
         {icon}
       </div>
-      <h3 className="text-[11px] font-semibold text-slate-700 uppercase tracking-widest">{children}</h3>
+      <h3 className="text-[9.9px] font-semibold text-slate-700 uppercase tracking-widest">{children}</h3>
     </div>
   );
 }
@@ -167,7 +167,7 @@ export default function AddUserForm({ programs }: { programs: Program[] }) {
                   <FiBookOpen className="size-5" />
                 </div>
                 <div>
-                  <p className="text-[13px] font-semibold text-slate-900">Student</p>
+                  <p className="text-[11.7px] font-semibold text-slate-900">Student</p>
                   <p className="text-xs text-slate-500">Access their learning dashboard</p>
                 </div>
               </button>
@@ -188,7 +188,7 @@ export default function AddUserForm({ programs }: { programs: Program[] }) {
                   <FiAward className="size-5" />
                 </div>
                 <div>
-                  <p className="text-[13px] font-semibold text-slate-900">Teacher</p>
+                  <p className="text-[11.7px] font-semibold text-slate-900">Teacher</p>
                   <p className="text-xs text-slate-500">Access their teaching dashboard</p>
                 </div>
               </button>
@@ -199,7 +199,7 @@ export default function AddUserForm({ programs }: { programs: Program[] }) {
             <SectionHeader icon={<FiUser className="size-3.5" />}>Account details</SectionHeader>
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">Full Name</label>
+                <label className="text-[9.9px] font-semibold text-slate-500 uppercase tracking-widest">Full Name</label>
                 <div className="relative">
                   <FiUser className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 size-4" />
                   <input
@@ -213,7 +213,7 @@ export default function AddUserForm({ programs }: { programs: Program[] }) {
                 </div>
               </div>
               <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">Email Address</label>
+                <label className="text-[9.9px] font-semibold text-slate-500 uppercase tracking-widest">Email Address</label>
                 <div className="relative">
                   <FiMail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 size-4" />
                   <input
@@ -235,7 +235,7 @@ export default function AddUserForm({ programs }: { programs: Program[] }) {
                 <SectionHeader icon={<FiMapPin className="size-3.5" />}>Student details</SectionHeader>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">Phone</label>
+                    <label className="text-[9.9px] font-semibold text-slate-500 uppercase tracking-widest">Phone</label>
                     <div className="relative">
                       <FiPhone className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 size-4" />
                       <input
@@ -268,14 +268,14 @@ export default function AddUserForm({ programs }: { programs: Program[] }) {
 
                 {programTitle && (
                   <div className="space-y-2">
-                    <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">Subjects</label>
+                    <label className="text-[9.9px] font-semibold text-slate-500 uppercase tracking-widest">Subjects</label>
                     <div className="flex flex-wrap gap-2">
                       {availableSubjects.map((s) => (
                         <button
                           key={s.id}
                           type="button"
                           onClick={() => toggleSubject(s.name)}
-                          className={`rounded-xl px-4 py-2 text-[11px] font-medium transition-all border-2 ${
+                          className={`rounded-xl px-4 py-2 text-[9.9px] font-medium transition-all border-2 ${
                             subjects.includes(s.name)
                               ? "bg-slate-900 border-transparent text-white shadow-lg shadow-slate-200"
                               : "bg-white border-slate-100 text-slate-600 hover:border-slate-900/30"
@@ -297,7 +297,7 @@ export default function AddUserForm({ programs }: { programs: Program[] }) {
                       key={m}
                       type="button"
                       onClick={() => setLearningMode(m)}
-                      className={`flex items-center gap-2 rounded-xl px-4 py-2 text-[11px] font-medium transition-all border-2 ${
+                      className={`flex items-center gap-2 rounded-xl px-4 py-2 text-[9.9px] font-medium transition-all border-2 ${
                         learningMode === m
                           ? "bg-slate-900 border-transparent text-white shadow-lg shadow-slate-200"
                           : "bg-white border-slate-100 text-slate-600 hover:border-slate-900/30"
@@ -318,7 +318,7 @@ export default function AddUserForm({ programs }: { programs: Program[] }) {
                       key={d}
                       type="button"
                       onClick={() => toggleDay(d)}
-                      className={`rounded-xl px-4 py-2 text-[11px] font-medium transition-all border-2 ${
+                      className={`rounded-xl px-4 py-2 text-[9.9px] font-medium transition-all border-2 ${
                         selectedDays.includes(d)
                           ? "bg-slate-900 border-transparent text-white shadow-lg shadow-slate-200"
                           : "bg-white border-slate-100 text-slate-600 hover:border-slate-900/30"
@@ -333,7 +333,7 @@ export default function AddUserForm({ programs }: { programs: Program[] }) {
                   <div className="grid gap-4 sm:grid-cols-2">
                     {selectedDays.map((d) => (
                       <div key={d} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                        <p className="mb-3 flex items-center gap-2 text-[11px] font-medium text-slate-700">
+                        <p className="mb-3 flex items-center gap-2 text-[9.9px] font-medium text-slate-700">
                           <FiCalendar className="text-slate-900" />
                           {d}
                         </p>
@@ -367,7 +367,7 @@ export default function AddUserForm({ programs }: { programs: Program[] }) {
                   : "bg-rose-50 border-rose-100 text-rose-600"
               }`}
             >
-              <p className="text-[13px] font-semibold flex items-start gap-2">
+              <p className="text-[11.7px] font-semibold flex items-start gap-2">
                 {result.success ? (
                   <FiCheckCircle className="mt-0.5 shrink-0" />
                 ) : (
@@ -381,7 +381,7 @@ export default function AddUserForm({ programs }: { programs: Program[] }) {
                   <button
                     type="button"
                     onClick={copyLink}
-                    className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-500 text-white text-[11px] font-semibold hover:bg-emerald-600 transition-all"
+                    className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-500 text-white text-[9.9px] font-semibold hover:bg-emerald-600 transition-all"
                   >
                     {copied ? <FiCheck className="size-3.5" /> : <FiCopy className="size-3.5" />}
                     {copied ? "Copied" : "Copy Link"}

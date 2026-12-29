@@ -175,7 +175,7 @@ export default function TutorDirectory({
       <div className={embedded ? "" : "mx-auto max-w-[1320px] px-4 py-8 sm:px-6 lg:px-8"}>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-[28px] font-extrabold tracking-[-0.04em] text-[#16121A] sm:text-[36px]">
+            <h1 className="text-[25.2px] font-extrabold tracking-[-0.04em] text-[#16121A] sm:text-[32.4px]">
               Find tutors who help you make real progress
             </h1>
             <p className="mt-1 text-sm text-slate-600">
@@ -238,7 +238,7 @@ export default function TutorDirectory({
           </label>
 
           <label className="rounded-xl border border-slate-200 px-3.5 py-1.5">
-            <span className="block text-[10px] font-medium text-slate-500">I want to learn</span>
+            <span className="block text-[9px] font-medium text-slate-500">I want to learn</span>
             <select
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
@@ -255,7 +255,7 @@ export default function TutorDirectory({
           </label>
 
           <label className="rounded-xl border border-slate-200 px-3.5 py-1.5">
-            <span className="block text-[10px] font-medium text-slate-500">Lesson type</span>
+            <span className="block text-[9px] font-medium text-slate-500">Lesson type</span>
             <select
               value={deliveryMode}
               onChange={(e) => setDeliveryMode(e.target.value)}
@@ -269,7 +269,7 @@ export default function TutorDirectory({
           </label>
 
           <label className="rounded-xl border border-slate-200 px-3.5 py-1.5">
-            <span className="block text-[10px] font-medium text-slate-500">Price per lesson</span>
+            <span className="block text-[9px] font-medium text-slate-500">Price per lesson</span>
             <select
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
@@ -289,7 +289,7 @@ export default function TutorDirectory({
             <FiFilter className="size-4" />
             Filters
             {activeFilterCount > 0 && (
-              <span className="grid size-5 place-items-center rounded-full bg-[#E91E63] text-[10px] font-bold text-white">
+              <span className="grid size-5 place-items-center rounded-full bg-[#E91E63] text-[9px] font-bold text-white">
                 {activeFilterCount}
               </span>
             )}
@@ -416,7 +416,7 @@ export default function TutorDirectory({
                     />
                   </div>
                 )}
-                <span className="absolute left-3 top-3 rounded-lg bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[#16121A] shadow">
+                <span className="absolute left-3 top-3 rounded-lg bg-white/90 px-2.5 py-1 text-[9.9px] font-semibold text-[#16121A] shadow">
                   {selectedTutor.primarySubject || "Tutor"}
                 </span>
               </div>
@@ -437,7 +437,7 @@ export default function TutorDirectory({
                   {selectedTutor.bio || selectedTutor.headline}
                 </p>
                 <div className="mt-4 rounded-xl bg-[#fff7fa] px-3.5 py-3">
-                  <p className="text-[11px] font-medium text-slate-500">Trial lesson from</p>
+                  <p className="text-[9.9px] font-medium text-slate-500">Trial lesson from</p>
                   <p className="text-xl font-extrabold text-[#16121A]">
                     {formatMoney(selectedTutor.pricePerLesson || 0, selectedTutor.currency || "RWF")}
                   </p>

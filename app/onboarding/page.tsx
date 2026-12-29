@@ -299,7 +299,7 @@ export default function OnboardingPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-bold text-[#0f172a]">{program.title}</span>
                         {program.level && (
-                          <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#E91E63]">
+                          <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#E91E63]">
                             {program.level}
                           </span>
                         )}

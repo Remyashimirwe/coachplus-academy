@@ -86,8 +86,8 @@ export default function TeacherStudentsPage() {
                     {s.user.name.charAt(0)}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-semibold text-slate-900 truncate">{s.user.name}</p>
-                    <p className="text-[11px] text-slate-500 truncate">{s.user.email}</p>
+                    <p className="text-[11.7px] font-semibold text-slate-900 truncate">{s.user.name}</p>
+                    <p className="text-[9.9px] text-slate-500 truncate">{s.user.email}</p>
                   </div>
                   <FiChevronLeft className="size-4 rotate-180 text-slate-300 shrink-0" />
                 </button>
@@ -115,8 +115,8 @@ export default function TeacherStudentsPage() {
                       <row.icon className="size-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[9px] font-semibold uppercase tracking-widest text-slate-400">{row.label}</p>
-                      <p className="text-[13px] font-normal text-slate-700 break-words">{row.value}</p>
+                      <p className="text-[8.1px] font-semibold uppercase tracking-widest text-slate-400">{row.label}</p>
+                      <p className="text-[11.7px] font-normal text-slate-700 break-words">{row.value}</p>
                     </div>
                   </div>
                 ))}

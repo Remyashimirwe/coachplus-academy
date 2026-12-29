@@ -95,14 +95,14 @@ export default function AdminLoginPage() {
                   animate={{ opacity: 1, y: 0 }}
                   className="mb-6 flex items-start gap-3 rounded-2xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600 ring-1 ring-red-100"
                 >
-                  <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold">!</span>
+                  <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-red-500 text-white text-[9px] font-bold">!</span>
                   {state.error}
                 </motion.div>
               )}
 
               <form action={formAction} className="space-y-5">
                 <div className="space-y-1.5">
-                  <label htmlFor="email" className="text-[11px] font-semibold uppercase tracking-widest text-slate-500 ml-1">
+                  <label htmlFor="email" className="text-[9.9px] font-semibold uppercase tracking-widest text-slate-500 ml-1">
                     Email Address
                   </label>
                   <div className="relative group">
@@ -121,7 +121,7 @@ export default function AdminLoginPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="password" className="text-[11px] font-semibold uppercase tracking-widest text-slate-500 ml-1">
+                  <label htmlFor="password" className="text-[9.9px] font-semibold uppercase tracking-widest text-slate-500 ml-1">
                     Password
                   </label>
                   <div className="relative group">
@@ -144,7 +144,7 @@ export default function AdminLoginPage() {
                       {showPassword ? <FiEyeOff className="size-5" /> : <FiEye className="size-5" />}
                     </button>
                   </div>
-                  <p className="ml-1 text-[11px] leading-5 text-slate-500">
+                  <p className="ml-1 text-[9.9px] leading-5 text-slate-500">
                     First time here? Leave this blank. We’ll send a code so you can set your password.
                   </p>
                 </div>

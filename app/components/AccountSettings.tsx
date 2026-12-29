@@ -316,7 +316,7 @@ export default function AccountSettings() {
         </div>
         <div className="p-5 space-y-4 max-w-md">
           <div>
-            <label className="text-[11px] font-bold text-slate-600 mb-1.5 block">Current Password</label>
+            <label className="text-[9.9px] font-bold text-slate-600 mb-1.5 block">Current Password</label>
             <input
               type="password"
               value={currentPassword}
@@ -326,7 +326,7 @@ export default function AccountSettings() {
             />
           </div>
           <div>
-            <label className="text-[11px] font-bold text-slate-600 mb-1.5 block">New Password</label>
+            <label className="text-[9.9px] font-bold text-slate-600 mb-1.5 block">New Password</label>
             <input
               type="password"
               value={newPassword}
@@ -336,7 +336,7 @@ export default function AccountSettings() {
             />
           </div>
           <div>
-            <label className="text-[11px] font-bold text-slate-600 mb-1.5 block">Confirm New Password</label>
+            <label className="text-[9.9px] font-bold text-slate-600 mb-1.5 block">Confirm New Password</label>
             <input
               type="password"
               value={confirmPassword}

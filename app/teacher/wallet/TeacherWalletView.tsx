@@ -249,7 +249,7 @@ export default function TeacherWalletView() {
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="mb-5 flex items-center justify-between gap-3">
             <div><h2 className="font-semibold text-slate-900">Transaction history</h2><p className="text-xs text-slate-500">Your wallet activity and payment statuses.</p></div>
-            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-600">{data.transactions.length} shown</span>
+            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[9px] font-semibold text-slate-600">{data.transactions.length} shown</span>
           </div>
           {data.transactions.length === 0 ? (
             <div className="rounded-xl bg-slate-50 px-4 py-10 text-center text-sm text-slate-500">Your wallet transactions will appear here.</div>
@@ -260,18 +260,18 @@ export default function TeacherWalletView() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-slate-900">{transactionLabel(transaction.type)}</p>
-                      <p className="mt-1 text-[11px] text-slate-500">{new Date(transaction.createdAt).toLocaleString()}</p>
+                      <p className="mt-1 text-[9.9px] text-slate-500">{new Date(transaction.createdAt).toLocaleString()}</p>
                     </div>
-                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${statusStyle(transaction.status)}`}>{transaction.status}</span>
+                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-[9px] font-semibold ${statusStyle(transaction.status)}`}>{transaction.status}</span>
                   </div>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs">
                     <span className="text-slate-500">{transaction.type === "TEACHER_WITHDRAWAL" ? "Requested" : "Amount"}: <strong className="text-slate-700">{formatAmount(transaction.amount, currency, decimalPlaces)}</strong></span>
                     {transaction.type === "TEACHER_WITHDRAWAL" && <span className="text-slate-500">Receive: <strong className="text-slate-700">{formatAmount(transaction.netAmount, currency, decimalPlaces)}</strong></span>}
                   </div>
-                  {transaction.type === "TEACHER_WITHDRAWAL" && <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500"><span>Developer commission: {formatAmount(transaction.developerCommissionAmount, currency, decimalPlaces)}</span></div>}
-                  {transaction.pawaPayId && <p className="mt-2 break-all text-[10px] text-slate-400">PawaPay reference: {transaction.pawaPayId}</p>}
-                  {transaction.providerTransactionId && <p className="mt-1 break-all text-[10px] text-slate-400">Provider reference: {transaction.providerTransactionId}</p>}
-                  {transaction.pawaPayStatus && <p className="mt-1 text-[10px] text-slate-400">Payment status: {transaction.pawaPayStatus}</p>}
+                  {transaction.type === "TEACHER_WITHDRAWAL" && <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[9.9px] text-slate-500"><span>Developer commission: {formatAmount(transaction.developerCommissionAmount, currency, decimalPlaces)}</span></div>}
+                  {transaction.pawaPayId && <p className="mt-2 break-all text-[9px] text-slate-400">PawaPay reference: {transaction.pawaPayId}</p>}
+                  {transaction.providerTransactionId && <p className="mt-1 break-all text-[9px] text-slate-400">Provider reference: {transaction.providerTransactionId}</p>}
+                  {transaction.pawaPayStatus && <p className="mt-1 text-[9px] text-slate-400">Payment status: {transaction.pawaPayStatus}</p>}
                   {transaction.failureMessage && <p className="mt-2 text-xs text-rose-600">{transaction.failureMessage}</p>}
                   {transaction.description && <p className="mt-1 text-xs text-slate-500">{transaction.description}</p>}
                 </article>

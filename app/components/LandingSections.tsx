@@ -72,7 +72,7 @@ function FeaturedTutors() {
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E91E63]">
               Meet your next tutor
             </p>
-            <h2 className="mt-2 text-[30px] font-extrabold tracking-[-0.045em] text-[#16121A] sm:text-[38px]">
+            <h2 className="mt-2 text-[27px] font-extrabold tracking-[-0.045em] text-[#16121A] sm:text-[34.2px]">
               Find a tutor who gets you
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -142,7 +142,7 @@ function FeaturedTutors() {
                       />
                     </div>
                   )}
-                  <span className="absolute left-3 top-3 rounded-lg bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[#21121f] shadow">
+                  <span className="absolute left-3 top-3 rounded-lg bg-white/90 px-2.5 py-1 text-[9.9px] font-semibold text-[#21121f] shadow">
                     {selectedTutor.primarySubject || "Tutor"}
                   </span>
                 </div>
@@ -163,7 +163,7 @@ function FeaturedTutors() {
                     {selectedTutor.bio || selectedTutor.headline}
                   </p>
                   <div className="mt-4 rounded-xl bg-[#fff7fa] px-3.5 py-3">
-                    <p className="text-[11px] font-medium text-slate-500">Trial lesson from</p>
+                    <p className="text-[9.9px] font-medium text-slate-500">Trial lesson from</p>
                     <p className="text-xl font-extrabold text-[#21121f]">
                       {`${selectedTutor.currency || "RWF"} ${Math.round(selectedTutor.pricePerLesson || 0).toLocaleString("en-US")}`}
                     </p>
@@ -234,7 +234,7 @@ function HowItWorks() {
               </span>
               <div>
                 <p className="text-sm font-bold text-[#16121A]">Lessons that fit you</p>
-                <p className="text-[11px] text-slate-500">Online or at home</p>
+                <p className="text-[9.9px] text-slate-500">Online or at home</p>
               </div>
             </div>
           </div>
@@ -242,7 +242,7 @@ function HowItWorks() {
 
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E91E63]">How CoachPlus works</p>
-          <h2 className="mt-2 text-[30px] font-extrabold leading-[1.08] tracking-[-0.045em] text-[#16121A] sm:text-[40px]">
+          <h2 className="mt-2 text-[27px] font-extrabold leading-[1.08] tracking-[-0.045em] text-[#16121A] sm:text-[36px]">
             From finding a tutor to your first lesson in minutes.
           </h2>
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -289,7 +289,7 @@ function WhyCoachPlus() {
       <div className="mx-auto grid max-w-[1320px] items-center gap-10 px-5 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E91E63]">Why CoachPlus Academy</p>
-          <h2 className="mt-2 text-[30px] font-extrabold leading-[1.08] tracking-[-0.045em] text-[#16121A] sm:text-[40px]">
+          <h2 className="mt-2 text-[27px] font-extrabold leading-[1.08] tracking-[-0.045em] text-[#16121A] sm:text-[36px]">
             Learning that moves with you, on every device.
           </h2>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600">
@@ -320,9 +320,9 @@ function WhyCoachPlus() {
             />
           </div>
           <div className="absolute left-3 top-5 rounded-2xl bg-white px-4 py-3 shadow-xl">
-            <p className="text-[11px] font-semibold text-slate-500">Progress</p>
+            <p className="text-[9.9px] font-semibold text-slate-500">Progress</p>
             <p className="text-2xl font-extrabold text-[#16121A]">+24%</p>
-            <p className="text-[10px] text-emerald-600">Lesson confidence</p>
+            <p className="text-[9px] text-emerald-600">Lesson confidence</p>
           </div>
         </div>
       </div>
@@ -339,7 +339,7 @@ function ProgramShowcase({ programs }: { programs: Program[] }) {
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E91E63]">Explore programs</p>
-            <h2 className="mt-2 text-[28px] font-extrabold tracking-[-0.04em] text-[#16121A] sm:text-[36px]">
+            <h2 className="mt-2 text-[25.2px] font-extrabold tracking-[-0.04em] text-[#16121A] sm:text-[32.4px]">
               Find support for every learning goal
             </h2>
           </div>
@@ -360,7 +360,7 @@ function ProgramShowcase({ programs }: { programs: Program[] }) {
                   alt={program.title}
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                 />
-                <span className="absolute left-3 top-3 rounded-lg bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#C2185B]">
+                <span className="absolute left-3 top-3 rounded-lg bg-white/95 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-[#C2185B]">
                   {program.level || "Program"}
                 </span>
               </div>
@@ -387,7 +387,7 @@ function FinalCta() {
           <div className="pointer-events-none absolute -right-12 -top-20 size-64 rounded-full bg-white/15 blur-3xl" />
           <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div>
-              <h2 className="max-w-2xl text-[28px] font-extrabold leading-tight tracking-[-0.04em] sm:text-[36px]">
+              <h2 className="max-w-2xl text-[25.2px] font-extrabold leading-tight tracking-[-0.04em] sm:text-[32.4px]">
                 {locale === "fr"
                   ? "Votre progression commence avec le bon tuteur."
                   : "Your progress starts with the right tutor."}

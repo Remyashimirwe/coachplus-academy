@@ -134,7 +134,7 @@ export default function WalletUnlockForm({
           </div>
         )}
 
-        <div className="mt-5 space-y-2 border-t border-slate-100 pt-4 text-[11px] text-slate-500">
+        <div className="mt-5 space-y-2 border-t border-slate-100 pt-4 text-[9.9px] text-slate-500">
           <p className="flex items-start gap-2">
             <FiShield className="mt-0.5 shrink-0 text-slate-400" />
             The wallet locks automatically after 10 minutes. Your passcode is separate from your account password.

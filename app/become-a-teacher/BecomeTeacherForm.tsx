@@ -322,18 +322,18 @@ function UploadField({
                   ) : (
                     <div className="size-20 shrink-0 rounded-xl bg-white border border-slate-100 flex flex-col items-center justify-center gap-1">
                       <FiFileText className="size-6 text-[#E91E63]" />
-                      <span className="text-[8px] font-medium text-slate-400 uppercase">Document</span>
+                      <span className="text-[7.2px] font-medium text-slate-400 uppercase">Document</span>
                     </div>
                   )}
                   <div className="flex-1 min-w-0 pr-6">
                     <p className="text-xs font-semibold text-slate-800 truncate">{file.name}</p>
-                    <p className="text-[10px] text-slate-400 font-medium mt-0.5">{formatFileSize(file.size)}</p>
+                    <p className="text-[9px] text-slate-400 font-medium mt-0.5">{formatFileSize(file.size)}</p>
                     <div className="flex items-center gap-2 mt-1">
                       {file.type.startsWith("image/") && (
                         <button
                           type="button"
                           onClick={() => setLightboxImage({ url, title: file.name })}
-                          className="inline-flex items-center gap-1 text-[10px] font-bold text-[#E91E63] hover:underline"
+                          className="inline-flex items-center gap-1 text-[9px] font-bold text-[#E91E63] hover:underline"
                         >
                           <FiEye className="size-3" /> Open in Big Screen
                         </button>
@@ -701,7 +701,7 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                         </div>
                         <div>
                           <h3 className="text-base md:text-lg font-semibold text-[#0f172a]">{t(locale, "Personal Information")}</h3>
-                          <p className="text-[10px] md:text-xs text-slate-500 font-medium">{t(locale, "Basic details to identify you")}</p>
+                          <p className="text-[9px] md:text-xs text-slate-500 font-medium">{t(locale, "Basic details to identify you")}</p>
                         </div>
                       </div>
                       <div className="grid gap-6">
@@ -767,7 +767,7 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                         </div>
                         <div>
                           <h3 className="text-base md:text-lg font-semibold text-[#0f172a]">{t(locale, "Education")}</h3>
-                          <p className="text-[10px] md:text-xs text-slate-500 font-medium">{t(locale, "Your academic background")}</p>
+                          <p className="text-[9px] md:text-xs text-slate-500 font-medium">{t(locale, "Your academic background")}</p>
                         </div>
                       </div>
                       <div className="grid gap-6 md:grid-cols-2">
@@ -806,7 +806,7 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                         </div>
                         <div>
                           <h3 className="text-base md:text-lg font-semibold text-[#0f172a]">{t(locale, "Teaching Experience")}</h3>
-                          <p className="text-[10px] md:text-xs text-slate-500 font-medium">{t(locale, "Where and what you&apos;ve taught")}</p>
+                          <p className="text-[9px] md:text-xs text-slate-500 font-medium">{t(locale, "Where and what you&apos;ve taught")}</p>
                         </div>
                       </div>
                       <Field icon={<FiClock />} label="Years of Teaching Experience *" htmlFor="experienceYears">
@@ -824,7 +824,7 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                           <label className={`text-xs font-semibold flex items-center gap-2 ${selectionErrors.subjects ? 'text-red-500' : 'text-slate-700'}`}>
                             Programs &amp; Subjects You Can Teach *
                           </label>
-                          {selectionErrors.subjects && <span className="text-[10px] font-medium text-red-500 uppercase">Select at least one</span>}
+                          {selectionErrors.subjects && <span className="text-[9px] font-medium text-red-500 uppercase">Select at least one</span>}
                         </div>
                         <p className="text-xs text-slate-500">
                           Choose a program, then pick up to {MAX_SUBJECTS_PER_PROGRAM} subjects within it. Select a subject to reveal its available topics.
@@ -861,7 +861,7 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                                 {isProgramSelected && (
                                   <div className="px-5 pb-5">
                                     <div className="mb-3 flex items-center justify-between">
-                                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                      <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">
                                         Subjects (max {MAX_SUBJECTS_PER_PROGRAM})
                                       </span>
                                       <span className={`text-xs font-medium ${count >= MAX_SUBJECTS_PER_PROGRAM ? "text-[#E91E63]" : "text-slate-400"}`}>
@@ -895,7 +895,7 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                                             {isSelected && hasTopics && (
                                               <div className="border-t border-slate-100 px-4 py-3">
                                                 <div className="flex items-center justify-between">
-                                                  <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">
+                                                  <span className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest">
                                                     Topics (max {MAX_TOPICS_PER_SUBJECT})
                                                   </span>
                                                   <span className={`text-xs font-medium ${selTopics.length >= MAX_TOPICS_PER_SUBJECT ? "text-[#E91E63]" : "text-slate-400"}`}>
@@ -910,7 +910,7 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                                                         key={t.id}
                                                         type="button"
                                                         onClick={() => toggleProgramTopic(p.id, s.name, t.name)}
-                                                        className={`rounded-lg px-3 py-1.5 text-[11px] font-medium transition-all border ${
+                                                        className={`rounded-lg px-3 py-1.5 text-[9.9px] font-medium transition-all border ${
                                                           isTopicSelected
                                                             ? "bg-[#E91E63] border-[#E91E63] text-white"
                                                             : "bg-white border-slate-200 text-slate-500 hover:border-[#E91E63]/40 hover:text-slate-700"
@@ -957,7 +957,7 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                         </div>
                         <div>
                           <h3 className="text-base md:text-lg font-semibold text-[#0f172a]">{t(locale, "Teaching Skills")}</h3>
-                          <p className="text-[10px] md:text-xs text-slate-500 font-medium">{t(locale, "Your pedagogical approach")}</p>
+                          <p className="text-[9px] md:text-xs text-slate-500 font-medium">{t(locale, "Your pedagogical approach")}</p>
                         </div>
                       </div>
                       <Field icon={<FiActivity />} label="What teaching methods do you use? *" htmlFor="methods">
@@ -995,7 +995,7 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                         </div>
                         <div>
                           <h3 className="text-base md:text-lg font-semibold text-[#0f172a]">{t(locale, "Availability")}</h3>
-                          <p className="text-[10px] md:text-xs text-slate-500 font-medium">{t(locale, "When can you start teaching?")}</p>
+                          <p className="text-[9px] md:text-xs text-slate-500 font-medium">{t(locale, "When can you start teaching?")}</p>
                         </div>
                       </div>
                       <Field icon={<FiBriefcase />} label="Employment Type *" htmlFor="employmentType">
@@ -1012,7 +1012,7 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                           <label className={`text-xs font-semibold flex items-center gap-2 ${selectionErrors.days || selectionErrors.dayTimes ? 'text-red-500' : 'text-slate-700'}`}>
                             Available Days &amp; Time *
                           </label>
-                          {(selectionErrors.days || selectionErrors.dayTimes) && <span className="text-[10px] font-medium text-red-500 uppercase">Select days and set times</span>}
+                          {(selectionErrors.days || selectionErrors.dayTimes) && <span className="text-[9px] font-medium text-red-500 uppercase">Select days and set times</span>}
                         </div>
                         <p className="text-xs text-slate-500">
                           Pick the days you are available, then choose your working hours (from - to) for each selected day.
@@ -1057,7 +1057,7 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                                   />
                                 </div>
                                 {selectionErrors.dayTimes && (!dayTimes[d]?.from || !dayTimes[d]?.to) && (
-                                  <p className="mt-2 text-[10px] font-medium text-red-500">Set a from and to time for {d}</p>
+                                  <p className="mt-2 text-[9px] font-medium text-red-500">Set a from and to time for {d}</p>
                                 )}
                               </div>
                             ))}
@@ -1078,7 +1078,7 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                         </div>
                         <div>
                           <h3 className="text-base md:text-lg font-semibold text-[#0f172a]">{t(locale, "Final Questions")}</h3>
-                          <p className="text-[10px] md:text-xs text-slate-500 font-medium">{t(locale, "Tell us a bit more about your motivation")}</p>
+                          <p className="text-[9px] md:text-xs text-slate-500 font-medium">{t(locale, "Tell us a bit more about your motivation")}</p>
                         </div>
                       </div>
                       <Field label="Why do you want to teach at our institution? *" htmlFor="whyTeach" icon={<FiTarget />}>
@@ -1100,7 +1100,7 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                         </div>
                         <div>
                           <h3 className="text-base md:text-lg font-semibold text-[#0f172a]">{t(locale, "Application Documents")}</h3>
-                          <p className="text-[10px] md:text-xs text-slate-500 font-medium">{t(locale, "Supporting files for your application")}</p>
+                          <p className="text-[9px] md:text-xs text-slate-500 font-medium">{t(locale, "Supporting files for your application")}</p>
                         </div>
                       </div>
                       <div className="grid gap-6 md:grid-cols-2">
@@ -1114,7 +1114,7 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                       <div className="grid gap-6 md:grid-cols-2">
                         <div>
                           <UploadField icon={<FiAward />} label="Diploma Upload *" htmlFor="academicCert" name="academicCert" required multiple accept={IMAGE_OR_DOCUMENT_ACCEPT} files={diplomaFiles} onChange={setDiplomaFiles} />
-                          <p className="mt-1 text-[11px] text-slate-500 font-medium leading-relaxed">
+                          <p className="mt-1 text-[9.9px] text-slate-500 font-medium leading-relaxed">
                             Upload your diploma / degree certificate. Supported qualifications:
                             <br /><span className="text-slate-700 font-semibold">1. Bachelor of Education (B.Ed.)</span> (e.g. B.Ed. in Mathematics)
                             <br /><span className="text-slate-700 font-semibold">2. Bachelor of Science (BSc)</span> (e.g. BSc in Physics)
@@ -1145,7 +1145,7 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                         </div>
                         <div>
                           <h3 className="text-base md:text-lg font-semibold text-[#0f172a] hover:text-[#E91E63] transition-colors">{t(locale, "Read about the Terms and Agreement carefully")}</h3>
-                          <p className="text-[10px] md:text-xs text-slate-500 font-medium hover:text-[#E91E63]/70 transition-colors">{t(locale, "Please review our partnership policies")}</p>
+                          <p className="text-[9px] md:text-xs text-slate-500 font-medium hover:text-[#E91E63]/70 transition-colors">{t(locale, "Please review our partnership policies")}</p>
                         </div>
                       </button>
                     </div>

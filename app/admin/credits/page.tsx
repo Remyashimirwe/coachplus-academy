@@ -138,13 +138,13 @@ export default function AdminCreditsPage() {
                   <p className="text-sm font-semibold text-slate-900">
                     {account.studentName} · {account.balance} credits
                   </p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
+                  <p className="text-[9.9px] text-slate-500 mt-0.5">
                     {account.studentEmail} · Tutor: {account.teacherName || "—"} · Scope: {account.scope}
                   </p>
                 </div>
                 <button
                   onClick={() => { setAdjusting(account); setDelta(""); setReason(""); }}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[9.9px] font-semibold text-slate-700 hover:bg-slate-50"
                 >
                   Adjust credits
                 </button>
@@ -152,7 +152,7 @@ export default function AdminCreditsPage() {
               {account.recentTransactions.length > 0 && (
                 <div className="mt-2 space-y-1">
                   {account.recentTransactions.map((txn) => (
-                    <p key={txn.id} className="text-[11px] text-slate-500">
+                    <p key={txn.id} className="text-[9.9px] text-slate-500">
                       {txn.amount > 0 ? "+" : ""}{txn.amount} · {txn.type} · {txn.description || txn.reference} · {new Date(txn.createdAt).toLocaleString()}
                     </p>
                   ))}
@@ -172,11 +172,11 @@ export default function AdminCreditsPage() {
               <p className="text-xs text-slate-500 mt-1">{adjusting.studentName} · current balance {adjusting.balance} · {adjusting.scope}</p>
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600 mb-1">Change in credits (e.g. 1 or -1)</label>
+              <label className="block text-[9.9px] font-semibold text-slate-600 mb-1">Change in credits (e.g. 1 or -1)</label>
               <input value={delta} onChange={(e) => setDelta(e.target.value)} inputMode="numeric" className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" placeholder="1" />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600 mb-1">Reason (required, audited)</label>
+              <label className="block text-[9.9px] font-semibold text-slate-600 mb-1">Reason (required, audited)</label>
               <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" placeholder="Why is this adjustment needed?" />
             </div>
             <div className="flex gap-2 justify-end">
@@ -195,7 +195,7 @@ export default function AdminCreditsPage() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-      <p className="text-[11px] font-semibold text-slate-500">{label}</p>
+      <p className="text-[9.9px] font-semibold text-slate-500">{label}</p>
       <p className="text-base font-bold text-slate-900 mt-1">{value}</p>
     </div>
   );

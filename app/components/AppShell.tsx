@@ -110,7 +110,7 @@ export default function AppShell({
       <div className="flex h-[72px] items-center justify-between border-b border-slate-100 px-5">
         <Link href="/" className="flex items-center gap-2.5">
           <img src="/logo.png" alt="CoachPlus Academy" className="size-9 object-contain" />
-          <span className="text-[17px] font-bold tracking-[-0.04em] text-[#16121A]">
+          <span className="text-[15.3px] font-bold tracking-[-0.04em] text-[#16121A]">
             CoachPlus <span className="text-[#E91E63]">Academy</span>
           </span>
         </Link>
@@ -125,14 +125,14 @@ export default function AppShell({
       </div>
 
       <div className="border-b border-slate-100 px-5 py-4">
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+        <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">
           {workspaceLabel}
         </p>
         <div className="mt-3 flex items-center gap-3 rounded-2xl bg-[#fff7fa] p-3">
           <Avatar user={user} className="size-10" />
           <div className="min-w-0">
             <p className="truncate text-sm font-bold text-[#16121A]">{user.name}</p>
-            <p className="truncate text-[11px] text-slate-500">{user.email}</p>
+            <p className="truncate text-[9.9px] text-slate-500">{user.email}</p>
           </div>
         </div>
       </div>
@@ -140,7 +140,7 @@ export default function AppShell({
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
         {groups.map(([section, items]) => (
           <div key={section}>
-            <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">
+            <p className="px-3 pb-1.5 text-[9px] font-bold uppercase tracking-[0.15em] text-slate-400">
               {section}
             </p>
             <div className="space-y-1">
@@ -223,7 +223,7 @@ export default function AppShell({
                 <h1 className="truncate text-base font-bold text-[#16121A]">
                   {activeItem?.label || workspaceLabel}
                 </h1>
-                <p className="truncate text-[11px] text-slate-400">
+                <p className="truncate text-[9.9px] text-slate-400">
                   CoachPlus Academy · {workspaceLabel}
                 </p>
               </div>
@@ -234,7 +234,7 @@ export default function AppShell({
                 <p className="max-w-[160px] truncate text-xs font-bold text-[#16121A]">
                   {user.name}
                 </p>
-                <p className="text-[10px] uppercase tracking-wide text-slate-400">
+                <p className="text-[9px] uppercase tracking-wide text-slate-400">
                   {user.role}
                 </p>
               </div>
@@ -256,7 +256,7 @@ export default function AppShell({
               <Link
                 key={item.id}
                 href={item.href}
-                className={`flex min-w-[58px] flex-col items-center gap-1 rounded-xl px-2 py-1.5 text-[10px] font-semibold ${
+                className={`flex min-w-[58px] flex-col items-center gap-1 rounded-xl px-2 py-1.5 text-[9px] font-semibold ${
                   active ? "text-[#C2185B]" : "text-slate-500"
                 }`}
               >

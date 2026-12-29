@@ -44,12 +44,12 @@ export default function ProviderSelector({ label, providers, value, onChange }: 
               onClick={() => onChange(provider.code)}
               className={`flex min-w-0 items-center gap-3 rounded-xl border p-3 text-left transition ${selected ? "border-[#E91E63] bg-pink-50 ring-2 ring-pink-100" : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"}`}
             >
-              <span aria-hidden="true" className={`flex size-11 shrink-0 items-center justify-center rounded-lg px-1 text-[10px] font-extrabold tracking-tight ${mark.style}`}>
+              <span aria-hidden="true" className={`flex size-11 shrink-0 items-center justify-center rounded-lg px-1 text-[9px] font-extrabold tracking-tight ${mark.style}`}>
                 {mark.src ? <Image src={mark.src} alt="" width={mark.width!} height={mark.height!} unoptimized className="max-h-10 max-w-10 object-contain" /> : mark.label}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-xs font-semibold text-slate-900">{provider.name}</span>
-                <span className="mt-0.5 block text-[10px] text-slate-500">{selected ? "Selected" : "Select provider"}</span>
+                <span className="mt-0.5 block text-[9px] text-slate-500">{selected ? "Selected" : "Select provider"}</span>
               </span>
               <span aria-hidden="true" className={`flex size-5 shrink-0 items-center justify-center rounded-full border ${selected ? "border-[#E91E63] bg-[#E91E63] text-white" : "border-slate-300 text-transparent"}`}>
                 <FiCheck className="size-3" />

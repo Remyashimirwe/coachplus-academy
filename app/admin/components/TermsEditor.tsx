@@ -17,7 +17,7 @@ import {
 } from "@/app/lib/teacherTerms";
 
 const inputClass =
-  "w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-[13px] text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-[#E91E63] focus:ring-2 focus:ring-[#E91E63]/10";
+  "w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-[11.7px] text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-[#E91E63] focus:ring-2 focus:ring-[#E91E63]/10";
 
 function Field({
   label,
@@ -30,11 +30,11 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+      <span className="mb-1.5 block text-[9.9px] font-semibold uppercase tracking-wide text-slate-500">
         {label}
       </span>
       {children}
-      {hint && <span className="mt-1 block text-[11px] text-slate-400">{hint}</span>}
+      {hint && <span className="mt-1 block text-[9.9px] text-slate-400">{hint}</span>}
     </label>
   );
 }
@@ -137,7 +137,7 @@ export default function TermsEditor({
         <button
           onClick={handleSave}
           disabled={saving}
-          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#E91E63] px-5 py-3 text-[13px] font-semibold text-white shadow-lg shadow-rose-200 transition-all hover:bg-[#c2185b] disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#E91E63] px-5 py-3 text-[11.7px] font-semibold text-white shadow-lg shadow-rose-200 transition-all hover:bg-[#c2185b] disabled:cursor-not-allowed disabled:opacity-60"
         >
           <FiSave className="size-4" />
           {saving ? "Saving..." : "Save agreement"}
@@ -145,13 +145,13 @@ export default function TermsEditor({
       </div>
 
       {saved && (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-[12px] font-medium text-emerald-700">
+        <div className="flex items-center gap-2 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-[10.8px] font-medium text-emerald-700">
           <FiCheckCircle className="size-4 shrink-0" />
           Agreement saved. The website and mobile app will show the new content.
         </div>
       )}
       {error && (
-        <div className="flex items-start gap-2 rounded-2xl border border-rose-100 bg-rose-50 px-4 py-3 text-[12px] font-medium text-rose-700">
+        <div className="flex items-start gap-2 rounded-2xl border border-rose-100 bg-rose-50 px-4 py-3 text-[10.8px] font-medium text-rose-700">
           <FiAlertCircle className="mt-0.5 size-4 shrink-0" />
           {error}
         </div>
@@ -198,13 +198,13 @@ export default function TermsEditor({
         <div className="mb-5 flex items-center justify-between gap-4">
           <div>
             <h2 className="text-base font-semibold text-slate-900">Sections</h2>
-            <p className="mt-1 text-[12px] text-slate-500">
+            <p className="mt-1 text-[10.8px] text-slate-500">
               Each point is shown as a bullet. Keep one point per line.
             </p>
           </div>
           <button
             onClick={addSection}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#E91E63]/20 bg-[#E91E63]/5 px-3 py-2 text-[12px] font-semibold text-[#E91E63] transition-colors hover:bg-[#E91E63]/10"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#E91E63]/20 bg-[#E91E63]/5 px-3 py-2 text-[10.8px] font-semibold text-[#E91E63] transition-colors hover:bg-[#E91E63]/10"
           >
             <FiPlus className="size-4" /> Add section
           </button>
@@ -217,13 +217,13 @@ export default function TermsEditor({
               className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5"
             >
               <div className="mb-3 flex items-center justify-between gap-3">
-                <span className="inline-flex size-8 items-center justify-center rounded-xl bg-[#E91E63]/10 text-[12px] font-bold text-[#E91E63]">
+                <span className="inline-flex size-8 items-center justify-center rounded-xl bg-[#E91E63]/10 text-[10.8px] font-bold text-[#E91E63]">
                   {sectionIndex + 1}
                 </span>
                 <button
                   onClick={() => removeSection(sectionIndex)}
                   disabled={terms.sections.length <= 1}
-                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[9.9px] font-semibold text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <FiTrash2 className="size-3.5" /> Remove
                 </button>
@@ -257,14 +257,14 @@ export default function TermsEditor({
                 </Field>
                 <button
                   onClick={() => addPoint(sectionIndex)}
-                  className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#E91E63] hover:text-[#7B1FA2]"
+                  className="mt-2 inline-flex items-center gap-1 text-[9.9px] font-semibold text-[#E91E63] hover:text-[#7B1FA2]"
                 >
                   <FiPlus className="size-3.5" /> Add point
                 </button>
                 {section.points.length > 1 && (
                   <button
                     onClick={() => removePoint(sectionIndex, section.points.length - 1)}
-                    className="ml-4 mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 hover:text-rose-600"
+                    className="ml-4 mt-2 inline-flex items-center gap-1 text-[9.9px] font-semibold text-slate-400 hover:text-rose-600"
                   >
                     <FiTrash2 className="size-3.5" /> Remove last point
                   </button>
@@ -305,7 +305,7 @@ export default function TermsEditor({
         <button
           onClick={handleSave}
           disabled={saving}
-          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0f172a] px-6 py-3.5 text-[13px] font-semibold text-white shadow-lg shadow-slate-200 transition-all hover:bg-[#E91E63] disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0f172a] px-6 py-3.5 text-[11.7px] font-semibold text-white shadow-lg shadow-slate-200 transition-all hover:bg-[#E91E63] disabled:cursor-not-allowed disabled:opacity-60"
         >
           <FiSave className="size-4" />
           {saving ? "Saving..." : "Save agreement"}

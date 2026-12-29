@@ -29,10 +29,29 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    font-size: 90%;
+  }
+
+  body {
+    font-weight: 400;
   }
 
   a {
     @apply no-underline relative transition-colors duration-300;
+  }
+
+  /* Keep the site compact and reduce heavy typography across every page. */
+  [class*="font-black"],
+  [class*="font-extrabold"] {
+    font-weight: 600 !important;
+  }
+
+  [class*="font-bold"] {
+    font-weight: 600 !important;
+  }
+
+  [class*="font-semibold"] {
+    font-weight: 500 !important;
   }
 }
 

@@ -87,7 +87,7 @@ export default function AdminBookingsPage() {
 
       <div className="flex flex-wrap gap-2">
         {statuses.map((s) => (
-          <button key={s} onClick={() => setFilter(s)} className={`rounded-xl px-4 py-2 text-[11px] font-semibold capitalize ${filter === s ? "bg-slate-900 text-white" : "bg-white border border-slate-200 text-slate-600"}`}>
+          <button key={s} onClick={() => setFilter(s)} className={`rounded-xl px-4 py-2 text-[9.9px] font-semibold capitalize ${filter === s ? "bg-slate-900 text-white" : "bg-white border border-slate-200 text-slate-600"}`}>
             {s}
           </button>
         ))}
@@ -112,25 +112,25 @@ export default function AdminBookingsPage() {
                   <p className="text-sm font-semibold text-slate-900">
                     Lesson #{row.id} · {row.subject} · {row.lessonType}
                   </p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
+                  <p className="text-[9.9px] text-slate-500 mt-0.5">
                     {row.studentName} with {row.teacherName} · {new Date(row.scheduledAt).toLocaleString()} · {row.durationMinutes} min · {row.deliveryMode}
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
+                  <p className="text-[9.9px] text-slate-400 mt-0.5">
                     Price: {row.currency} {row.price} · Payment: {row.paymentStatus || "no card payment (credit/unpaid)"}
                   </p>
                 </div>
-                <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${row.status === "confirmed" ? "bg-emerald-100 text-emerald-700" : row.status === "pending" ? "bg-amber-100 text-amber-700" : row.status === "completed" ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-slate-600"}`}>
+                <span className={`rounded-full px-2.5 py-1 text-[9px] font-semibold ${row.status === "confirmed" ? "bg-emerald-100 text-emerald-700" : row.status === "pending" ? "bg-amber-100 text-amber-700" : row.status === "completed" ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-slate-600"}`}>
                   {row.status}
                 </span>
               </div>
               {(row.status === "confirmed" || row.status === "pending") && (
                 <div className="mt-3 flex flex-wrap gap-2">
                   {row.status === "confirmed" && (
-                    <button disabled={busy === row.id} onClick={() => setStatus(row, "completed")} className="rounded-xl bg-emerald-500 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-600 disabled:opacity-50">
+                    <button disabled={busy === row.id} onClick={() => setStatus(row, "completed")} className="rounded-xl bg-emerald-500 px-3 py-1.5 text-[9.9px] font-semibold text-white hover:bg-emerald-600 disabled:opacity-50">
                       Mark complete
                     </button>
                   )}
-                  <button disabled={busy === row.id} onClick={() => setStatus(row, "cancelled")} className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-[11px] font-semibold text-rose-700 disabled:opacity-50">
+                  <button disabled={busy === row.id} onClick={() => setStatus(row, "cancelled")} className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-[9.9px] font-semibold text-rose-700 disabled:opacity-50">
                     Cancel lesson
                   </button>
                 </div>

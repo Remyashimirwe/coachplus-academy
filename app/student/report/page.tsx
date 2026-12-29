@@ -174,19 +174,19 @@ export default function ReportTeacherPage() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="text-sm font-bold text-slate-900">{r.category}</p>
-                      <p className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
+                      <p className="text-[9.9px] text-slate-400 flex items-center gap-1 mt-0.5">
                         <FiClock className="size-3" /> {new Date(r.createdAt).toLocaleDateString()}
                         {r.teacher ? ` • about ${r.teacher.user.name}` : ""}
                       </p>
                     </div>
-                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-black uppercase ${STATUS_STYLES[r.status] || "bg-slate-100 text-slate-500"}`}>
+                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-[9px] font-black uppercase ${STATUS_STYLES[r.status] || "bg-slate-100 text-slate-500"}`}>
                       {r.status}
                     </span>
                   </div>
                   <p className="text-sm text-slate-600 whitespace-pre-wrap">{r.message}</p>
                   {r.adminReply && (
                     <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 mt-2">
-                      <p className="text-[10px] font-black text-slate-400 uppercase mb-1">Admin Response</p>
+                      <p className="text-[9px] font-black text-slate-400 uppercase mb-1">Admin Response</p>
                       <p className="text-xs text-slate-600 whitespace-pre-wrap">{r.adminReply}</p>
                     </div>
                   )}

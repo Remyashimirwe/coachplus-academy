@@ -462,7 +462,7 @@ export default function TeacherTeachingProfileSettings() {
                 </p>
               </div>
               {introVideoUrl && (
-                <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[9.9px] font-semibold text-emerald-700">
                   Ready
                 </span>
               )}

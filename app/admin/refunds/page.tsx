@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -251,7 +251,7 @@ export default function AdminRefundsPage() {
         ].map((item) => (
           <div key={item.label} className={`rounded-2xl border p-4 shadow-sm ${item.tone}`}>
             <p className="text-base font-bold">{item.value}</p>
-            <p className="text-[11px] font-semibold opacity-80 mt-0.5">{item.label}</p>
+            <p className="text-[9.9px] font-semibold opacity-80 mt-0.5">{item.label}</p>
           </div>
         ))}
       </div>
@@ -261,7 +261,7 @@ export default function AdminRefundsPage() {
           <button
             key={value}
             onClick={() => setFilter(value)}
-            className={`rounded-xl px-4 py-2 text-[11px] font-semibold capitalize transition-all ${
+            className={`rounded-xl px-4 py-2 text-[9.9px] font-semibold capitalize transition-all ${
               filter === value
                 ? "bg-slate-900 text-white"
                 : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300"
@@ -295,30 +295,30 @@ export default function AdminRefundsPage() {
                   <p className="text-sm font-semibold text-slate-900">
                     Refund #{refund.id} Â· {formatAmount(refund.amount, refund.currency)}
                   </p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
+                  <p className="text-[9.9px] text-slate-500 mt-0.5">
                     {refund.student ? `${refund.student.name} (${refund.student.email})` : `Student #${refund.studentId}`}
                     {" Â· "}Lesson #{refund.bookingId}
                     {refund.booking ? ` Â· ${refund.booking.subject} (${refund.booking.status})` : ""}
                   </p>
                 </div>
-                <span className={`rounded-full border px-3 py-1 text-[10px] font-semibold ${STATUS_STYLES[refund.status] || "bg-slate-100 text-slate-600 border-slate-200"}`}>
+                <span className={`rounded-full border px-3 py-1 text-[9px] font-semibold ${STATUS_STYLES[refund.status] || "bg-slate-100 text-slate-600 border-slate-200"}`}>
                   {statusLabel(refund.status, refund.statusLabel)}
                 </span>
               </div>
 
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl bg-slate-50 border border-slate-100 p-3">
-                  <p className="text-[10px] font-semibold text-slate-400 uppercase mb-1">Student reason</p>
-                  <p className="text-[12.5px] text-slate-700 whitespace-pre-wrap">{refund.reason}</p>
+                  <p className="text-[9px] font-semibold text-slate-400 uppercase mb-1">Student reason</p>
+                  <p className="text-[11.3px] text-slate-700 whitespace-pre-wrap">{refund.reason}</p>
                   {refund.decisionNote && (
-                    <p className="mt-2 text-[11.5px] text-slate-600"><strong>Reviewer note:</strong> {refund.decisionNote}</p>
+                    <p className="mt-2 text-[10.4px] text-slate-600"><strong>Reviewer note:</strong> {refund.decisionNote}</p>
                   )}
                   {refund.failureMessage && (
-                    <p className="mt-2 text-[11.5px] text-rose-600"><strong>Failure:</strong> {refund.failureMessage}</p>
+                    <p className="mt-2 text-[10.4px] text-rose-600"><strong>Failure:</strong> {refund.failureMessage}</p>
                   )}
                 </div>
-                <div className="rounded-2xl bg-slate-50 border border-slate-100 p-3 text-[11.5px] text-slate-600 space-y-1">
-                  <p className="text-[10px] font-semibold text-slate-400 uppercase">Provider references</p>
+                <div className="rounded-2xl bg-slate-50 border border-slate-100 p-3 text-[10.4px] text-slate-600 space-y-1">
+                  <p className="text-[9px] font-semibold text-slate-400 uppercase">Provider references</p>
                   <p>Original payment: <span className="font-mono text-slate-800">{refund.payment?.pawaPayId || "â€”"}</span></p>
                   <p>Refund ID: <span className="font-mono text-slate-800">{refund.pawaRefundId || "â€”"}</span></p>
                   <p>Provider transaction: <span className="font-mono text-slate-800">{refund.providerTransactionId || "â€”"}</span></p>
@@ -331,10 +331,10 @@ export default function AdminRefundsPage() {
 
               {(refund.events?.length ?? 0) > 0 && (
                 <div className="mt-3">
-                  <p className="text-[10px] font-semibold text-slate-400 uppercase mb-1.5">Audit history (immutable)</p>
+                  <p className="text-[9px] font-semibold text-slate-400 uppercase mb-1.5">Audit history (immutable)</p>
                   <div className="space-y-1.5">
                     {refund.events?.map((event) => (
-                      <div key={event.id} className="flex flex-wrap items-baseline gap-2 text-[11.5px]">
+                      <div key={event.id} className="flex flex-wrap items-baseline gap-2 text-[10.4px]">
                         <FiClock className="text-slate-300 size-3" />
                         <span className="font-semibold text-slate-700">{eventLabel(event.action)}</span>
                         {event.detail && <span className="text-slate-500 break-words">{event.detail}</span>}
@@ -374,7 +374,7 @@ export default function AdminRefundsPage() {
               )}
 
               {refund.status === "approved" && (
-                <p className="mt-3 text-[11.5px] text-sky-700 bg-sky-50 border border-sky-100 rounded-xl px-3 py-2">
+                <p className="mt-3 text-[10.4px] text-sky-700 bg-sky-50 border border-sky-100 rounded-xl px-3 py-2">
                   Approved, but not yet paid. {executionEnabled
                     ? "No provider refund has been started for this request."
                     : "PawaPay refund execution is disabled, so nothing has been sent."}
@@ -395,7 +395,7 @@ export default function AdminRefundsPage() {
               )}
 
               {refund.status === "completed" && (
-                <p className="mt-3 text-[11.5px] text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2 inline-flex items-center gap-2">
+                <p className="mt-3 text-[10.4px] text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2 inline-flex items-center gap-2">
                   <FiRotateCcw className="size-3.5" /> PawaPay confirmed the refund was sent to the student.
                 </p>
               )}

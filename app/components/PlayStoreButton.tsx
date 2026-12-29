@@ -33,7 +33,7 @@ export default function PlayStoreButton({
     >
       <FaGooglePlay className={`size-6 ${iconColor}`} />
       <span className="flex flex-col items-start leading-tight">
-        <span className="text-[10px] font-medium uppercase tracking-wider opacity-70">
+        <span className="text-[9px] font-medium uppercase tracking-wider opacity-70">
           Get it on
         </span>
         <span className="text-base font-bold">Google Play</span>

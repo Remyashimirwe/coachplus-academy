@@ -139,17 +139,17 @@ export default function BulkEmailModal({
                 <aside className="overflow-hidden rounded-xl border border-slate-200">
                   <div className="border-b border-slate-100 bg-slate-50 px-3.5 py-2.5">
                     <h3 className="text-xs font-semibold text-slate-700">Failed emails ({result.failedRecipients.length})</h3>
-                    <p className="mt-0.5 text-[10px] text-slate-500">Resend one person or retry the full list.</p>
+                    <p className="mt-0.5 text-[9px] text-slate-500">Resend one person or retry the full list.</p>
                   </div>
                   <div className="max-h-[60vh] divide-y divide-slate-100 overflow-y-auto">
                     {result.failedRecipients.map((recipient) => (
                       <div key={recipient.id} className="flex items-start gap-3 px-3.5 py-3">
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-xs font-semibold text-slate-700">{recipient.name || "Applicant"}</p>
-                          <p className="truncate text-[10px] text-slate-500">{recipient.email || "No email address"}</p>
-                          <p className="mt-1 break-words text-[10px] text-rose-600">{recipient.reason}</p>
+                          <p className="truncate text-[9px] text-slate-500">{recipient.email || "No email address"}</p>
+                          <p className="mt-1 break-words text-[9px] text-rose-600">{recipient.reason}</p>
                         </div>
-                        <button type="button" onClick={() => handleRetryRecipient(recipient.id)} disabled={sending} className="shrink-0 rounded-lg border border-[#E91E63]/25 px-2.5 py-1.5 text-[10px] font-semibold text-[#E91E63] hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50">
+                        <button type="button" onClick={() => handleRetryRecipient(recipient.id)} disabled={sending} className="shrink-0 rounded-lg border border-[#E91E63]/25 px-2.5 py-1.5 text-[9px] font-semibold text-[#E91E63] hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50">
                           {sending && retryingIds.includes(recipient.id) ? "Sending..." : "Resend"}
                         </button>
                       </div>
@@ -165,9 +165,9 @@ export default function BulkEmailModal({
               <div className="mb-2 flex items-center justify-between gap-3">
                 <p className="text-xs font-semibold text-slate-700">Recipients <span className="font-medium text-slate-400">({selectedIds.length} selected)</span></p>
                 <div className="flex gap-3">
-                  <button type="button" onClick={() => setSelectedIds(matchingRecipients.map((recipient) => recipient.id))} disabled={!matchingRecipients.length || sending} className="text-[11px] font-semibold text-[#E91E63] hover:underline disabled:text-slate-400">Only shown</button>
-                  <button type="button" onClick={() => selectMatchingRecipients(true)} disabled={!matchingRecipients.length || sending} className="text-[11px] font-semibold text-[#E91E63] hover:underline disabled:text-slate-400">Select shown</button>
-                  <button type="button" onClick={() => selectMatchingRecipients(false)} disabled={!matchingRecipients.length || sending} className="text-[11px] font-semibold text-slate-500 hover:underline disabled:text-slate-300">Clear shown</button>
+                  <button type="button" onClick={() => setSelectedIds(matchingRecipients.map((recipient) => recipient.id))} disabled={!matchingRecipients.length || sending} className="text-[9.9px] font-semibold text-[#E91E63] hover:underline disabled:text-slate-400">Only shown</button>
+                  <button type="button" onClick={() => selectMatchingRecipients(true)} disabled={!matchingRecipients.length || sending} className="text-[9.9px] font-semibold text-[#E91E63] hover:underline disabled:text-slate-400">Select shown</button>
+                  <button type="button" onClick={() => selectMatchingRecipients(false)} disabled={!matchingRecipients.length || sending} className="text-[9.9px] font-semibold text-slate-500 hover:underline disabled:text-slate-300">Clear shown</button>
                 </div>
               </div>
               <label className="relative block">
@@ -193,7 +193,7 @@ export default function BulkEmailModal({
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-xs font-semibold text-slate-700">{recipient.name || "Applicant"}</span>
-                      <span className="block truncate text-[10px] text-slate-400">{recipient.email}</span>
+                      <span className="block truncate text-[9px] text-slate-400">{recipient.email}</span>
                     </span>
                     {selectedIdSet.has(recipient.id) && <FiCheck className="size-3.5 shrink-0 text-emerald-600" />}
                   </label>
@@ -212,7 +212,7 @@ export default function BulkEmailModal({
             </label>
             {error && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">{error}</p>}
             <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-[11px] text-slate-400">Recipients will not see one another’s email addresses.</p>
+              <p className="text-[9.9px] text-slate-400">Recipients will not see one another’s email addresses.</p>
               <div className="flex justify-end gap-2">
                 <button type="button" onClick={onClose} disabled={sending} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50">Cancel</button>
                 <button type="submit" disabled={sending || selectedIds.length === 0} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#E91E63] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#d31655] disabled:cursor-not-allowed disabled:opacity-60">

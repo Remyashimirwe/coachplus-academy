@@ -347,7 +347,7 @@ export default function WalletSecurityPanel({
           </div>
 
           {state.configured && (
-            <label className="flex cursor-pointer items-start gap-2 rounded-xl bg-slate-50 p-3 text-[11px] text-slate-600">
+            <label className="flex cursor-pointer items-start gap-2 rounded-xl bg-slate-50 p-3 text-[9.9px] text-slate-600">
               <input type="checkbox" checked={resetMode} onChange={(event) => setResetMode(event.target.checked)} className="mt-0.5 accent-[#E91E63]" />
               <span>I forgot my current passcode — reset it using my account password. This signs out active wallet unlocks.</span>
             </label>
@@ -356,7 +356,7 @@ export default function WalletSecurityPanel({
           <button type="submit" disabled={busy === "passcode"} className="w-full rounded-xl bg-[#E91E63] px-4 py-3 text-sm font-semibold text-white hover:bg-[#d81b60] disabled:opacity-50">
             {busy === "passcode" ? "Saving…" : state.configured ? "Save new passcode" : "Create passcode"}
           </button>
-          <p className="text-[11px] leading-relaxed text-slate-500">The passcode is stored only as a salted hash. We cannot show it back to you.</p>
+          <p className="text-[9.9px] leading-relaxed text-slate-500">The passcode is stored only as a salted hash. We cannot show it back to you.</p>
         </form>
         )}
 
@@ -432,7 +432,7 @@ export default function WalletSecurityPanel({
                   </button>
                 )}
               </div>
-              <p className="text-[11px] leading-relaxed text-slate-500">Use at least 8 characters with a letter and a number. Changing it locks the wallet until you unlock again.</p>
+              <p className="text-[9.9px] leading-relaxed text-slate-500">Use at least 8 characters with a letter and a number. Changing it locks the wallet until you unlock again.</p>
             </>
           )}
         </form>
@@ -452,9 +452,9 @@ export default function WalletSecurityPanel({
               <li key={event.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs">
                 <div>
                   <p className="font-semibold text-slate-800">{walletSecurityEventLabels[event.action] || event.action}</p>
-                  {event.detail && <p className="mt-0.5 text-[11px] text-slate-500">{event.detail}</p>}
+                  {event.detail && <p className="mt-0.5 text-[9.9px] text-slate-500">{event.detail}</p>}
                 </div>
-                <time className="text-[10px] text-slate-400">{new Date(event.createdAt).toLocaleString()}</time>
+                <time className="text-[9px] text-slate-400">{new Date(event.createdAt).toLocaleString()}</time>
               </li>
             ))}
           </ul>

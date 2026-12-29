@@ -223,7 +223,7 @@ export default function StudentSettingsPage() {
                         }`}
                       >
                         <p className="text-sm font-bold text-slate-900">{option.label}</p>
-                        <p className="mt-1 text-[11px] text-slate-500">{option.hint}</p>
+                        <p className="mt-1 text-[9.9px] text-slate-500">{option.hint}</p>
                       </button>
                     );
                   })}

@@ -276,19 +276,19 @@ export default function ApplicationStatusLookup() {
 
           {result.status === "documents_needed" && result.missingDocument && (
             <div className="mt-5 rounded-2xl border border-orange-200 bg-orange-50/70 p-4 sm:p-5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-orange-600">
+              <p className="text-[9.9px] font-bold uppercase tracking-[0.16em] text-orange-600">
                 Document needed
               </p>
               <dl className="mt-3 space-y-2 text-sm">
                 <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                  <dt className="text-[9.9px] font-semibold uppercase tracking-wide text-slate-400">
                     Document
                   </dt>
                   <dd className="font-semibold text-slate-800">{result.missingDocument}</dd>
                 </div>
                 {result.missingDocumentReason && (
                   <div>
-                    <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                    <dt className="text-[9.9px] font-semibold uppercase tracking-wide text-slate-400">
                       Reason
                     </dt>
                     <dd className="text-slate-700">{result.missingDocumentReason}</dd>
@@ -311,7 +311,7 @@ export default function ApplicationStatusLookup() {
 
           {result.documentsReuploadedAt && (
             <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 sm:p-5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-600">
+              <p className="text-[9.9px] font-bold uppercase tracking-[0.16em] text-emerald-600">
                 Documents Re-uploaded
               </p>
               <p className="mt-2 text-sm text-slate-700">
@@ -323,12 +323,12 @@ export default function ApplicationStatusLookup() {
 
           {result.status === "assessment_scheduled" && result.assessmentDate && (
             <div className="mt-5 rounded-2xl border border-blue-200 bg-blue-50/70 p-4 sm:p-5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-600">
+              <p className="text-[9.9px] font-bold uppercase tracking-[0.16em] text-blue-600">
                 Your exam &amp; demo lesson
               </p>
               <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
                 <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                  <dt className="text-[9.9px] font-semibold uppercase tracking-wide text-slate-400">
                     Date
                   </dt>
                   <dd className="font-semibold text-slate-800">
@@ -336,19 +336,19 @@ export default function ApplicationStatusLookup() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                  <dt className="text-[9.9px] font-semibold uppercase tracking-wide text-slate-400">
                     Time
                   </dt>
                   <dd className="font-semibold text-slate-800">{result.assessmentTime}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                  <dt className="text-[9.9px] font-semibold uppercase tracking-wide text-slate-400">
                     Mode
                   </dt>
                   <dd className="font-semibold text-slate-800">{result.assessmentMode}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                  <dt className="text-[9.9px] font-semibold uppercase tracking-wide text-slate-400">
                     Location / meeting link
                   </dt>
                   <dd className="break-words font-semibold text-slate-800">
@@ -383,7 +383,7 @@ export default function ApplicationStatusLookup() {
           </p>
 
           <div className="mt-8 border-t border-slate-100 pt-8">
-            <h3 className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">
+            <h3 className="text-[9.9px] font-bold uppercase tracking-[0.18em] text-slate-400">
               Your journey
             </h3>
 
@@ -420,17 +420,17 @@ export default function ApplicationStatusLookup() {
                           {stage.title}
                         </p>
                         {state === "action" && (
-                          <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-orange-700">
+                          <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-orange-700">
                             Action needed
                           </span>
                         )}
                         {state === "current" && (
-                          <span className="rounded-full bg-[#E91E63]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#E91E63]">
+                          <span className="rounded-full bg-[#E91E63]/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#E91E63]">
                             In progress
                           </span>
                         )}
                         {state === "failed" && (
-                          <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-rose-700">
+                          <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-rose-700">
                             Closed
                           </span>
                         )}

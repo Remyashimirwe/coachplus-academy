@@ -29,12 +29,12 @@ export default function TimePicker({
   }, [value]);
 
   const selectCls = compact
-    ? "w-full min-w-0 rounded-lg border border-slate-200 bg-white px-1.5 py-1.5 text-[11px] outline-none transition-all focus:border-[#E91E63] focus:ring-2 focus:ring-[#E91E63]/10"
+    ? "w-full min-w-0 rounded-lg border border-slate-200 bg-white px-1.5 py-1.5 text-[9.9px] outline-none transition-all focus:border-[#E91E63] focus:ring-2 focus:ring-[#E91E63]/10"
     : "w-full rounded-xl border-2 border-slate-100 bg-white px-3 py-2 text-sm outline-none transition-all focus:border-[#E91E63] focus:ring-4 focus:ring-[#E91E63]/10";
   const rowCls = compact ? "flex items-center gap-1" : "flex items-center gap-1.5";
   const labelCls = compact
-    ? "text-[9px] font-semibold text-slate-400 uppercase tracking-wider"
-    : "text-[10px] font-medium text-slate-400 uppercase tracking-widest";
+    ? "text-[8.1px] font-semibold text-slate-400 uppercase tracking-wider"
+    : "text-[9px] font-medium text-slate-400 uppercase tracking-widest";
 
   return (
     <div>
@@ -55,7 +55,7 @@ export default function TimePicker({
             <option key={h} value={h}>{h}</option>
           ))}
         </select>
-        <span className={`font-bold text-slate-400 ${compact ? "text-[10px]" : ""}`}>:</span>
+        <span className={`font-bold text-slate-400 ${compact ? "text-[9px]" : ""}`}>:</span>
         <select
           aria-label={ariaLabel ? `${ariaLabel} minute` : "Minute"}
           value={minute}

@@ -34,9 +34,9 @@ export default function TeacherFiredBanner() {
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-bold text-rose-700">Your teaching role has ended</h2>
           {status.fireMessage && (
-            <p className="mt-1.5 text-[13px] text-rose-700/90 leading-relaxed whitespace-pre-wrap">{status.fireMessage}</p>
+            <p className="mt-1.5 text-[11.7px] text-rose-700/90 leading-relaxed whitespace-pre-wrap">{status.fireMessage}</p>
           )}
-          <p className="mt-3 text-[11px] text-rose-500">
+          <p className="mt-3 text-[9.9px] text-rose-500">
             If you believe this is a mistake or have any questions, please contact the admin team.
           </p>
         </div>

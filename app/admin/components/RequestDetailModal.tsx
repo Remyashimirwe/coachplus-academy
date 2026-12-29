@@ -38,15 +38,15 @@ const STATUS_STYLES: Record<string, string> = {
 function Field({ label, value }: { label: string; value?: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-4 py-2.5 border-b border-slate-100 last:border-0">
-      <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 shrink-0 pt-0.5">{label}</span>
-      <span className="text-[13px] text-slate-700 text-right break-words max-w-[70%]">{value || "—"}</span>
+      <span className="text-[9px] font-semibold uppercase tracking-widest text-slate-400 shrink-0 pt-0.5">{label}</span>
+      <span className="text-[11.7px] text-slate-700 text-right break-words max-w-[70%]">{value || "—"}</span>
     </div>
   );
 }
 
 function SectionTitle({ icon, children, color = "text-slate-400" }: { icon: React.ReactNode; children: React.ReactNode; color?: string }) {
   return (
-    <h4 className={`text-[11px] font-semibold ${color} uppercase tracking-widest flex items-center gap-2`}>
+    <h4 className={`text-[9.9px] font-semibold ${color} uppercase tracking-widest flex items-center gap-2`}>
       {icon} {children}
     </h4>
   );
@@ -343,13 +343,13 @@ export default function RequestDetailModal({
               </div>
               <div className="flex flex-wrap items-center gap-2 mt-2">
                 <span
-                  className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-tighter ${
+                  className={`text-[9px] font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-tighter ${
                     STATUS_STYLES[request.status || "new"] || "bg-slate-100 text-slate-600"
                   }`}
                 >
                   {request.status}
                 </span>
-                <span className="text-[10px] font-semibold text-slate-400 flex items-center gap-1">
+                <span className="text-[9px] font-semibold text-slate-400 flex items-center gap-1">
                   <FiClock className="size-3" /> Submitted {request.created_at ? new Date(request.created_at).toLocaleString() : "—"}
                 </span>
               </div>
@@ -439,10 +439,10 @@ export default function RequestDetailModal({
                     {(student.user?.name || request.parent_name).charAt(0)}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[13px] font-semibold text-slate-900 truncate">{student.user?.name || request.parent_name}</p>
+                    <p className="text-[11.7px] font-semibold text-slate-900 truncate">{student.user?.name || request.parent_name}</p>
                     <p className="text-xs text-slate-500 truncate">{student.user?.email || request.email}</p>
                   </div>
-                  <span className="ml-auto shrink-0 flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-xl bg-sky-100 text-sky-700">
+                  <span className="ml-auto shrink-0 flex items-center gap-1.5 text-[9.9px] font-bold px-3 py-1.5 rounded-xl bg-sky-100 text-sky-700">
                     <FiCheckCircle /> Approved
                   </span>
                 </div>
@@ -483,13 +483,13 @@ export default function RequestDetailModal({
             <div className="bg-slate-50/70 p-6 rounded-3xl border border-slate-100 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <p className="text-[13px] font-semibold text-slate-700">
+                  <p className="text-[11.7px] font-semibold text-slate-700">
                     {request.studentId
                       ? "A student account has been created for this request."
                       : "This request hasn't been approved yet — approving creates a student account."}
                   </p>
                   {approveStatus && (
-                    <p className={`mt-1.5 text-[11px] font-semibold flex items-center gap-1.5 ${approveStatus.success ? "text-emerald-600" : "text-rose-600"}`}>
+                    <p className={`mt-1.5 text-[9.9px] font-semibold flex items-center gap-1.5 ${approveStatus.success ? "text-emerald-600" : "text-rose-600"}`}>
                       {approveStatus.success ? <FiCheckCircle /> : <FiAlertCircle />}
                       {approveStatus.text}
                     </p>
@@ -499,13 +499,13 @@ export default function RequestDetailModal({
                   <button
                     onClick={handleApprove}
                     disabled={approving}
-                    className="flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-sky-500 text-white text-[13px] font-semibold hover:bg-sky-600 transition-all shadow-lg shadow-sky-100 disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                    className="flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-sky-500 text-white text-[11.7px] font-semibold hover:bg-sky-600 transition-all shadow-lg shadow-sky-100 disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
                   >
                     {approving ? <FiLoader className="size-4 animate-spin" /> : <FiThumbsUp className="size-4" />}
                     {approving ? "Approving..." : "Approve Request"}
                   </button>
                 ) : (
-                  <span className="flex items-center gap-1.5 text-[11px] font-bold px-3 py-2 rounded-xl bg-sky-100 text-sky-700 shrink-0">
+                  <span className="flex items-center gap-1.5 text-[9.9px] font-bold px-3 py-2 rounded-xl bg-sky-100 text-sky-700 shrink-0">
                     <FiCheckCircle /> Approved
                   </span>
                 )}
@@ -513,7 +513,7 @@ export default function RequestDetailModal({
 
               {approveInviteUrl && (
                 <div className="rounded-2xl p-4 border bg-emerald-50 border-emerald-100 text-emerald-700 space-y-3">
-                  <p className="text-[13px] font-semibold flex items-start gap-2">
+                  <p className="text-[11.7px] font-semibold flex items-start gap-2">
                     <FiAlertCircle className="shrink-0 mt-0.5" />
                     The activation email couldn&apos;t be sent. Share this link with them manually so they can set their password:
                   </p>
@@ -522,7 +522,7 @@ export default function RequestDetailModal({
                     <button
                       type="button"
                       onClick={copyInviteLink}
-                      className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-500 text-white text-[11px] font-semibold hover:bg-emerald-600 transition-all"
+                      className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-500 text-white text-[9.9px] font-semibold hover:bg-emerald-600 transition-all"
                     >
                       {copied ? <FiCheck className="size-3.5" /> : <FiCopy className="size-3.5" />}
                       {copied ? "Copied" : "Copy Link"}
@@ -538,7 +538,7 @@ export default function RequestDetailModal({
                       <FiUserPlus className="size-5" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-semibold text-slate-900 truncate">
+                      <p className="text-[11.7px] font-semibold text-slate-900 truncate">
                         {student?.user?.name || request.parent_name} is now in the Student section
                       </p>
                       <p className="text-xs text-slate-500 truncate">{student?.user?.email || request.email}</p>
@@ -552,7 +552,7 @@ export default function RequestDetailModal({
                       {request.assignedTeacher.user.name.charAt(0)}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-semibold text-slate-900 truncate">{request.assignedTeacher.user.name}</p>
+                      <p className="text-[11.7px] font-semibold text-slate-900 truncate">{request.assignedTeacher.user.name}</p>
                       <p className="text-xs text-slate-500 truncate">{request.assignedTeacher.user.email}</p>
                     </div>
                     <button
@@ -565,7 +565,7 @@ export default function RequestDetailModal({
                     </button>
                   </div>
                 ) : (
-                  <p className="text-[13px] font-semibold text-slate-700 flex items-center gap-2">
+                  <p className="text-[11.7px] font-semibold text-slate-700 flex items-center gap-2">
                     <FiAward className="text-violet-400" /> No teacher assigned yet.
                   </p>
                 )}
@@ -610,11 +610,11 @@ export default function RequestDetailModal({
                             {t.name.charAt(0)}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-[13px] font-semibold text-slate-900 truncate flex items-center gap-2">
+                            <p className="text-[11.7px] font-semibold text-slate-900 truncate flex items-center gap-2">
                               {t.name}
                               {label && (
                                 <span
-                                  className={`inline-flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded-full ${
+                                  className={`inline-flex items-center gap-1 text-[8.1px] font-bold px-1.5 py-0.5 rounded-full ${
                                     label === "Best match" ? "bg-amber-100 text-amber-700" : "bg-indigo-50 text-indigo-600"
                                   }`}
                                 >
@@ -624,12 +624,12 @@ export default function RequestDetailModal({
                             </p>
                             <p className="text-xs text-slate-500 truncate">{t.email}{t.phone ? ` · ${t.phone}` : ""}</p>
                             {t.subjects && (
-                              <p className="text-[10px] text-slate-400 truncate">
+                              <p className="text-[9px] text-slate-400 truncate">
                                 {t.subjects}
                               </p>
                             )}
                           </div>
-                          <span className="shrink-0 flex items-center gap-1.5 text-[11px] font-semibold text-violet-600">
+                          <span className="shrink-0 flex items-center gap-1.5 text-[9.9px] font-semibold text-violet-600">
                             <FiUserCheck className="size-4" />
                             {!request.studentId ? "Approve first" : request.assignedTeacher ? "Reassign" : "Assign"}
                           </span>
@@ -642,7 +642,7 @@ export default function RequestDetailModal({
                 </div>
 
                 {assignStatus && (
-                  <p className={`text-[11px] font-semibold flex items-center gap-1.5 ${assignStatus.success ? "text-emerald-600" : "text-rose-600"}`}>
+                  <p className={`text-[9.9px] font-semibold flex items-center gap-1.5 ${assignStatus.success ? "text-emerald-600" : "text-rose-600"}`}>
                     {assignStatus.success ? <FiCheckCircle /> : <FiAlertCircle />}
                     {assignStatus.text}
                   </p>
@@ -667,7 +667,7 @@ export default function RequestDetailModal({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   {sendStatus && (
-                    <p className={`text-[11px] font-semibold flex items-center gap-1.5 ${sendStatus.success ? "text-emerald-600" : "text-rose-600"}`}>
+                    <p className={`text-[9.9px] font-semibold flex items-center gap-1.5 ${sendStatus.success ? "text-emerald-600" : "text-rose-600"}`}>
                       {sendStatus.success ? <FiCheckCircle /> : <FiAlertCircle />}
                       {sendStatus.text}
                     </p>
@@ -676,7 +676,7 @@ export default function RequestDetailModal({
                 <button
                   onClick={handleSendMessage}
                   disabled={sending || !message.trim()}
-                  className="flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#0f172a] text-white text-[13px] font-semibold hover:bg-[#E91E63] transition-all shadow-lg shadow-slate-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#0f172a] text-white text-[11.7px] font-semibold hover:bg-[#E91E63] transition-all shadow-lg shadow-slate-200 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {sending ? <FiLoader className="size-4 animate-spin" /> : <FiSend className="size-4" />}
                   {sending ? "Sending..." : "Send Email"}
@@ -688,14 +688,14 @@ export default function RequestDetailModal({
 
         {/* Status footer */}
         <div className="sticky bottom-0 bg-white/95 backdrop-blur border-t border-slate-100 px-6 sm:px-10 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">Update Status</p>
+          <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest">Update Status</p>
           <div className="flex flex-wrap gap-2">
             {["new", "contacted", "resolved"].map((status) => (
               <button
                 key={status}
                 onClick={() => handleStatusChange(status)}
                 disabled={statusUpdating || status === request.status}
-                className={`px-4 py-2.5 rounded-xl text-[11px] font-semibold uppercase tracking-tight transition-all disabled:cursor-default ${
+                className={`px-4 py-2.5 rounded-xl text-[9.9px] font-semibold uppercase tracking-tight transition-all disabled:cursor-default ${
                   status === request.status
                     ? STATUS_STYLES[status]
                     : "bg-white text-slate-500 border-2 border-slate-200 hover:border-slate-300"

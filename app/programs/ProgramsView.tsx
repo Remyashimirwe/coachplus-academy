@@ -120,7 +120,7 @@ export default function ProgramsPage({
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                       />
                       <div className="absolute inset-0 bg-linear-to-t from-black/20 to-transparent" />
-                      <div className="absolute top-4 right-4 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#E91E63] shadow-lg backdrop-blur-sm">
+                      <div className="absolute top-4 right-4 rounded-full bg-white/90 px-3 py-1 text-[9px] font-bold uppercase tracking-widest text-[#E91E63] shadow-lg backdrop-blur-sm">
                         {level}
                       </div>
                     </div>

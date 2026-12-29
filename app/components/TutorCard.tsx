@@ -126,33 +126,33 @@ export default function TutorCard({
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
-                <h3 className="truncate text-[17px] font-bold leading-tight text-[#16121A]">
+                <h3 className="truncate text-[15.3px] font-bold leading-tight text-[#16121A]">
                   {tutor.name}
                 </h3>
                 <FiCheckCircle className="size-4 shrink-0 text-[#16121A]" />
                 {tutor.countryFlag && <span className="text-sm">{tutor.countryFlag}</span>}
               </div>
-              <p className="mt-1 flex items-center gap-1.5 text-[13px] font-medium text-slate-600">
+              <p className="mt-1 flex items-center gap-1.5 text-[11.7px] font-medium text-slate-600">
                 <FiBookOpen className="size-3.5 shrink-0" />
                 <span className="truncate">{tutor.primarySubject || tutor.headline || "Tutor"}</span>
               </p>
               {languages.length > 0 && (
-                <p className="mt-1 truncate text-[12px] text-slate-500">
+                <p className="mt-1 truncate text-[10.8px] text-slate-500">
                   Speaks {languages.join(", ")}
                 </p>
               )}
             </div>
             <div className="text-right">
-              <p className="text-[22px] font-extrabold leading-none text-[#16121A]">
+              <p className="text-[19.8px] font-extrabold leading-none text-[#16121A]">
                 {formatMoney(tutor.pricePerLesson || 0, tutor.currency || "RWF")}
               </p>
-              <p className="mt-1 text-[11px] font-medium text-slate-500">
+              <p className="mt-1 text-[9.9px] font-medium text-slate-500">
                 {tutor.lessonDurationMinutes || 50}-min lesson
               </p>
             </div>
           </div>
 
-          <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-slate-600">
+          <p className="mt-2 line-clamp-2 text-[11.7px] leading-relaxed text-slate-600">
             {tutor.headline || tutor.bio || "Personalised one-on-one lessons built around your goals."}
           </p>
 
@@ -161,7 +161,7 @@ export default function TutorCard({
               {subjects.map((subject) => (
                 <span
                   key={subject}
-                  className="max-w-full truncate rounded-full bg-[#fff0f5] px-2.5 py-1 text-[10px] font-semibold text-[#C2185B]"
+                  className="max-w-full truncate rounded-full bg-[#fff0f5] px-2.5 py-1 text-[9px] font-semibold text-[#C2185B]"
                 >
                   {subject}
                 </span>
@@ -169,7 +169,7 @@ export default function TutorCard({
             </div>
           )}
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-slate-600">
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10.8px] text-slate-600">
             <span className="inline-flex items-center gap-1 font-bold text-[#16121A]">
               <FiStar className="size-3.5 fill-[#f5a623] text-[#f5a623]" />
               {(tutor.rating || 0).toString()}
@@ -190,7 +190,7 @@ export default function TutorCard({
             <Link
               href={`/checkout?teacherId=${encodeURIComponent(tutor.id)}`}
               onClick={(event) => event.stopPropagation()}
-              className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#FF5733] to-[#E91E63] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:shadow-md hover:brightness-105"
+              className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#FF5733] to-[#E91E63] px-4 py-2.5 text-[11.7px] font-semibold text-white transition hover:shadow-md hover:brightness-105"
             >
               Book trial lesson
               <FiArrowRight className="size-3.5" />
@@ -198,7 +198,7 @@ export default function TutorCard({
             <Link
               href={`/tutors/${encodeURIComponent(tutor.id)}`}
               onClick={(event) => event.stopPropagation()}
-              className="inline-flex items-center rounded-lg border border-[#16121A] px-4 py-2.5 text-[13px] font-semibold text-[#16121A] transition hover:bg-[#16121A] hover:text-white"
+              className="inline-flex items-center rounded-lg border border-[#16121A] px-4 py-2.5 text-[11.7px] font-semibold text-[#16121A] transition hover:bg-[#16121A] hover:text-white"
             >
               See profile
             </Link>
@@ -209,7 +209,7 @@ export default function TutorCard({
                   event.stopPropagation();
                   onMessage(tutor);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-2.5 text-[13px] font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-2.5 text-[11.7px] font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
               >
                 <FiMessageCircle className="size-3.5" />
                 Message

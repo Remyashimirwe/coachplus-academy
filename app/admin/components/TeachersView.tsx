@@ -309,7 +309,7 @@ export default function TeachersView({ teacherApplications }: any) {
           />
         </div>
         <div>
-          <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Filter by application status</p>
+          <p className="mb-2 text-[9px] font-semibold uppercase tracking-wider text-slate-500">Filter by application status</p>
           <div className="flex flex-wrap gap-2">
           {STATUS_FILTERS.map((f) => (
             <button
@@ -323,7 +323,7 @@ export default function TeachersView({ teacherApplications }: any) {
               }`}
             >
               {f.label}
-              <span className={`rounded-full px-2 py-0.5 text-[10px] tabular-nums ${statusFilter === f.id ? "bg-white/15 text-white" : "bg-slate-100 text-slate-500"}`}>
+              <span className={`rounded-full px-2 py-0.5 text-[9px] tabular-nums ${statusFilter === f.id ? "bg-white/15 text-white" : "bg-slate-100 text-slate-500"}`}>
                 {f.id === "all" ? applications.length : applications.filter((app) => app.status === f.id).length}
               </span>
             </button>
@@ -332,12 +332,12 @@ export default function TeachersView({ teacherApplications }: any) {
         </div>
         <div>
           <div className="mb-2 flex items-center justify-between gap-3">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Filter by location</p>
+            <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Filter by location</p>
             {LOCATION_FIELDS.some(({ id }) => locationFilters[id]) && (
               <button
                 type="button"
                 onClick={() => setLocationFilters(EMPTY_LOCATION_FILTERS)}
-                className="text-[11px] font-semibold text-[#E91E63] hover:underline"
+                className="text-[9.9px] font-semibold text-[#E91E63] hover:underline"
               >
                 Clear location filters
               </button>
@@ -361,7 +361,7 @@ export default function TeachersView({ teacherApplications }: any) {
               </label>
             ))}
           </div>
-          <p className="mt-1.5 text-[10px] text-slate-400">Choose any location level, or combine levels to narrow the list.</p>
+          <p className="mt-1.5 text-[9px] text-slate-400">Choose any location level, or combine levels to narrow the list.</p>
         </div>
         <div className="flex flex-col gap-3 border-t border-slate-200 pt-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
@@ -416,7 +416,7 @@ export default function TeachersView({ teacherApplications }: any) {
                 <stat.icon className="size-4" />
               </div>
               <div className="min-w-0">
-                <h3 className="truncate text-[9px] font-semibold uppercase tracking-wide text-slate-500">{stat.label}</h3>
+                <h3 className="truncate text-[8.1px] font-semibold uppercase tracking-wide text-slate-500">{stat.label}</h3>
                 <p className="mt-0.5 text-base font-bold text-slate-900">{stat.value}</p>
               </div>
             </div>
@@ -434,10 +434,10 @@ export default function TeachersView({ teacherApplications }: any) {
               <table className="w-full text-left">
                 <thead className="bg-slate-50">
                   <tr>
-                    <th className="px-4 py-2.5 text-[9px] font-semibold uppercase tracking-wide text-slate-500">Applicant</th>
-                    <th className="px-4 py-2.5 text-[9px] font-semibold uppercase tracking-wide text-slate-500">Contact</th>
-                    <th className="px-4 py-2.5 text-[9px] font-semibold uppercase tracking-wide text-slate-500">Status</th>
-                    <th className="px-4 py-2.5 text-right text-[9px] font-semibold uppercase tracking-wide text-slate-500">Actions</th>
+                    <th className="px-4 py-2.5 text-[8.1px] font-semibold uppercase tracking-wide text-slate-500">Applicant</th>
+                    <th className="px-4 py-2.5 text-[8.1px] font-semibold uppercase tracking-wide text-slate-500">Contact</th>
+                    <th className="px-4 py-2.5 text-[8.1px] font-semibold uppercase tracking-wide text-slate-500">Status</th>
+                    <th className="px-4 py-2.5 text-right text-[8.1px] font-semibold uppercase tracking-wide text-slate-500">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -461,7 +461,7 @@ export default function TeachersView({ teacherApplications }: any) {
                             </div>
                             <div className="min-w-0">
                               <p className="max-w-[180px] truncate text-xs font-semibold text-slate-900" title={app.fullName}>{app.fullName}</p>
-                              <p className="text-[11px] text-slate-400">
+                              <p className="text-[9.9px] text-slate-400">
                                 {new Date(app.created_at).toLocaleString(undefined, {
                                   year: "numeric",
                                   month: "short",
@@ -474,13 +474,13 @@ export default function TeachersView({ teacherApplications }: any) {
                           </div>
                         </td>
                         <td className="px-4 py-3">
-                          <p className="text-[11px] font-semibold text-slate-600 truncate max-w-[200px]">{app.email}</p>
-                          {app.phone && <p className="text-[11px] text-slate-400 truncate max-w-[200px]">{app.phone}</p>}
+                          <p className="text-[9.9px] font-semibold text-slate-600 truncate max-w-[200px]">{app.email}</p>
+                          {app.phone && <p className="text-[9.9px] text-slate-400 truncate max-w-[200px]">{app.phone}</p>}
                         </td>
 
                         <td className="px-4 py-3">
                           <span
-                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-tighter ${
+                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[9px] font-semibold uppercase tracking-tighter ${
                               STATUS_STYLES[app.status] || "bg-slate-100 text-slate-600"
                             }`}
                           >
@@ -521,7 +521,7 @@ export default function TeachersView({ teacherApplications }: any) {
                                 </button>
                               </>
                             )}
-                            <Link href={`/admin/teachers/${app.id}`} className="px-3 py-1.5 rounded-lg bg-[#0f172a] text-white text-[11px] font-semibold hover:bg-[#E91E63] transition-all">View</Link>
+                            <Link href={`/admin/teachers/${app.id}`} className="px-3 py-1.5 rounded-lg bg-[#0f172a] text-white text-[9.9px] font-semibold hover:bg-[#E91E63] transition-all">View</Link>
                           </div>
                         </td>
                       </tr>

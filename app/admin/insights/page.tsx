@@ -84,7 +84,7 @@ export default function AdminInsightsPage() {
           <button
             key={item.id}
             onClick={() => setTab(item.id)}
-            className={`rounded-xl px-4 py-2 text-[11px] font-semibold transition-all ${tab === item.id ? "bg-slate-900 text-white" : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300"}`}
+            className={`rounded-xl px-4 py-2 text-[9.9px] font-semibold transition-all ${tab === item.id ? "bg-slate-900 text-white" : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300"}`}
           >
             {item.label}
           </button>
@@ -99,7 +99,7 @@ export default function AdminInsightsPage() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {data.summary.map((item) => (
               <div key={item.label} className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-                <p className="text-[11px] font-semibold text-slate-500">{item.label}</p>
+                <p className="text-[9.9px] font-semibold text-slate-500">{item.label}</p>
                 <p className="text-base font-bold text-slate-900 mt-1 break-words">{item.value}</p>
               </div>
             ))}
@@ -119,9 +119,9 @@ export default function AdminInsightsPage() {
               <p className="py-8 text-center text-sm text-slate-500">No data for this report yet.</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[720px] text-left text-[11px]">
+                <table className="w-full min-w-[720px] text-left text-[9.9px]">
                   <thead>
-                    <tr className="border-b border-slate-100 text-[10px] uppercase tracking-wide text-slate-400">
+                    <tr className="border-b border-slate-100 text-[9px] uppercase tracking-wide text-slate-400">
                       {data.columns.map((col) => <th key={col} className="pb-2 pr-4 font-semibold whitespace-nowrap">{col}</th>)}
                     </tr>
                   </thead>
@@ -137,7 +137,7 @@ export default function AdminInsightsPage() {
                     ))}
                   </tbody>
                 </table>
-                {rows.length > 300 && <p className="mt-3 text-[11px] text-slate-400">Showing first 300 rows. Export CSV for the full dataset.</p>}
+                {rows.length > 300 && <p className="mt-3 text-[9.9px] text-slate-400">Showing first 300 rows. Export CSV for the full dataset.</p>}
               </div>
             )}
           </div>

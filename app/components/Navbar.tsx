@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -171,7 +171,7 @@ export default function Navbar() {
             className="size-9 rounded-xl object-cover shadow-sm ring-1 ring-white/30 sm:size-10"
           />
           <span
-            className={`text-[19px] font-bold tracking-[-0.04em] transition-colors ${
+            className={`text-[17.1px] font-bold tracking-[-0.04em] transition-colors ${
               overHero ? "text-white" : "text-[#21121f]"
             }`}
           >
@@ -187,7 +187,7 @@ export default function Navbar() {
             <Link
               key={link.href}
               href={link.href}
-              className={`rounded-lg px-3.5 py-2 text-[14px] font-semibold transition ${
+              className={`rounded-lg px-3.5 py-2 text-[12.6px] font-semibold transition ${
                 isActive(link.href)
                   ? overHero
                     ? "text-white underline decoration-2 underline-offset-[10px]"
@@ -217,7 +217,7 @@ export default function Navbar() {
                 aria-label={option === "en" ? "English" : "Français"}
                 aria-pressed={locale === option}
                 onClick={() => switchLanguage(option)}
-                className={`rounded-md px-2.5 py-1.5 text-[12px] font-bold transition ${
+                className={`rounded-md px-2.5 py-1.5 text-[10.8px] font-bold transition ${
                   locale === option
                     ? overHero
                       ? "bg-white text-[#21121f]"

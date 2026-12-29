@@ -114,7 +114,7 @@ export default function StudentLessonsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-extrabold tracking-[-0.04em] text-[#16121A]">Schedule</h1>
+          <h1 className="text-[25.2px] font-extrabold tracking-[-0.04em] text-[#16121A]">Schedule</h1>
           <p className="mt-1 text-sm text-slate-600">Your upcoming and past lessons with tutors.</p>
         </div>
         <Link

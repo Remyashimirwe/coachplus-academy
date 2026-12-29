@@ -119,9 +119,9 @@ export default function AdminFinancePage() {
 function Card({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-      <p className="text-[11px] font-semibold text-slate-500">{label}</p>
+      <p className="text-[9.9px] font-semibold text-slate-500">{label}</p>
       <p className="text-base font-bold text-slate-900 mt-1">{value}</p>
-      {note && <p className="text-[10px] text-slate-400 mt-1">{note}</p>}
+      {note && <p className="text-[9px] text-slate-400 mt-1">{note}</p>}
     </div>
   );
 }

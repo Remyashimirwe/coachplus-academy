@@ -161,7 +161,7 @@ export default function StudentPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold text-[#C2185B]">{greeting()}, {firstName} 👋</p>
-          <h1 className="mt-1 text-[28px] font-extrabold tracking-[-0.04em] text-[#16121A] sm:text-[34px]">
+          <h1 className="mt-1 text-[25.2px] font-extrabold tracking-[-0.04em] text-[#16121A] sm:text-[30.6px]">
             Your learning dashboard
           </h1>
           <p className="mt-1 text-sm text-slate-600">
@@ -232,7 +232,7 @@ export default function StudentPage() {
                   </div>
                 </div>
                 <span
-                  className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+                  className={`rounded-full px-3 py-1 text-[9.9px] font-bold ${
                     nextLesson.status === "confirmed"
                       ? "bg-emerald-100 text-emerald-700"
                       : "bg-amber-100 text-amber-700"
@@ -285,19 +285,19 @@ export default function StudentPage() {
             <Link href="/student/messages" className="rounded-2xl border border-slate-100 p-4 transition hover:border-[#FFB3D1] hover:bg-[#fff9fb]">
               <FiMessageCircle className="size-5 text-[#C2185B]" />
               <p className="mt-2 text-sm font-bold">Messages</p>
-              <p className="mt-1 text-[11px] text-slate-500">
+              <p className="mt-1 text-[9.9px] text-slate-500">
                 {unreadMessages ? `${unreadMessages} unread` : "Chat with your tutor"}
               </p>
             </Link>
             <Link href="/student/settings" className="rounded-2xl border border-slate-100 p-4 transition hover:border-[#FFB3D1] hover:bg-[#fff9fb]">
               <FiSettings className="size-5 text-[#C2185B]" />
               <p className="mt-2 text-sm font-bold">Profile & settings</p>
-              <p className="mt-1 text-[11px] text-slate-500">Learning mode & schedule</p>
+              <p className="mt-1 text-[9.9px] text-slate-500">Learning mode & schedule</p>
             </Link>
             <Link href="/student/attendance" className="rounded-2xl border border-slate-100 p-4 transition hover:border-[#FFB3D1] hover:bg-[#fff9fb]">
               <FiCheckCircle className="size-5 text-[#C2185B]" />
               <p className="mt-2 text-sm font-bold">Attendance</p>
-              <p className="mt-1 text-[11px] text-slate-500">{presentCount} sessions attended</p>
+              <p className="mt-1 text-[9.9px] text-slate-500">{presentCount} sessions attended</p>
             </Link>
           </div>
         </section>
@@ -313,7 +313,7 @@ export default function StudentPage() {
                     {(highlightedSubscription.weeklyLessons || 0) === 1 ? "" : "s"}/week
                   </p>
                   <span
-                    className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                    className={`rounded-full px-2.5 py-1 text-[9px] font-bold ${
                       highlightedSubscription.status === "active"
                         ? "bg-emerald-100 text-emerald-700"
                         : "bg-amber-100 text-amber-700"
@@ -361,12 +361,12 @@ export default function StudentPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{conversation.peer?.name || "Tutor"}</p>
-                    <p className="truncate text-[11px] text-slate-500">
+                    <p className="truncate text-[9.9px] text-slate-500">
                       {conversation.lastMessage?.text || "Start a conversation"}
                     </p>
                   </div>
                   {!!conversation.unreadCount && (
-                    <span className="grid size-5 place-items-center rounded-full bg-[#E91E63] text-[10px] font-bold text-white">
+                    <span className="grid size-5 place-items-center rounded-full bg-[#E91E63] text-[9px] font-bold text-white">
                       {conversation.unreadCount}
                     </span>
                   )}
@@ -408,7 +408,7 @@ export default function StudentPage() {
                   <TutorAvatar tutor={tutor} className="size-12 rounded-xl" />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-bold">{tutor.name}</p>
-                    <p className="truncate text-[11px] text-slate-500">{tutor.primarySubject || "Tutor"}</p>
+                    <p className="truncate text-[9.9px] text-slate-500">{tutor.primarySubject || "Tutor"}</p>
                   </div>
                 </div>
                 <div className="mt-3 flex items-center justify-between text-xs">
@@ -420,7 +420,7 @@ export default function StudentPage() {
                     {formatMoney(tutor.pricePerLesson || 0, tutor.currency || "RWF")}
                   </span>
                 </div>
-                <p className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#C2185B]">
+                <p className="mt-2 inline-flex items-center gap-1 text-[9.9px] font-semibold text-[#C2185B]">
                   <FiUsers className="size-3" /> {tutor.studentCount || 0} students
                 </p>
               </Link>

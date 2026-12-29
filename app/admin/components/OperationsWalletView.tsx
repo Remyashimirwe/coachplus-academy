@@ -222,11 +222,11 @@ export default function OperationsWalletView({ section }: { section: Section }) 
               <div className="rounded-3xl border border-slate-100 bg-white p-5 shadow-sm overflow-x-auto">
                 <h2 className="text-sm font-semibold text-slate-900 mb-3">Teacher wallets</h2>
                 <table className="w-full min-w-[640px] text-left text-xs">
-                  <thead><tr className="border-b border-slate-100 text-[10px] uppercase tracking-wide text-slate-400"><th className="pb-3 pr-4">Teacher</th><th className="pb-3 pr-4">Available</th><th className="pb-3 pr-4">Pending</th><th className="pb-3 pr-4">Earned</th><th className="pb-3">Withdrawn</th></tr></thead>
+                  <thead><tr className="border-b border-slate-100 text-[9px] uppercase tracking-wide text-slate-400"><th className="pb-3 pr-4">Teacher</th><th className="pb-3 pr-4">Available</th><th className="pb-3 pr-4">Pending</th><th className="pb-3 pr-4">Earned</th><th className="pb-3">Withdrawn</th></tr></thead>
                   <tbody className="divide-y divide-slate-100">
                     {data.teachers.map((t) => (
                       <tr key={t.id}>
-                        <td className="py-3 pr-4"><p className="font-semibold text-slate-800">{t.name}</p><p className="text-[10px] text-slate-400">{t.email}</p></td>
+                        <td className="py-3 pr-4"><p className="font-semibold text-slate-800">{t.name}</p><p className="text-[9px] text-slate-400">{t.email}</p></td>
                         <td className="py-3 pr-4 font-semibold">{money(t.availableBalance, currency)}</td>
                         <td className="py-3 pr-4 text-amber-700">{money(t.pendingBalance, currency)}</td>
                         <td className="py-3 pr-4 text-slate-600">{money(t.totalEarned, currency)}</td>
@@ -258,34 +258,34 @@ export default function OperationsWalletView({ section }: { section: Section }) 
                       <p className="text-sm font-semibold text-slate-900">
                         {txn.type === "PLATFORM_DEPOSIT" ? "Platform deposit" : txn.type === "TEACHER_EARNING" ? "Teacher earnings" : "Teacher withdrawal"} · {money(txn.amount, txn.currency)}
                       </p>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
+                      <p className="text-[9.9px] text-slate-500 mt-0.5">
                         {txn.teacher ? `${txn.teacher.name} (${txn.teacher.email})` : "CoachPlus platform"} · {new Date(txn.createdAt).toLocaleString()}
                       </p>
-                      <p className="text-[11px] text-slate-400 mt-1 break-all">
+                      <p className="text-[9.9px] text-slate-400 mt-1 break-all">
                         Payment ID: {txn.pawaPayId || "—"} · Provider txn: {txn.providerTransactionId || "—"} · Provider status: {txn.pawaPayStatus || "—"}
                       </p>
                       {section === "commissions" && commission && (
-                        <p className="text-[11px] text-violet-700 mt-1">
+                        <p className="text-[9.9px] text-violet-700 mt-1">
                           Commission {money(commission.amount, commission.currency)} at {bpsPercent(commission.rateBps)}
                         </p>
                       )}
-                      {txn.description && <p className="text-[11px] text-slate-500 mt-1">{txn.description}</p>}
+                      {txn.description && <p className="text-[9.9px] text-slate-500 mt-1">{txn.description}</p>}
                     </div>
-                    <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${txn.status === "SUCCESSFUL" ? "bg-emerald-100 text-emerald-700" : ["FAILED", "REJECTED"].includes(txn.status) ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-700"}`}>
+                    <span className={`rounded-full px-2.5 py-1 text-[9px] font-semibold ${txn.status === "SUCCESSFUL" ? "bg-emerald-100 text-emerald-700" : ["FAILED", "REJECTED"].includes(txn.status) ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-700"}`}>
                       {txn.status}
                     </span>
                   </div>
                   {(canSync || canReview) && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {canSync && (
-                        <button onClick={() => sync(txn)} disabled={!!busy} className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50">
+                        <button onClick={() => sync(txn)} disabled={!!busy} className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-[9.9px] font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50">
                           {busy === `${txn.id}:sync` ? <FiLoader className="animate-spin" /> : <FiRefreshCw />} Sync with PawaPay
                         </button>
                       )}
                       {canReview && (
                         <>
-                          <button onClick={() => reviewWithdrawal(txn, "APPROVE")} disabled={!!busy} className="rounded-xl bg-emerald-500 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-600 disabled:opacity-50">Approve withdrawal</button>
-                          <button onClick={() => reviewWithdrawal(txn, "REJECT")} disabled={!!busy} className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50">Reject</button>
+                          <button onClick={() => reviewWithdrawal(txn, "APPROVE")} disabled={!!busy} className="rounded-xl bg-emerald-500 px-3 py-1.5 text-[9.9px] font-semibold text-white hover:bg-emerald-600 disabled:opacity-50">Approve withdrawal</button>
+                          <button onClick={() => reviewWithdrawal(txn, "REJECT")} disabled={!!busy} className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[9.9px] font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50">Reject</button>
                         </>
                       )}
                     </div>
@@ -303,9 +303,9 @@ export default function OperationsWalletView({ section }: { section: Section }) 
 function Card({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-      <p className="text-[11px] font-semibold text-slate-500">{label}</p>
+      <p className="text-[9.9px] font-semibold text-slate-500">{label}</p>
       <p className="text-base font-bold text-slate-900 mt-1">{value}</p>
-      {note && <p className="text-[10px] text-slate-400 mt-1">{note}</p>}
+      {note && <p className="text-[9px] text-slate-400 mt-1">{note}</p>}
     </div>
   );
 }

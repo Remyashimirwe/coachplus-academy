@@ -92,7 +92,7 @@ export default function SetupPasswordPage() {
                   className="relative size-16 rounded-2xl object-contain shadow-sm"
                 />
               </div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#E91E63]/10 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-[#E91E63]">
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#E91E63]/10 px-3 py-1 text-[9px] font-black uppercase tracking-widest text-[#E91E63]">
                 <FiShield className="size-3" />
                 First Time Login
               </span>
@@ -155,10 +155,10 @@ export default function SetupPasswordPage() {
 
               {password && (
                 <div className="flex flex-wrap gap-2">
-                  <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full ${password.length >= 6 ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
+                  <span className={`inline-flex items-center gap-1.5 text-[9px] font-bold px-2.5 py-1 rounded-full ${password.length >= 6 ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
                     <FiCheckCircle className="size-3" /> 6+ characters
                   </span>
-                  <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full ${password === confirmPassword && confirmPassword ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
+                  <span className={`inline-flex items-center gap-1.5 text-[9px] font-bold px-2.5 py-1 rounded-full ${password === confirmPassword && confirmPassword ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
                     <FiCheckCircle className="size-3" /> Passwords match
                   </span>
                 </div>

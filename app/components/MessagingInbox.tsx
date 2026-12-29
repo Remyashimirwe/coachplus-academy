@@ -197,7 +197,7 @@ export default function MessagingInbox() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[28px] font-extrabold tracking-[-0.04em] text-[#16121A]">Messages</h1>
+          <h1 className="text-[25.2px] font-extrabold tracking-[-0.04em] text-[#16121A]">Messages</h1>
           <p className="mt-1 text-sm text-slate-600">
             Chat with your tutors and keep lesson details in one place.
           </p>
@@ -219,7 +219,7 @@ export default function MessagingInbox() {
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-[#16121A]">Inbox</h2>
               {unreadTotal > 0 && (
-                <span className="rounded-full bg-[#E91E63] px-2 py-0.5 text-[10px] font-bold text-white">
+                <span className="rounded-full bg-[#E91E63] px-2 py-0.5 text-[9px] font-bold text-white">
                   {unreadTotal} unread
                 </span>
               )}
@@ -260,12 +260,12 @@ export default function MessagingInbox() {
                           {conversation.peer?.name || "User"}
                         </p>
                         {!!conversation.unreadCount && (
-                          <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#E91E63] text-[10px] font-bold text-white">
+                          <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#E91E63] text-[9px] font-bold text-white">
                             {conversation.unreadCount}
                           </span>
                         )}
                       </div>
-                      <p className="truncate text-[11px] text-slate-500">
+                      <p className="truncate text-[9.9px] text-slate-500">
                         {conversation.peer?.headline || "CoachPlus user"}
                       </p>
                       <p className="mt-1 truncate text-xs text-slate-500">
@@ -295,7 +295,7 @@ export default function MessagingInbox() {
                 <PeerAvatar peer={selected.peer} className="size-10" />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold text-[#16121A]">{selected.peer?.name || "User"}</p>
-                  <p className="truncate text-[11px] text-slate-500">
+                  <p className="truncate text-[9.9px] text-slate-500">
                     {selected.peer?.headline || "CoachPlus Academy"}
                   </p>
                 </div>
@@ -326,7 +326,7 @@ export default function MessagingInbox() {
                         >
                           <p className="whitespace-pre-wrap break-words">{message.text}</p>
                           {message.sentAt && (
-                            <p className={`mt-1 text-[10px] ${mine ? "text-white/70" : "text-slate-400"}`}>
+                            <p className={`mt-1 text-[9px] ${mine ? "text-white/70" : "text-slate-400"}`}>
                               {new Date(message.sentAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                             </p>
                           )}

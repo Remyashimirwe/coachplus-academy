@@ -429,7 +429,7 @@ export default function CheckoutClient({
             <p className="text-sm font-bold text-[#16121A]">Your tutor</p>
             <div className="mt-3 flex items-start justify-between gap-3">
               <div>
-                <h1 className="text-[24px] font-extrabold leading-tight tracking-[-0.04em]">{tutor.name}</h1>
+                <h1 className="text-[21.6px] font-extrabold leading-tight tracking-[-0.04em]">{tutor.name}</h1>
                 <p className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-slate-600">
                   <FiStar className="size-4 fill-[#f5a623] text-[#f5a623]" />
                   {tutor.rating || 0} ({tutor.reviewCount || 0} reviews)
@@ -441,17 +441,17 @@ export default function CheckoutClient({
               <div className="rounded-xl bg-[#f7f7f8] px-3 py-2.5">
                 <FiUsers className="size-4 text-slate-500" />
                 <p className="mt-1 text-lg font-extrabold leading-none">{tutor.studentCount || 0}</p>
-                <p className="mt-0.5 text-[10px] text-slate-500">students</p>
+                <p className="mt-0.5 text-[9px] text-slate-500">students</p>
               </div>
               <div className="rounded-xl bg-[#f7f7f8] px-3 py-2.5">
                 <FiCheckCircle className="size-4 text-slate-500" />
                 <p className="mt-1 text-lg font-extrabold leading-none">{tutor.lessonCount || 0}</p>
-                <p className="mt-0.5 text-[10px] text-slate-500">lessons</p>
+                <p className="mt-0.5 text-[9px] text-slate-500">lessons</p>
               </div>
               <div className="rounded-xl bg-[#f7f7f8] px-3 py-2.5">
                 <FiClock className="size-4 text-slate-500" />
                 <p className="mt-1 text-lg font-extrabold leading-none">{tutor.experienceYears || 1}</p>
-                <p className="mt-0.5 text-[10px] text-slate-500">years teaching</p>
+                <p className="mt-0.5 text-[9px] text-slate-500">years teaching</p>
               </div>
             </div>
           </section>
@@ -460,7 +460,7 @@ export default function CheckoutClient({
             <h2 className="text-base font-bold">Trial lesson details</h2>
             <div className="mt-4 flex items-center gap-4">
               <div className="grid h-[72px] w-[62px] place-items-center rounded-xl border border-slate-200 bg-[#f8f7fb]">
-                <span className="text-[10px] font-bold text-rose-500">{selectedDateParts?.monthShort || "---"}</span>
+                <span className="text-[9px] font-bold text-rose-500">{selectedDateParts?.monthShort || "---"}</span>
                 <span className="text-2xl font-extrabold leading-none">{selectedDateParts?.dayNumber || "--"}</span>
               </div>
               <div className="min-w-0">
@@ -470,7 +470,7 @@ export default function CheckoutClient({
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <label className="block">
-                <span className="mb-1 block text-[11px] font-semibold text-slate-500">Date</span>
+                <span className="mb-1 block text-[9.9px] font-semibold text-slate-500">Date</span>
                 <input
                   type="date"
                   value={date}
@@ -481,7 +481,7 @@ export default function CheckoutClient({
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-[11px] font-semibold text-slate-500">Time slot</span>
+                <span className="mb-1 block text-[9.9px] font-semibold text-slate-500">Time slot</span>
                 <select
                   value={time}
                   onChange={(e) => setSelectedTime(e.target.value)}
@@ -585,7 +585,7 @@ export default function CheckoutClient({
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block text-sm font-bold text-[#16121A]">{item.name}</span>
-                          <span className="block text-[11px] text-slate-500">Rwanda · RWF</span>
+                          <span className="block text-[9.9px] text-slate-500">Rwanda · RWF</span>
                         </span>
                         {selected && <FiCheckCircle className="size-5 shrink-0 text-[#16121A]" />}
                       </button>
@@ -609,10 +609,10 @@ export default function CheckoutClient({
                       }}
                       inputMode="tel"
                       placeholder="78 812 3456"
-                      className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-[#16121A] outline-none placeholder:text-slate-400"
+                      className="h-full min-w-0 flex-1 bg-transparent text-[13.5px] text-[#16121A] outline-none placeholder:text-slate-400"
                     />
                   </div>
-                  <p className="mt-1.5 text-[11px] text-slate-500">
+                  <p className="mt-1.5 text-[9.9px] text-slate-500">
                     Enter the number linked to {provider?.name || "your mobile money account"}. You can type 0788... or 250788...
                   </p>
                 </div>
@@ -659,10 +659,10 @@ export default function CheckoutClient({
               )}
             </button>
 
-            <p className="mt-4 text-[11px] leading-relaxed text-slate-500">
+            <p className="mt-4 text-[9.9px] leading-relaxed text-slate-500">
               By booking this lesson you agree to CoachPlus Academy&apos;s lesson and payment terms. Your booking is confirmed only after payment is verified.
             </p>
-            <p className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500">
+            <p className="mt-2 flex items-center gap-1.5 text-[9.9px] text-slate-500">
               <FiShield className="size-3.5" /> Secure checkout · {studentName}
             </p>
           </section>

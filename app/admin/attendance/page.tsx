@@ -97,7 +97,7 @@ function AttendanceCalendar({ records }: { records: BaseRow[] }) {
   return (
     <div className="rounded-2xl border border-slate-100 bg-white overflow-hidden">
       <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-        <h3 className="text-[13px] font-semibold text-slate-800 flex items-center gap-2">
+        <h3 className="text-[11.7px] font-semibold text-slate-800 flex items-center gap-2">
           <FiCalendar className="size-4 text-[#E91E63]" /> {monthLabel}
         </h3>
         <div className="flex items-center gap-1.5">
@@ -120,7 +120,7 @@ function AttendanceCalendar({ records }: { records: BaseRow[] }) {
       <div className="p-4">
         <div className="grid grid-cols-7 gap-1 mb-1.5">
           {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
-            <span key={d} className="text-center text-[9px] font-semibold uppercase text-slate-400">
+            <span key={d} className="text-center text-[8.1px] font-semibold uppercase text-slate-400">
               {d}
             </span>
           ))}
@@ -135,7 +135,7 @@ function AttendanceCalendar({ records }: { records: BaseRow[] }) {
               <div
                 key={iso}
                 title={status ? `${cell.toDateString()} — ${status}` : cell.toDateString()}
-                className={`aspect-square rounded-xl flex flex-col items-center justify-center text-[11px] transition-colors ${
+                className={`aspect-square rounded-xl flex flex-col items-center justify-center text-[9.9px] transition-colors ${
                   status === "PRESENT"
                     ? "bg-emerald-500 text-white font-bold"
                     : status === "ABSENT"
@@ -146,12 +146,12 @@ function AttendanceCalendar({ records }: { records: BaseRow[] }) {
                 }`}
               >
                 <span>{cell.getDate()}</span>
-                {isToday && <span className="text-[7px] font-semibold uppercase">today</span>}
+                {isToday && <span className="text-[6.3px] font-semibold uppercase">today</span>}
               </div>
             );
           })}
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-3 text-[10px] font-semibold text-slate-500">
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-[9px] font-semibold text-slate-500">
           <span className="inline-flex items-center gap-1.5">
             <span className="size-2.5 rounded-full bg-emerald-500" /> Studied / Present
           </span>
@@ -263,8 +263,8 @@ export default function AdminAttendancePage() {
                 : "border-slate-200 bg-white hover:border-slate-300"
             }`}
           >
-            <p className={`text-[13px] font-semibold ${tab === t.id ? "text-[#E91E63]" : "text-slate-700"}`}>{t.label}</p>
-            <p className="text-[11px] text-slate-500 mt-0.5">{t.description}</p>
+            <p className={`text-[11.7px] font-semibold ${tab === t.id ? "text-[#E91E63]" : "text-slate-700"}`}>{t.label}</p>
+            <p className="text-[9.9px] text-slate-500 mt-0.5">{t.description}</p>
           </button>
         ))}
       </div>
@@ -272,15 +272,15 @@ export default function AdminAttendancePage() {
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="rounded-2xl bg-white border border-slate-100 shadow-sm p-4">
           <p className="text-base font-bold text-slate-900">{stats.total}</p>
-          <p className="text-[11px] font-semibold text-slate-500 mt-0.5">Total Records</p>
+          <p className="text-[9.9px] font-semibold text-slate-500 mt-0.5">Total Records</p>
         </div>
         <div className="rounded-2xl bg-emerald-50 border border-emerald-100 shadow-sm p-4">
           <p className="text-base font-bold text-emerald-700">{stats.present}</p>
-          <p className="text-[11px] font-semibold text-emerald-600 mt-0.5">Present</p>
+          <p className="text-[9.9px] font-semibold text-emerald-600 mt-0.5">Present</p>
         </div>
         <div className="rounded-2xl bg-rose-50 border border-rose-100 shadow-sm p-4">
           <p className="text-base font-bold text-rose-700">{stats.absent}</p>
-          <p className="text-[11px] font-semibold text-rose-600 mt-0.5">Absent</p>
+          <p className="text-[9.9px] font-semibold text-rose-600 mt-0.5">Absent</p>
         </div>
       </div>
 
@@ -292,10 +292,10 @@ export default function AdminAttendancePage() {
         <>
         <div className="rounded-[28px] bg-white p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[11px] font-semibold text-[#E91E63] uppercase tracking-widest flex items-center gap-2">
+            <h2 className="text-[9.9px] font-semibold text-[#E91E63] uppercase tracking-widest flex items-center gap-2">
               <FiUsers /> {tab === "teacher" ? "Teachers" : "Students"}
             </h2>
-            <span className="text-[10px] font-semibold text-slate-400">{filteredPeople.length}</span>
+            <span className="text-[9px] font-semibold text-slate-400">{filteredPeople.length}</span>
           </div>
             <div className="relative">
               <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 size-4" />
@@ -326,11 +326,11 @@ export default function AdminAttendancePage() {
                       {p.name.charAt(0)}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-semibold text-slate-900 truncate">{p.name}</p>
-                      <p className="text-[11px] text-slate-400 truncate flex items-center gap-1">
+                      <p className="text-[11.7px] font-semibold text-slate-900 truncate">{p.name}</p>
+                      <p className="text-[9.9px] text-slate-400 truncate flex items-center gap-1">
                         <FiMail className="size-3 shrink-0" /> {p.email}
                       </p>
-                      <p className="mt-1 flex flex-wrap items-center gap-1 text-[10px] text-slate-400">
+                      <p className="mt-1 flex flex-wrap items-center gap-1 text-[9px] text-slate-400">
                         <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 font-semibold">
                           <FiCalendar className="size-2.5" /> {p.records.length}
                         </span>
@@ -383,7 +383,7 @@ export default function AdminAttendancePage() {
                     <div className="min-w-0 flex-1">
                       <h2 className="text-base sm:text-lg font-semibold text-slate-900 truncate">{selected.name}</h2>
                       <p className="text-xs text-slate-500 truncate">{selected.email}</p>
-                      <div className="mt-1.5 flex flex-wrap gap-1.5 text-[10px] font-semibold">
+                      <div className="mt-1.5 flex flex-wrap gap-1.5 text-[9px] font-semibold">
                         {selected.phone && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-white border border-slate-200 px-2 py-0.5 text-slate-600">
                             <FiPhone className="size-2.5" /> {selected.phone}
@@ -392,10 +392,10 @@ export default function AdminAttendancePage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-100 px-3 py-1.5 text-[11px] font-semibold text-emerald-700">
+                      <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-100 px-3 py-1.5 text-[9.9px] font-semibold text-emerald-700">
                         <FiCheckCircle className="size-3.5" /> {selected.present} Present
                       </span>
-                      <span className="inline-flex items-center gap-1.5 rounded-xl bg-rose-50 border border-rose-100 px-3 py-1.5 text-[11px] font-semibold text-rose-700">
+                      <span className="inline-flex items-center gap-1.5 rounded-xl bg-rose-50 border border-rose-100 px-3 py-1.5 text-[9.9px] font-semibold text-rose-700">
                         <FiXCircle className="size-3.5" /> {selected.absent} Absent
                       </span>
                     </div>
@@ -404,13 +404,13 @@ export default function AdminAttendancePage() {
 
                 <div className="p-5 sm:p-6 space-y-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-100 px-3 py-1.5 text-[11px] font-semibold text-emerald-700">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-100 px-3 py-1.5 text-[9.9px] font-semibold text-emerald-700">
                       <FiCheckCircle className="size-3.5" /> {selected.present} days studied
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-100 px-3 py-1.5 text-[11px] font-semibold text-rose-700">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-100 px-3 py-1.5 text-[9.9px] font-semibold text-rose-700">
                       <FiXCircle className="size-3.5" /> {selected.absent} absent
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 border border-slate-100 px-3 py-1.5 text-[11px] font-semibold text-slate-500">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 border border-slate-100 px-3 py-1.5 text-[9.9px] font-semibold text-slate-500">
                       <FiCalendar className="size-3.5" /> {selected.records.length} total
                     </span>
                   </div>
@@ -418,7 +418,7 @@ export default function AdminAttendancePage() {
                   <AttendanceCalendar records={selected.records} />
 
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-3">
+                    <p className="text-[9px] font-semibold uppercase tracking-widest text-slate-400 mb-3">
                       {tab === "student" ? "Recorded by teachers" : tab === "self" ? "Self-reported by student" : "Self-marked by teacher"}
                     </p>
                     {selected.records.length === 0 ? (
@@ -431,26 +431,26 @@ export default function AdminAttendancePage() {
                         <table className="w-full text-left">
                           <thead className="bg-slate-50">
                             <tr>
-                              <th className="px-4 py-2.5 text-[10px] font-semibold uppercase text-slate-500">Date</th>
-                              <th className="px-4 py-2.5 text-[10px] font-semibold uppercase text-slate-500">Day</th>
-                              <th className="px-4 py-2.5 text-[10px] font-semibold uppercase text-slate-500">Status</th>
-                              <th className="px-4 py-2.5 text-[10px] font-semibold uppercase text-slate-500">Time Used</th>
-                              <th className="px-4 py-2.5 text-[10px] font-semibold uppercase text-slate-500">Remarks</th>
+                              <th className="px-4 py-2.5 text-[9px] font-semibold uppercase text-slate-500">Date</th>
+                              <th className="px-4 py-2.5 text-[9px] font-semibold uppercase text-slate-500">Day</th>
+                              <th className="px-4 py-2.5 text-[9px] font-semibold uppercase text-slate-500">Status</th>
+                              <th className="px-4 py-2.5 text-[9px] font-semibold uppercase text-slate-500">Time Used</th>
+                              <th className="px-4 py-2.5 text-[9px] font-semibold uppercase text-slate-500">Remarks</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-50">
                             {selected.records.map((r) => (
                               <tr key={r.id} className="hover:bg-slate-50/60 transition-colors">
-                                <td className="px-4 py-3 text-[13px] text-slate-700 whitespace-nowrap">
+                                <td className="px-4 py-3 text-[11.7px] text-slate-700 whitespace-nowrap">
                                   {new Date(r.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                                 </td>
-                                <td className="px-4 py-3 text-[11px] text-slate-500">
+                                <td className="px-4 py-3 text-[9.9px] text-slate-500">
                                   {new Date(r.date).toLocaleDateString("en-US", { weekday: "long" })}
                                 </td>
                                 <td className="px-4 py-3">
                                   <StatusBadge status={r.status} />
                                 </td>
-                                <td className="px-4 py-3 text-[11px] text-slate-600 whitespace-nowrap">
+                                <td className="px-4 py-3 text-[9.9px] text-slate-600 whitespace-nowrap">
                                   {r.timeUsed ? (
                                     <span className="inline-flex items-center gap-1">
                                       <FiClock className="size-3 text-slate-300" /> {r.timeUsed}
@@ -459,7 +459,7 @@ export default function AdminAttendancePage() {
                                     "—"
                                   )}
                                 </td>
-                                <td className="px-4 py-3 text-[11px] text-slate-500 max-w-[220px] truncate">
+                                <td className="px-4 py-3 text-[9.9px] text-slate-500 max-w-[220px] truncate">
                                   {r.remarks || "—"}
                                 </td>
                               </tr>

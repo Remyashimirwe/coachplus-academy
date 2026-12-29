@@ -83,13 +83,13 @@ export default function PostHogDashboard() {
                 })}
               </div>
             )}
-            {data.daily.length > 1 && <div className="mt-2 flex justify-between text-[10px] text-slate-400"><span>{data.daily[0].day}</span><span>{data.daily[data.daily.length - 1].day}</span></div>}
+            {data.daily.length > 1 && <div className="mt-2 flex justify-between text-[9px] text-slate-400"><span>{data.daily[0].day}</span><span>{data.daily[data.daily.length - 1].day}</span></div>}
           </section>
           <div className="grid gap-6 xl:grid-cols-2">
             <Rows title="Popular pages" rows={data.pages} labelKey="page" metricKey="pageviews" metricLabel="Views" />
             <Rows title="Top referrers" rows={data.referrers} labelKey="referrer" metricKey="visits" metricLabel="Visits" />
           </div>
-          <p className="text-[11px] leading-5 text-slate-400">PostHog reports events collected by the website. Analytics may be affected by browser tracking protection or consent settings.</p>
+          <p className="text-[9.9px] leading-5 text-slate-400">PostHog reports events collected by the website. Analytics may be affected by browser tracking protection or consent settings.</p>
         </>
       ) : null}
     </div>
@@ -104,7 +104,7 @@ function Rows({ title, rows, labelKey, metricKey, metricLabel }: { title: string
   return (
     <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
       <div className="border-b border-slate-100 px-6 py-5"><h2 className="text-sm font-semibold text-slate-900">{title}</h2></div>
-      {rows.length === 0 ? <p className="p-8 text-center text-xs text-slate-400">No data for this period.</p> : <div className="overflow-x-auto"><table className="w-full text-left text-xs"><thead className="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500"><tr><th className="px-6 py-3 font-semibold">{labelKey === "page" ? "Page" : "Source"}</th><th className="px-4 py-3 text-right font-semibold">{metricLabel}</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.map((row, index) => <tr key={`${row[labelKey] ?? "unknown"}-${index}`}><td className="max-w-[320px] truncate px-6 py-3.5 text-slate-700" title={row[labelKey]}>{row[labelKey] || "Direct / unknown"}</td><td className="px-4 py-3.5 text-right tabular-nums text-slate-600">{number.format(Number(row[metricKey] ?? 0))}</td></tr>)}</tbody></table></div>}
+      {rows.length === 0 ? <p className="p-8 text-center text-xs text-slate-400">No data for this period.</p> : <div className="overflow-x-auto"><table className="w-full text-left text-xs"><thead className="bg-slate-50 text-[9px] uppercase tracking-wide text-slate-500"><tr><th className="px-6 py-3 font-semibold">{labelKey === "page" ? "Page" : "Source"}</th><th className="px-4 py-3 text-right font-semibold">{metricLabel}</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.map((row, index) => <tr key={`${row[labelKey] ?? "unknown"}-${index}`}><td className="max-w-[320px] truncate px-6 py-3.5 text-slate-700" title={row[labelKey]}>{row[labelKey] || "Direct / unknown"}</td><td className="px-4 py-3.5 text-right tabular-nums text-slate-600">{number.format(Number(row[metricKey] ?? 0))}</td></tr>)}</tbody></table></div>}
     </section>
   );
 }

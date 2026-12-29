@@ -122,24 +122,24 @@ function ReportModal({
               {report.student.user.name.charAt(0)}
             </div>
             <div className="min-w-0">
-              <p className="text-[13px] font-semibold text-slate-900 truncate">{report.student.user.name}</p>
+              <p className="text-[11.7px] font-semibold text-slate-900 truncate">{report.student.user.name}</p>
               <p className="text-xs text-slate-500 truncate">{report.student.user.email}</p>
             </div>
           </div>
 
           {report.teacher && (
-            <p className="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5">
+            <p className="text-[9.9px] font-semibold text-slate-500 flex items-center gap-1.5">
               <FiUser className="size-3.5" /> Reporting about: <span className="text-slate-800">{report.teacher.user.name}</span>
             </p>
           )}
 
           <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4">
-            <p className="text-[11px] font-semibold text-slate-400 uppercase mb-1.5">Message</p>
+            <p className="text-[9.9px] font-semibold text-slate-400 uppercase mb-1.5">Message</p>
             <p className="text-sm text-slate-700 whitespace-pre-wrap">{report.message}</p>
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1.5">Reply to student (optional)</label>
+            <label className="block text-[9.9px] font-semibold text-slate-600 mb-1.5">Reply to student (optional)</label>
             <textarea
               value={reply}
               onChange={(e) => setReply(e.target.value)}
@@ -150,7 +150,7 @@ function ReportModal({
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1.5">Internal note (admins only, never shown to the student)</label>
+            <label className="block text-[9.9px] font-semibold text-slate-600 mb-1.5">Internal note (admins only, never shown to the student)</label>
             <textarea
               value={internalNote}
               onChange={(e) => setInternalNote(e.target.value)}
@@ -161,7 +161,7 @@ function ReportModal({
             <button
               onClick={() => save("note")}
               disabled={!!saving}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-50 text-amber-700 border-2 border-amber-200 px-4 py-2 text-[12px] font-semibold hover:bg-amber-100 transition-all disabled:opacity-50"
+              className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-50 text-amber-700 border-2 border-amber-200 px-4 py-2 text-[10.8px] font-semibold hover:bg-amber-100 transition-all disabled:opacity-50"
             >
               {saving === "note" ? <FiLoader className="size-4 animate-spin" /> : <FiMessageSquare className="size-4" />}
               Add Internal Note
@@ -169,7 +169,7 @@ function ReportModal({
           </div>
 
           {status && (
-            <p className={`text-[11px] font-semibold flex items-center gap-1.5 ${status.success ? "text-emerald-600" : "text-rose-600"}`}>
+            <p className={`text-[9.9px] font-semibold flex items-center gap-1.5 ${status.success ? "text-emerald-600" : "text-rose-600"}`}>
               {status.success ? <FiCheckCircle /> : <FiAlertCircle />}
               {status.text}
             </p>
@@ -179,7 +179,7 @@ function ReportModal({
             <button
               onClick={() => save("reply")}
               disabled={!!saving}
-              className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-100 text-slate-700 border-2 border-slate-200 px-4 py-2.5 text-[13px] font-semibold hover:bg-slate-200 transition-all disabled:opacity-50"
+              className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-100 text-slate-700 border-2 border-slate-200 px-4 py-2.5 text-[11.7px] font-semibold hover:bg-slate-200 transition-all disabled:opacity-50"
             >
               {saving === "reply" ? <FiLoader className="size-4 animate-spin" /> : <FiSend className="size-4" />}
               Send Reply
@@ -187,7 +187,7 @@ function ReportModal({
             <button
               onClick={() => save("reviewed")}
               disabled={!!saving}
-              className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-50 text-blue-700 border-2 border-blue-200 px-4 py-2.5 text-[13px] font-semibold hover:bg-blue-100 transition-all disabled:opacity-50"
+              className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-50 text-blue-700 border-2 border-blue-200 px-4 py-2.5 text-[11.7px] font-semibold hover:bg-blue-100 transition-all disabled:opacity-50"
             >
               {saving === "reviewed" ? <FiLoader className="size-4 animate-spin" /> : <FiMessageSquare className="size-4" />}
               Mark Reviewed
@@ -195,7 +195,7 @@ function ReportModal({
             <button
               onClick={() => save("resolved")}
               disabled={!!saving}
-              className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 text-white px-4 py-2.5 text-[13px] font-semibold shadow-lg shadow-emerald-500/20 hover:bg-emerald-600 transition-all disabled:opacity-50"
+              className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 text-white px-4 py-2.5 text-[11.7px] font-semibold shadow-lg shadow-emerald-500/20 hover:bg-emerald-600 transition-all disabled:opacity-50"
             >
               {saving === "resolved" ? <FiLoader className="size-4 animate-spin" /> : <FiSend className="size-4" />}
               Resolve &amp; Notify
@@ -203,7 +203,7 @@ function ReportModal({
           </div>
 
           <div>
-            <p className="text-[11px] font-semibold text-slate-400 uppercase mb-2">History</p>
+            <p className="text-[9.9px] font-semibold text-slate-400 uppercase mb-2">History</p>
             <div className="space-y-2">
               {(report.events?.length ?? 0) === 0 && (
                 <p className="text-xs text-slate-400 italic">No history recorded for this report yet.</p>
@@ -211,7 +211,7 @@ function ReportModal({
               {report.events?.map((event) => (
                 <div
                   key={event.id}
-                  className={`rounded-xl border p-3 text-[12px] ${event.isInternal ? "bg-amber-50 border-amber-100" : "bg-slate-50 border-slate-100"}`}
+                  className={`rounded-xl border p-3 text-[10.8px] ${event.isInternal ? "bg-amber-50 border-amber-100" : "bg-slate-50 border-slate-100"}`}
                 >
                   <p className="font-semibold text-slate-700 capitalize">
                     {event.kind.replace("_", " ")}
@@ -294,19 +294,19 @@ export default function AdminReportsPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-2xl bg-white border border-slate-100 shadow-sm p-4">
           <p className="text-base font-bold text-slate-900">{stats.total}</p>
-          <p className="text-[11px] font-semibold text-slate-500 mt-0.5">Total</p>
+          <p className="text-[9.9px] font-semibold text-slate-500 mt-0.5">Total</p>
         </div>
         <div className="rounded-2xl bg-amber-50 border border-amber-100 shadow-sm p-4">
           <p className="text-base font-bold text-amber-700">{stats.newCount}</p>
-          <p className="text-[11px] font-semibold text-amber-600 mt-0.5">New</p>
+          <p className="text-[9.9px] font-semibold text-amber-600 mt-0.5">New</p>
         </div>
         <div className="rounded-2xl bg-blue-50 border border-blue-100 shadow-sm p-4">
           <p className="text-base font-bold text-blue-700">{stats.reviewed}</p>
-          <p className="text-[11px] font-semibold text-blue-600 mt-0.5">Reviewed</p>
+          <p className="text-[9.9px] font-semibold text-blue-600 mt-0.5">Reviewed</p>
         </div>
         <div className="rounded-2xl bg-emerald-50 border border-emerald-100 shadow-sm p-4">
           <p className="text-base font-bold text-emerald-700">{stats.resolved}</p>
-          <p className="text-[11px] font-semibold text-emerald-600 mt-0.5">Resolved</p>
+          <p className="text-[9.9px] font-semibold text-emerald-600 mt-0.5">Resolved</p>
         </div>
       </div>
 
@@ -326,7 +326,7 @@ export default function AdminReportsPage() {
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`rounded-xl px-4 py-2 text-[11px] font-semibold capitalize transition-all ${
+              className={`rounded-xl px-4 py-2 text-[9.9px] font-semibold capitalize transition-all ${
                 filter === f ? "bg-[#E91E63] text-white shadow-lg shadow-rose-500/20" : "bg-white border border-slate-200 text-slate-500 hover:border-slate-300"
               }`}
             >
@@ -341,7 +341,7 @@ export default function AdminReportsPage() {
       ) : filtered.length === 0 ? (
         <div className="rounded-2xl bg-white border border-slate-100 shadow-sm p-10 text-center">
           <FiFlag className="size-8 text-slate-300 mx-auto mb-2" />
-          <p className="text-slate-500 font-medium text-[13px]">No reports found.</p>
+          <p className="text-slate-500 font-medium text-[11.7px]">No reports found.</p>
         </div>
       ) : (
         <div className="grid md:grid-cols-2 2xl:grid-cols-3 gap-4">
@@ -352,15 +352,15 @@ export default function AdminReportsPage() {
               className="text-left rounded-2xl bg-white border border-slate-100 shadow-sm p-5 hover:border-[#E91E63]/30 hover:shadow-md transition-all flex flex-col h-full"
             >
               <div className="flex items-start justify-between gap-2 mb-3">
-                <p className="font-semibold text-slate-900 text-[13px]">{r.category}</p>
-                <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase border ${STATUS_STYLES[r.status] || "bg-slate-100 text-slate-500 border-slate-200"}`}>
+                <p className="font-semibold text-slate-900 text-[11.7px]">{r.category}</p>
+                <span className={`shrink-0 rounded-full px-2.5 py-1 text-[9px] font-bold uppercase border ${STATUS_STYLES[r.status] || "bg-slate-100 text-slate-500 border-slate-200"}`}>
                   {r.status}
                 </span>
               </div>
               <p className="text-xs text-slate-500 line-clamp-3 flex-1">{r.message}</p>
               <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                 <p className="text-xs font-semibold text-slate-700 truncate">{r.student.user.name}</p>
-                <p className="text-[10px] text-slate-400 flex items-center gap-1 shrink-0">
+                <p className="text-[9px] text-slate-400 flex items-center gap-1 shrink-0">
                   <FiClock className="size-3" /> {new Date(r.createdAt).toLocaleDateString()}
                 </p>
               </div>

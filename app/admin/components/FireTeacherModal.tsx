@@ -66,7 +66,7 @@ export default function FireTeacherModal({ teacher, onClose, onFired }: any) {
               <h2 className="text-base sm:text-lg font-semibold text-slate-900 truncate">
                 Dismiss {teacher.user.name}
               </h2>
-              <p className="text-[11px] text-slate-400 truncate">{teacher.user.email}</p>
+              <p className="text-[9.9px] text-slate-400 truncate">{teacher.user.email}</p>
             </div>
           </div>
           <button
@@ -78,13 +78,13 @@ export default function FireTeacherModal({ teacher, onClose, onFired }: any) {
         </div>
 
         <div className="p-5 sm:p-6 space-y-4">
-          <p className="text-[13px] text-slate-600 leading-relaxed">
+          <p className="text-[11.7px] text-slate-600 leading-relaxed">
             Write a message explaining why this teacher is being dismissed. The teacher will see this
             message when they log in and receive it by email.
           </p>
 
           <label className="block">
-            <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest">Reason / Message *</span>
+            <span className="text-[9px] font-semibold text-slate-500 uppercase tracking-widest">Reason / Message *</span>
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
@@ -95,12 +95,12 @@ export default function FireTeacherModal({ teacher, onClose, onFired }: any) {
           </label>
 
           {error && (
-            <div className="rounded-2xl p-3.5 border flex items-center gap-2 text-[13px] font-semibold bg-rose-50 border-rose-100 text-rose-600">
+            <div className="rounded-2xl p-3.5 border flex items-center gap-2 text-[11.7px] font-semibold bg-rose-50 border-rose-100 text-rose-600">
               <FiAlertCircle className="shrink-0" /> {error}
             </div>
           )}
           {success && (
-            <div className="rounded-2xl p-3.5 border flex items-center gap-2 text-[13px] font-semibold bg-emerald-50 border-emerald-100 text-emerald-700">
+            <div className="rounded-2xl p-3.5 border flex items-center gap-2 text-[11.7px] font-semibold bg-emerald-50 border-emerald-100 text-emerald-700">
               <FiCheckCircle className="shrink-0" /> {success}
             </div>
           )}
@@ -109,14 +109,14 @@ export default function FireTeacherModal({ teacher, onClose, onFired }: any) {
             <button
               onClick={onClose}
               disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-2xl bg-slate-100 px-5 py-2.5 text-[13px] font-semibold text-slate-600 hover:bg-slate-200 transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-2xl bg-slate-100 px-5 py-2.5 text-[11.7px] font-semibold text-slate-600 hover:bg-slate-200 transition-colors disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               onClick={handleFire}
               disabled={!canFire || busy}
-              className="inline-flex items-center gap-1.5 rounded-2xl bg-rose-500 text-white px-5 py-2.5 text-[13px] font-semibold hover:bg-rose-600 transition-all shadow-lg shadow-rose-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 rounded-2xl bg-rose-500 text-white px-5 py-2.5 text-[11.7px] font-semibold hover:bg-rose-600 transition-all shadow-lg shadow-rose-200 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {busy ? <FiLoader className="size-4 animate-spin" /> : <FiAlertTriangle className="size-4" />}
               {busy ? "Dismissing..." : "Dismiss Teacher"}

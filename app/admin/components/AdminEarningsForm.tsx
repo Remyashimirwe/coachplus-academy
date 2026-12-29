@@ -129,7 +129,7 @@ export default function AdminEarningsForm() {
         <button type="submit" disabled={submitting || (context?.teachers.length ?? 0) === 0} className="w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">
           {submitting ? "Saving…" : "Credit earnings"}
         </button>
-        <p className="text-[11px] leading-relaxed text-slate-500">Credits are recorded as teacher compensation expense and cannot be made as an unrecorded balance edit.</p>
+        <p className="text-[9.9px] leading-relaxed text-slate-500">Credits are recorded as teacher compensation expense and cannot be made as an unrecorded balance edit.</p>
       </form>
     </div>
   );

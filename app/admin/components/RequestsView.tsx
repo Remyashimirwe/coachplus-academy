@@ -279,21 +279,21 @@ export default function RequestsView({ requests, teachers }: RequestsViewProps) 
 
       <section className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 shadow-sm sm:p-4">
         <div>
-          <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-500">Request status</p>
+          <p className="mb-2 text-[9px] font-semibold uppercase tracking-widest text-slate-500">Request status</p>
           <div className="flex flex-wrap gap-2">
             {FILTERS.map((f) => (
               <button
                 key={f.id}
                 type="button"
                 onClick={() => setFilter(f.id)}
-                className={`rounded-xl px-3.5 py-2 text-[11px] font-semibold transition-all ${
+                className={`rounded-xl px-3.5 py-2 text-[9.9px] font-semibold transition-all ${
                   filter === f.id
                     ? "bg-[#0f172a] text-white shadow-sm"
                     : "border border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-white"
                 }`}
               >
                 {f.label}
-                <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${filter === f.id ? "bg-white/15" : "bg-white text-slate-500"}`}>
+                <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[9px] tabular-nums ${filter === f.id ? "bg-white/15" : "bg-white text-slate-500"}`}>
                   {f.id === "all" ? items.length : items.filter((request) => (f.id === "new" ? !request.status || request.status === "new" : request.status === f.id)).length}
                 </span>
               </button>
@@ -329,9 +329,9 @@ export default function RequestsView({ requests, teachers }: RequestsViewProps) 
 
         <div className="border-t border-slate-200 pt-3">
           <div className="mb-2 flex items-center justify-between gap-3">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">Location</p>
+            <p className="text-[9px] font-semibold uppercase tracking-widest text-slate-500">Location</p>
             {LOCATION_FIELDS.some(({ id }) => locationFilters[id]) && (
-              <button type="button" onClick={() => setLocationFilters(EMPTY_LOCATION_FILTERS)} className="text-[11px] font-semibold text-[#E91E63] hover:underline">
+              <button type="button" onClick={() => setLocationFilters(EMPTY_LOCATION_FILTERS)} className="text-[9.9px] font-semibold text-[#E91E63] hover:underline">
                 Clear location filters
               </button>
             )}
@@ -352,7 +352,7 @@ export default function RequestsView({ requests, teachers }: RequestsViewProps) 
               </label>
             ))}
           </div>
-          <p className="mt-2 text-[10px] text-slate-400">Choose any level or combine locations to narrow the requests.</p>
+          <p className="mt-2 text-[9px] text-slate-400">Choose any level or combine locations to narrow the requests.</p>
         </div>
         <div className="flex flex-col gap-3 border-t border-slate-200 pt-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs font-medium text-slate-500">Showing <span className="font-semibold text-slate-800">{filteredItems.length}</span> of {items.length} requests</p>
@@ -374,7 +374,7 @@ export default function RequestsView({ requests, teachers }: RequestsViewProps) 
             <div className="flex items-center gap-3">
               <div className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${stat.color} text-white`}><stat.icon className="size-4" /></div>
               <div className="min-w-0">
-                <h3 className="truncate text-[9px] font-semibold uppercase tracking-wide text-slate-500">{stat.label}</h3>
+                <h3 className="truncate text-[8.1px] font-semibold uppercase tracking-wide text-slate-500">{stat.label}</h3>
                 <p className="mt-0.5 text-base font-bold text-slate-900">{stat.value}</p>
               </div>
             </div>
@@ -387,10 +387,10 @@ export default function RequestsView({ requests, teachers }: RequestsViewProps) 
           <table className="w-full min-w-[1040px] text-left">
             <thead className="bg-slate-50">
               <tr className="border-b border-slate-100 bg-slate-50/70">
-                <th className="w-[28%] px-5 py-3 text-[10px] font-semibold uppercase tracking-widest text-slate-500">Applicant</th>
-                <th className="w-[24%] px-5 py-3 text-[10px] font-semibold uppercase tracking-widest text-slate-500">Contact</th>
-                <th className="w-[13%] px-5 py-3 text-[10px] font-semibold uppercase tracking-widest text-slate-500">Status</th>
-                <th className="w-[35%] px-5 py-3 text-right text-[10px] font-semibold uppercase tracking-widest text-slate-500">Actions</th>
+                <th className="w-[28%] px-5 py-3 text-[9px] font-semibold uppercase tracking-widest text-slate-500">Applicant</th>
+                <th className="w-[24%] px-5 py-3 text-[9px] font-semibold uppercase tracking-widest text-slate-500">Contact</th>
+                <th className="w-[13%] px-5 py-3 text-[9px] font-semibold uppercase tracking-widest text-slate-500">Status</th>
+                <th className="w-[35%] px-5 py-3 text-right text-[9px] font-semibold uppercase tracking-widest text-slate-500">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -403,27 +403,27 @@ export default function RequestsView({ requests, teachers }: RequestsViewProps) 
                       </div>
                       <div className="min-w-0">
                         <p className="max-w-[220px] truncate text-xs font-semibold text-slate-900" title={request.parent_name}>{request.parent_name}</p>
-                        <p className="mt-0.5 max-w-[320px] truncate text-[11px] text-slate-500" title={[request.programTitle, request.grade, request.learningMode].filter(Boolean).join(" · ") || "Tutoring request"}>
+                        <p className="mt-0.5 max-w-[320px] truncate text-[9.9px] text-slate-500" title={[request.programTitle, request.grade, request.learningMode].filter(Boolean).join(" · ") || "Tutoring request"}>
                           {[request.programTitle || request.grade, request.learningMode].filter(Boolean).join(" · ") || "Tutoring request"}
                         </p>
-                        <p className="mt-1 text-[10px] text-slate-400">Submitted {new Date(request.created_at).toLocaleDateString()}</p>
+                        <p className="mt-1 text-[9px] text-slate-400">Submitted {new Date(request.created_at).toLocaleDateString()}</p>
                       </div>
                     </div>
                   </td>
                   <td className="px-5 py-4">
-                    <p className="max-w-[260px] truncate text-[12px] font-semibold text-slate-700">{request.email}</p>
-                    {request.phone && <p className="mt-1 text-[11px] text-slate-400">{request.phone}</p>}
+                    <p className="max-w-[260px] truncate text-[10.8px] font-semibold text-slate-700">{request.email}</p>
+                    {request.phone && <p className="mt-1 text-[9.9px] text-slate-400">{request.phone}</p>}
                   </td>
                   <td className="px-5 py-4">
                     <span
-                      className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-tighter whitespace-nowrap ${
+                      className={`inline-flex rounded-full px-2.5 py-1 text-[9px] font-semibold uppercase tracking-tighter whitespace-nowrap ${
                         STATUS_STYLES[request.status] || "bg-slate-100 text-slate-600"
                       }`}
                     >
                       {request.status || "new"}
                     </span>
                     {request.assignedTeacher && (
-                      <p className="text-[10px] text-violet-600 mt-1 truncate">to {request.assignedTeacher.user.name}</p>
+                      <p className="text-[9px] text-violet-600 mt-1 truncate">to {request.assignedTeacher.user.name}</p>
                     )}
                   </td>
                   <td className="px-5 py-4">
@@ -488,7 +488,7 @@ export default function RequestsView({ requests, teachers }: RequestsViewProps) 
                       <Link
                         href={`/admin/requests/${request.id}`}
                         title="View all details"
-                        className="ml-1 inline-flex items-center gap-1.5 rounded-lg bg-[#0f172a] px-3 py-1.5 text-[11px] font-semibold text-white transition-all hover:bg-[#E91E63] whitespace-nowrap"
+                        className="ml-1 inline-flex items-center gap-1.5 rounded-lg bg-[#0f172a] px-3 py-1.5 text-[9.9px] font-semibold text-white transition-all hover:bg-[#E91E63] whitespace-nowrap"
                       >
                         <FiEye className="size-3.5" />
                         View all details

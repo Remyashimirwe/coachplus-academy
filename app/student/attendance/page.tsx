@@ -311,22 +311,22 @@ export default function StudentAttendancePage() {
                     </p>
                   </div>
                   {isPast && mark ? (
-                    <span className="rounded-full bg-slate-200 text-slate-500 text-[9px] font-black uppercase px-2 py-0.5 tracking-tighter">
+                    <span className="rounded-full bg-slate-200 text-slate-500 text-[8.1px] font-black uppercase px-2 py-0.5 tracking-tighter">
                       Finished
                     </span>
                   ) : isPast && !mark ? (
-                    <span className="rounded-full bg-slate-200 text-slate-400 text-[9px] font-black uppercase px-2 py-0.5 tracking-tighter">
+                    <span className="rounded-full bg-slate-200 text-slate-400 text-[8.1px] font-black uppercase px-2 py-0.5 tracking-tighter">
                       Not marked
                     </span>
                   ) : null}
                 </div>
 
                 {day.expected ? (
-                  <p className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1 mb-1">
+                  <p className="text-[9.9px] text-emerald-700 font-semibold flex items-center gap-1 mb-1">
                     <FiClock className="size-3" /> Expected {day.expected}
                   </p>
                 ) : (
-                  <p className="text-[11px] text-slate-400 italic mb-1">No preferred session</p>
+                  <p className="text-[9.9px] text-slate-400 italic mb-1">No preferred session</p>
                 )}
 
                 {!isPast && mark && !editing[day.iso] ? (
@@ -343,13 +343,13 @@ export default function StudentAttendancePage() {
                       </span>
                       <button
                         onClick={() => setEditing((prev) => ({ ...prev, [day.iso]: true }))}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[10px] font-semibold text-slate-600 hover:border-[#E91E63] hover:text-[#E91E63] transition-all"
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[9px] font-semibold text-slate-600 hover:border-[#E91E63] hover:text-[#E91E63] transition-all"
                       >
                         <FiEdit className="size-3" /> Edit
                       </button>
                     </div>
                     {mark.remarks && (
-                      <p className="text-[10px] text-amber-600 font-medium truncate" title={mark.remarks}>
+                      <p className="text-[9px] text-amber-600 font-medium truncate" title={mark.remarks}>
                         {mark.remarks}
                       </p>
                     )}
@@ -445,13 +445,13 @@ export default function StudentAttendancePage() {
                     <button
                       onClick={() => submitMark(day, "PRESENT")}
                       disabled={isSaving}
-                      className="mt-2 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-black text-white text-[10px] font-semibold px-3 py-2 transition-all hover:bg-slate-800 active:scale-95 disabled:opacity-60"
+                      className="mt-2 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-black text-white text-[9px] font-semibold px-3 py-2 transition-all hover:bg-slate-800 active:scale-95 disabled:opacity-60"
                     >
                       {isSaving ? <FiLoader className="size-3 animate-spin" /> : <FiCheck className="size-3" />}
                       Done
                     </button>
                     {timeError && (
-                      <p className="text-[10px] text-rose-600 font-semibold mt-1">{timeError}</p>
+                      <p className="text-[9px] text-rose-600 font-semibold mt-1">{timeError}</p>
                     )}
                   </div>
                 )}
@@ -471,7 +471,7 @@ export default function StudentAttendancePage() {
                       } bg-white text-slate-700`}
                     />
                     {cellError && (
-                      <p className="text-[10px] text-rose-600 font-semibold mt-1 flex items-center gap-1">
+                      <p className="text-[9px] text-rose-600 font-semibold mt-1 flex items-center gap-1">
                         <FiAlertCircle className="size-3 shrink-0" /> {cellError}
                       </p>
                     )}
@@ -481,7 +481,7 @@ export default function StudentAttendancePage() {
                 )}
 
                 {isSaved && (
-                  <p className="text-[10px] text-emerald-600 font-bold mt-2 flex items-center gap-1">
+                  <p className="text-[9px] text-emerald-600 font-bold mt-2 flex items-center gap-1">
                     <FiCheckCircle className="size-3" /> Saved
                   </p>
                 )}
@@ -497,7 +497,7 @@ export default function StudentAttendancePage() {
             <h2 className="font-bold text-slate-800">Teacher&apos;s Records</h2>
             <p className="text-xs text-slate-500 mt-0.5">Attendance your teacher recorded for you.</p>
           </div>
-          <span className="rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold px-2.5 py-1">
+          <span className="rounded-full bg-slate-100 text-slate-500 text-[9px] font-bold px-2.5 py-1">
             {teacherRecords.length} {teacherRecords.length === 1 ? "record" : "records"}
           </span>
         </div>
@@ -516,10 +516,10 @@ export default function StudentAttendancePage() {
                       <FiAlertCircle className="size-3" /> {r.remarks}
                     </p>
                   ) : (
-                    <p className="text-[11px] text-slate-400 mt-0.5">No schedule changes reported.</p>
+                    <p className="text-[9.9px] text-slate-400 mt-0.5">No schedule changes reported.</p>
                   )}
                   {r.timeUsed && r.status === "PRESENT" && (
-                    <p className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1">
+                    <p className="text-[9.9px] text-slate-500 mt-0.5 flex items-center gap-1">
                       <FiClock className="size-3 text-slate-300" /> Time: {r.timeUsed}
                     </p>
                   )}
@@ -560,7 +560,7 @@ export default function StudentAttendancePage() {
                       </p>
                     )}
                     {m.timeUsed && (
-                      <p className="text-[11px] text-slate-400 mt-0.5">Time used: {m.timeUsed}</p>
+                      <p className="text-[9.9px] text-slate-400 mt-0.5">Time used: {m.timeUsed}</p>
                     )}
                   </div>
                   <span

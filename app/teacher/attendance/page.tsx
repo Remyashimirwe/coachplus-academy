@@ -157,21 +157,21 @@ function DayCard({
     >
       <div className="flex items-center justify-between mb-2.5">
         <div>
-          <p className={`text-[13px] font-bold ${isToday ? "text-black" : "text-slate-800"}`}>
+          <p className={`text-[11.7px] font-bold ${isToday ? "text-black" : "text-slate-800"}`}>
             {day.date.toLocaleDateString("en-US", { weekday: "long" })}
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[9.9px] text-slate-500">
             {day.date.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
             {isToday && <span className="font-semibold text-black"> • Today</span>}
             {highlighted && !isToday && <span className="font-semibold text-black"> • Selected</span>}
           </p>
         </div>
         {isPast ? (
-          <span className="rounded-full bg-slate-200/70 text-slate-500 text-[9px] font-semibold uppercase px-2 py-0.5 tracking-tighter flex items-center gap-1">
+          <span className="rounded-full bg-slate-200/70 text-slate-500 text-[8.1px] font-semibold uppercase px-2 py-0.5 tracking-tighter flex items-center gap-1">
             <FiLock className="size-2.5" /> Finished
           </span>
         ) : expected ? (
-          <span className="rounded-full bg-slate-200 text-slate-700 text-[9px] font-semibold uppercase px-2 py-0.5 tracking-tighter">
+          <span className="rounded-full bg-slate-200 text-slate-700 text-[8.1px] font-semibold uppercase px-2 py-0.5 tracking-tighter">
             Scheduled
           </span>
         ) : null}
@@ -183,7 +183,7 @@ function DayCard({
             {expectedList.map((slot) => (
               <li
                 key={slot.time}
-                className="rounded-xl bg-white border border-slate-200 px-2.5 py-1.5 text-[10px] shadow-sm"
+                className="rounded-xl bg-white border border-slate-200 px-2.5 py-1.5 text-[9px] shadow-sm"
               >
                 <span className="font-bold text-slate-900">{slot.time}</span>
                 <span className="text-slate-300 mx-1">•</span>
@@ -192,7 +192,7 @@ function DayCard({
             ))}
           </ul>
         ) : (
-          <p className="text-[10px] text-slate-400 italic flex items-center gap-1">
+          <p className="text-[9px] text-slate-400 italic flex items-center gap-1">
             <FiBriefcase className="size-3" /> No student sessions scheduled
           </p>
         )}
@@ -201,7 +201,7 @@ function DayCard({
       {isPast ? (
         mark ? (
           <span
-            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[10px] font-semibold ${
+            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[9px] font-semibold ${
               mark.status === "PRESENT"
                 ? "bg-emerald-100 text-emerald-700"
                 : "bg-rose-100 text-rose-700"
@@ -216,13 +216,13 @@ function DayCard({
             {mark.timeUsed && <span className="ml-1 font-bold">• {mark.timeUsed}</span>}
           </span>
         ) : (
-          <p className="text-[10px] text-slate-400 italic">Not marked</p>
+          <p className="text-[9px] text-slate-400 italic">Not marked</p>
         )
       ) : mark && !editing ? (
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[10px] font-semibold ${
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[9px] font-semibold ${
                 mark.status === "PRESENT"
                   ? "bg-emerald-100 text-emerald-700"
                   : "bg-rose-100 text-rose-700"
@@ -238,13 +238,13 @@ function DayCard({
             </span>
             <button
               onClick={() => setEditing(true)}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[10px] font-semibold text-slate-600 hover:border-slate-900 hover:text-slate-900 transition-all"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[9px] font-semibold text-slate-600 hover:border-slate-900 hover:text-slate-900 transition-all"
             >
               <FiEdit className="size-3" /> Edit
             </button>
           </div>
           {mark.remarks && (
-            <p className="text-[9px] text-slate-400 italic truncate" title={mark.remarks}>
+            <p className="text-[8.1px] text-slate-400 italic truncate" title={mark.remarks}>
               {mark.remarks}
             </p>
           )}
@@ -267,7 +267,7 @@ function DayCard({
                   }}
                   disabled={isSaving}
                   title={opt.label}
-                  className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-2 text-[10px] font-semibold transition-all duration-150 active:scale-95 disabled:opacity-60 ${
+                  className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-2 text-[9px] font-semibold transition-all duration-150 active:scale-95 disabled:opacity-60 ${
                     active
                       ? `${opt.activeClass} shadow-lg`
                       : "border-slate-200 text-slate-500 hover:border-slate-300 hover:bg-slate-50 bg-white"
@@ -326,7 +326,7 @@ function DayCard({
                   }}
                   placeholder="Reason (required)"
                   aria-label={`${key} reason`}
-                  className={`mt-1.5 w-full rounded-xl border px-3 py-2 text-[10px] outline-none transition-all ${
+                  className={`mt-1.5 w-full rounded-xl border px-3 py-2 text-[9px] outline-none transition-all ${
                     cellError
                       ? "border-slate-400 bg-slate-100 text-slate-800"
                       : "border-slate-200 bg-white text-slate-700 focus:border-slate-400 focus:ring-2 focus:ring-slate-400/10"
@@ -336,7 +336,7 @@ function DayCard({
               <button
                 onClick={() => handleMark(day, "PRESENT")}
                 disabled={isSaving}
-                className="mt-2 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-black text-white text-[10px] font-semibold px-3 py-2 transition-all hover:bg-slate-800 active:scale-95 disabled:opacity-60"
+                className="mt-2 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-black text-white text-[9px] font-semibold px-3 py-2 transition-all hover:bg-slate-800 active:scale-95 disabled:opacity-60"
               >
                 {isSaving ? <FiLoader className="size-3 animate-spin" /> : <FiCheck className="size-3" />}
                 Done
@@ -360,7 +360,7 @@ function DayCard({
                 }
               }}
               placeholder="Reason (required)"
-              className={`w-full rounded-xl border px-3 py-2 text-[10px] outline-none transition-all ${
+              className={`w-full rounded-xl border px-3 py-2 text-[9px] outline-none transition-all ${
                 cellError
                   ? "border-slate-400 bg-slate-100 text-slate-800"
                   : "border-slate-200 bg-white text-slate-700 focus:border-slate-400 focus:ring-2 focus:ring-slate-400/10"
@@ -369,25 +369,25 @@ function DayCard({
           )}
 
           {mark?.remarks && !deviates(day, mark.status) && (
-            <p className="text-[9px] text-slate-400 italic truncate" title={mark.remarks}>
+            <p className="text-[8.1px] text-slate-400 italic truncate" title={mark.remarks}>
               {mark.remarks}
             </p>
           )}
 
           {mark?.timeUsed && mark.status !== "PRESENT" && (
-            <p className="text-[9px] text-slate-400 italic truncate">
+            <p className="text-[8.1px] text-slate-400 italic truncate">
               Time used: {mark.timeUsed}
             </p>
           )}
 
           {timeError && (
-            <p className="mt-1.5 text-[9px] font-semibold text-slate-700 flex items-center gap-1">
+            <p className="mt-1.5 text-[8.1px] font-semibold text-slate-700 flex items-center gap-1">
               <FiAlertCircle className="size-3 shrink-0" /> {timeError}
             </p>
           )}
 
           {cellError && (
-            <p className="mt-1.5 text-[9px] font-semibold text-slate-700 flex items-center gap-1">
+            <p className="mt-1.5 text-[8.1px] font-semibold text-slate-700 flex items-center gap-1">
               <FiAlertCircle className="size-3 shrink-0" /> {cellError}
             </p>
           )}
@@ -582,7 +582,7 @@ export default function AttendancePage() {
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-white/80 ring-1 ring-white/15 backdrop-blur">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[9px] font-semibold uppercase tracking-widest text-white/80 ring-1 ring-white/15 backdrop-blur">
                 <FiUser className="size-3" /> Teacher Dashboard
               </span>
             </div>
@@ -603,7 +603,7 @@ export default function AttendancePage() {
             </button>
             <div className="flex items-center gap-2 rounded-2xl bg-white/10 px-3 sm:px-4 py-2.5 ring-1 ring-white/15 backdrop-blur">
               <FiCalendar className="size-4 text-white/80 shrink-0" />
-              <span className="text-[11px] sm:text-xs font-medium text-white whitespace-nowrap">{weekLabel}</span>
+              <span className="text-[9.9px] sm:text-xs font-medium text-white whitespace-nowrap">{weekLabel}</span>
             </div>
             <button
               onClick={() => shiftWeek(1)}
@@ -614,7 +614,7 @@ export default function AttendancePage() {
             </button>
             <button
               onClick={() => setWeekStart(toISODate(weekRange(new Date()).start))}
-              className="px-3 sm:px-3.5 py-2.5 rounded-xl bg-white text-slate-900 text-[11px] font-semibold shadow-lg shadow-black/30 transition-all hover:bg-slate-200"
+              className="px-3 sm:px-3.5 py-2.5 rounded-xl bg-white text-slate-900 text-[9.9px] font-semibold shadow-lg shadow-black/30 transition-all hover:bg-slate-200"
             >
               This week
             </button>
@@ -635,7 +635,7 @@ export default function AttendancePage() {
               Click a student to view their profile and attendance for the week.
             </p>
           </div>
-          <span className="rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold px-3.5 py-1.5 w-fit ring-1 ring-slate-200">
+          <span className="rounded-full bg-slate-100 text-slate-700 text-[9px] font-semibold px-3.5 py-1.5 w-fit ring-1 ring-slate-200">
             {students.length} {students.length === 1 ? "student" : "students"} assigned
           </span>
         </div>
@@ -661,7 +661,7 @@ export default function AttendancePage() {
             <div className="overflow-x-auto -mx-4 px-4">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-100 text-[9px] font-bold uppercase tracking-widest text-slate-400">
+                  <tr className="border-b border-slate-100 text-[8.1px] font-bold uppercase tracking-widest text-slate-400">
                     <th className="py-3 pr-3">Student</th>
                     <th className="py-3 pr-3">Program / Subjects</th>
                     <th className="py-3 pr-3">Preferred Time</th>
@@ -689,30 +689,30 @@ export default function AttendancePage() {
                               <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full bg-white ring-2 ring-slate-900" />
                             </div>
                             <div className="min-w-0">
-                              <p className="text-[13px] font-semibold text-slate-900 truncate group-hover:text-black transition-colors">
+                              <p className="text-[11.7px] font-semibold text-slate-900 truncate group-hover:text-black transition-colors">
                                 {s.user.name}
                               </p>
-                              <p className="text-[11px] text-slate-400 truncate">{s.user.email}</p>
+                              <p className="text-[9.9px] text-slate-400 truncate">{s.user.email}</p>
                             </div>
                           </div>
                         </td>
                         <td className="py-3 pr-3">
-                          <p className="text-[11px] text-slate-600 max-w-[12rem] truncate" title={[s.program, s.subjects].filter(Boolean).join(" · ")}>
+                          <p className="text-[9.9px] text-slate-600 max-w-[12rem] truncate" title={[s.program, s.subjects].filter(Boolean).join(" · ")}>
                             {[s.program, s.subjects].filter(Boolean).join(" · ") || "—"}
                           </p>
                         </td>
                         <td className="py-3 pr-3">
                           {s.preferredTime ? (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold px-2.5 py-1">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 text-slate-700 text-[9px] font-semibold px-2.5 py-1">
                               <FiClock className="size-3" />
                               {s.preferredTime}
                             </span>
                           ) : (
-                            <span className="text-[11px] text-slate-400">—</span>
+                            <span className="text-[9.9px] text-slate-400">—</span>
                           )}
                         </td>
                         <td className="py-3 pr-3">
-                          <p className="text-[11px] text-slate-600 max-w-[10rem] truncate" title={s.preferredDays}>
+                          <p className="text-[9.9px] text-slate-600 max-w-[10rem] truncate" title={s.preferredDays}>
                             {s.preferredDays || "—"}
                           </p>
                         </td>
@@ -722,7 +722,7 @@ export default function AttendancePage() {
                               e.stopPropagation();
                               setSelectedStudent(s);
                             }}
-                            className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3.5 py-2 text-[11px] font-semibold transition-all active:scale-95 ${
+                            className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3.5 py-2 text-[9.9px] font-semibold transition-all active:scale-95 ${
                               isActive
                                 ? "bg-black border-black text-white shadow-lg shadow-black/25"
                                 : "border-slate-200 bg-white text-slate-600 hover:border-black hover:text-black hover:shadow-md hover:shadow-black/10"
@@ -767,12 +767,12 @@ export default function AttendancePage() {
                   </div>
                   <div className="min-w-0">
                     <h2 className="text-base font-semibold truncate">{selectedStudent.user.name}</h2>
-                    <p className="text-[11px] text-white/70 truncate flex items-center gap-1.5">
+                    <p className="text-[9.9px] text-white/70 truncate flex items-center gap-1.5">
                       <FiMail className="size-3 shrink-0" /> {selectedStudent.user.email}
                     </p>
                   </div>
                   <div className="ml-auto hidden sm:flex items-center gap-2">
-                    <span className="rounded-full bg-white/10 px-3 py-1 text-[9px] font-semibold uppercase tracking-widest text-white/80 ring-1 ring-white/15 backdrop-blur">
+                    <span className="rounded-full bg-white/10 px-3 py-1 text-[8.1px] font-semibold uppercase tracking-widest text-white/80 ring-1 ring-white/15 backdrop-blur">
                       {weekLabel}
                     </span>
                   </div>
@@ -786,8 +786,8 @@ export default function AttendancePage() {
                       <row.icon className="size-3.5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[8px] font-semibold uppercase tracking-widest text-slate-400">{row.label}</p>
-                      <p className="text-[11px] font-normal text-slate-800 break-words">{row.value}</p>
+                      <p className="text-[7.2px] font-semibold uppercase tracking-widest text-slate-400">{row.label}</p>
+                      <p className="text-[9.9px] font-normal text-slate-800 break-words">{row.value}</p>
                     </div>
                   </div>
                 ))}

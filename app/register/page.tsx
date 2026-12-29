@@ -155,7 +155,7 @@ export default function RegisterPage() {
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E91E63]">
               Join CoachPlus Academy
             </p>
-            <h1 className="mt-2 text-[32px] font-extrabold tracking-[-0.04em] text-[#21121f]">
+            <h1 className="mt-2 text-[28.8px] font-extrabold tracking-[-0.04em] text-[#21121f]">
               {t(locale, "Create your account")}
             </h1>
             <p className="mt-2 text-sm text-slate-500">
@@ -193,7 +193,7 @@ export default function RegisterPage() {
                     <span className={`mt-2 block text-sm font-bold ${active ? "text-[#C2185B]" : "text-[#21121f]"}`}>
                       {t(locale, item.label)}
                     </span>
-                    <span className="mt-0.5 block text-[10px] leading-snug text-slate-500">
+                    <span className="mt-0.5 block text-[9px] leading-snug text-slate-500">
                       {item.description}
                     </span>
                   </button>
@@ -224,7 +224,7 @@ export default function RegisterPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Your full name"
-                  className="h-12 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 text-[15px] text-[#21121f] outline-none transition placeholder:text-slate-400 focus:border-[#E91E63] focus:ring-2 focus:ring-[#E91E63]/15"
+                  className="h-12 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 text-[13.5px] text-[#21121f] outline-none transition placeholder:text-slate-400 focus:border-[#E91E63] focus:ring-2 focus:ring-[#E91E63]/15"
                 />
               </div>
             </div>
@@ -243,7 +243,7 @@ export default function RegisterPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="h-12 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 text-[15px] text-[#21121f] outline-none transition placeholder:text-slate-400 focus:border-[#E91E63] focus:ring-2 focus:ring-[#E91E63]/15"
+                  className="h-12 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 text-[13.5px] text-[#21121f] outline-none transition placeholder:text-slate-400 focus:border-[#E91E63] focus:ring-2 focus:ring-[#E91E63]/15"
                 />
               </div>
             </div>
@@ -263,7 +263,7 @@ export default function RegisterPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="At least 8 characters"
-                    className="h-12 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-10 text-[15px] text-[#21121f] outline-none transition placeholder:text-slate-400 focus:border-[#E91E63] focus:ring-2 focus:ring-[#E91E63]/15"
+                    className="h-12 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-10 text-[13.5px] text-[#21121f] outline-none transition placeholder:text-slate-400 focus:border-[#E91E63] focus:ring-2 focus:ring-[#E91E63]/15"
                   />
                   <button
                     type="button"
@@ -289,7 +289,7 @@ export default function RegisterPage() {
                     value={confirm}
                     onChange={(e) => setConfirm(e.target.value)}
                     placeholder="Repeat password"
-                    className="h-12 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 text-[15px] text-[#21121f] outline-none transition placeholder:text-slate-400 focus:border-[#E91E63] focus:ring-2 focus:ring-[#E91E63]/15"
+                    className="h-12 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 text-[13.5px] text-[#21121f] outline-none transition placeholder:text-slate-400 focus:border-[#E91E63] focus:ring-2 focus:ring-[#E91E63]/15"
                   />
                 </div>
               </div>

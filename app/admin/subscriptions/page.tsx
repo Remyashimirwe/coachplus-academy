@@ -87,7 +87,7 @@ export default function AdminSubscriptionsPage() {
 
       <div className="flex flex-wrap gap-2">
         {statuses.map((s) => (
-          <button key={s} onClick={() => setFilter(s)} className={`rounded-xl px-4 py-2 text-[11px] font-semibold capitalize ${filter === s ? "bg-slate-900 text-white" : "bg-white border border-slate-200 text-slate-600"}`}>
+          <button key={s} onClick={() => setFilter(s)} className={`rounded-xl px-4 py-2 text-[9.9px] font-semibold capitalize ${filter === s ? "bg-slate-900 text-white" : "bg-white border border-slate-200 text-slate-600"}`}>
             {s.replace("_", " ")}
           </button>
         ))}
@@ -117,22 +117,22 @@ export default function AdminSubscriptionsPage() {
                     <p className="text-sm font-semibold text-slate-900">
                       Subscription #{row.id} · {row.studentName || `Student #${row.studentId}`}
                     </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
+                    <p className="text-[9.9px] text-slate-500 mt-0.5">
                       Tutor: {row.teacherName || `Teacher #${row.teacherId}`} · {row.weeklyLessons} lessons/week · {money(row.pricePerPeriod, row.currency)} per period · {row.credits} credits
                     </p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
+                    <p className="text-[9.9px] text-slate-400 mt-0.5">
                       Next billing: {row.nextBillingAt ? new Date(row.nextBillingAt).toLocaleDateString() : "—"}
                     </p>
                   </div>
-                  <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${row.status === "active" ? "bg-emerald-100 text-emerald-700" : ["cancelled", "expired"].includes(row.status) ? "bg-slate-100 text-slate-600" : "bg-amber-100 text-amber-700"}`}>
+                  <span className={`rounded-full px-2.5 py-1 text-[9px] font-semibold ${row.status === "active" ? "bg-emerald-100 text-emerald-700" : ["cancelled", "expired"].includes(row.status) ? "bg-slate-100 text-slate-600" : "bg-amber-100 text-amber-700"}`}>
                     {row.status.replace("_", " ")}
                   </span>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {canPause && <button disabled={busy === row.id} onClick={() => changeStatus(row, "paused")} className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 disabled:opacity-50">Pause</button>}
-                  {canResume && <button disabled={busy === row.id} onClick={() => changeStatus(row, "active")} className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700 disabled:opacity-50">Reactivate</button>}
-                  {canCancel && <button disabled={busy === row.id} onClick={() => changeStatus(row, "cancelled")} className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-[11px] font-semibold text-rose-700 disabled:opacity-50">Cancel</button>}
-                  {canExpire && <button disabled={busy === row.id} onClick={() => changeStatus(row, "expired")} className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-600 disabled:opacity-50">Mark expired</button>}
+                  {canPause && <button disabled={busy === row.id} onClick={() => changeStatus(row, "paused")} className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[9.9px] font-semibold text-slate-700 disabled:opacity-50">Pause</button>}
+                  {canResume && <button disabled={busy === row.id} onClick={() => changeStatus(row, "active")} className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[9.9px] font-semibold text-emerald-700 disabled:opacity-50">Reactivate</button>}
+                  {canCancel && <button disabled={busy === row.id} onClick={() => changeStatus(row, "cancelled")} className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-[9.9px] font-semibold text-rose-700 disabled:opacity-50">Cancel</button>}
+                  {canExpire && <button disabled={busy === row.id} onClick={() => changeStatus(row, "expired")} className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[9.9px] font-semibold text-slate-600 disabled:opacity-50">Mark expired</button>}
                 </div>
               </div>
             );

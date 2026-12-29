@@ -31,7 +31,7 @@ export default function AuthShell({
               height={48}
               className="size-12 rounded-2xl object-cover shadow-lg ring-1 ring-white/30"
             />
-            <span className="text-[20px] font-bold tracking-[-0.04em] text-white">
+            <span className="text-[18px] font-bold tracking-[-0.04em] text-white">
               CoachPlus <span className="text-[#FFD1E2]">Academy</span>
             </span>
           </Link>
@@ -43,45 +43,45 @@ export default function AuthShell({
           </Link>
         </div>
 
-        <div className="relative z-10 my-10 max-w-[560px]">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-white/90 backdrop-blur">
-            <FiShield className="size-3.5" /> 1-on-1 tutoring in Rwanda
-          </span>
-          <h1 className="mt-6 text-[44px] font-extrabold leading-[1.02] tracking-[-0.055em] xl:text-[54px]">
+        <div className="relative z-10 my-6 max-w-[560px]">
+          <h1 className="text-[34.2px] font-bold leading-[1.04] tracking-[-0.05em] xl:text-[41.4px]">
             {isLogin
               ? "Welcome back. Keep your progress moving."
               : "Start learning with the right tutor."}
           </h1>
-          <p className="mt-5 max-w-[480px] text-base leading-relaxed text-white/85">
+          <p className="mt-4 max-w-[480px] text-sm leading-relaxed text-white/85">
             {isLogin
               ? "Sign in to manage lessons, message your tutor, track credits and book your next session."
               : "Create your account to find verified teachers, schedule trial lessons and pay with mobile money."}
           </p>
+          <p className="mt-4 inline-flex items-center gap-2 rounded-xl border border-white/35 bg-white/15 px-3.5 py-2 text-sm font-medium text-white backdrop-blur">
+            <FiVideo className="size-4" /> Learn on your schedule, online or at home.
+          </p>
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            <div className="flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-sm">
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/15">
+          <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
+            <div className="flex items-center gap-2.5 rounded-2xl border border-white/20 bg-white/10 px-3.5 py-2.5 backdrop-blur-sm">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/15">
                 <FiCheckCircle className="size-4" />
               </span>
-              <span className="text-sm font-semibold">Verified tutors</span>
+              <span className="text-sm font-medium">Verified tutors</span>
             </div>
-            <div className="flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-sm">
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/15">
-                <FiVideo className="size-4" />
+            <div className="flex items-center gap-2.5 rounded-2xl border border-white/20 bg-white/10 px-3.5 py-2.5 backdrop-blur-sm">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/15">
+                <FiShield className="size-4" />
               </span>
-              <span className="text-sm font-semibold">Online or in-person</span>
+              <span className="text-sm font-medium">Online or in-person</span>
             </div>
-            <div className="flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-sm sm:col-span-2">
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/15">
+            <div className="flex items-center gap-2.5 rounded-2xl border border-white/20 bg-white/10 px-3.5 py-2.5 backdrop-blur-sm sm:col-span-2">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/15">
                 <FiCreditCard className="size-4" />
               </span>
-              <span className="text-sm font-semibold">Pay with Airtel Money or MTN Mobile Money</span>
+              <span className="text-sm font-medium">Pay with Airtel Money or MTN Mobile Money</span>
             </div>
           </div>
         </div>
 
-        <div className="relative z-10 overflow-hidden rounded-[28px] border border-white/25 bg-white/10 p-2 shadow-2xl backdrop-blur-sm">
-          <div className="relative h-[210px] overflow-hidden rounded-[22px] bg-[#f4f1ff]">
+        <div className="relative z-10 overflow-hidden rounded-[24px] border border-white/25 bg-white/10 p-1.5 shadow-2xl backdrop-blur-sm">
+          <div className="relative h-[150px] overflow-hidden rounded-[18px] bg-[#f4f1ff] xl:h-[170px]">
             <Image
               src="/image2.jpeg"
               alt="CoachPlus learners"
@@ -89,13 +89,10 @@ export default function AuthShell({
               sizes="(min-width: 1024px) 520px, 0px"
               className="object-cover object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#21121f]/55 via-transparent to-transparent" />
-            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3">
-              <p className="text-sm font-bold text-white">Learn on your schedule, online or at home.</p>
-              <span className="hidden rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-bold text-[#21121f] sm:inline-flex">
-                CoachPlus Academy
-              </span>
-            </div>
+            <div className="absolute inset-0 bg-gradient-to-t from-[#21121f]/45 via-transparent to-transparent" />
+            <span className="absolute bottom-3 right-3 rounded-full bg-white/90 px-3 py-1 text-[9px] font-semibold text-[#21121f]">
+              CoachPlus Academy
+            </span>
           </div>
         </div>
       </section>
@@ -113,7 +110,7 @@ export default function AuthShell({
                 height={40}
                 className="size-10 rounded-xl object-cover shadow-sm"
               />
-              <span className="text-[17px] font-bold tracking-[-0.04em] text-[#21121f]">
+              <span className="text-[15.3px] font-bold tracking-[-0.04em] text-[#21121f]">
                 CoachPlus <span className="text-[#E91E63]">Academy</span>
               </span>
             </Link>

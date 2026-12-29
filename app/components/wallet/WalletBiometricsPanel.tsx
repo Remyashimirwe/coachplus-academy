@@ -192,7 +192,7 @@ export default function WalletBiometricsPanel({
                 <li key={credential.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                   <div>
                     <p className="text-sm font-semibold text-slate-800">{credential.deviceLabel || "This device"}</p>
-                    <p className="mt-0.5 text-[11px] text-slate-500">
+                    <p className="mt-0.5 text-[9.9px] text-slate-500">
                       Added {new Date(credential.createdAt).toLocaleDateString()}
                       {credential.lastUsedAt ? ` · Last used ${new Date(credential.lastUsedAt).toLocaleDateString()}` : ""}
                     </p>
@@ -214,10 +214,10 @@ export default function WalletBiometricsPanel({
             <div className="flex flex-col items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-center">
               <Image src={pairing.qrDataUrl} alt="QR code to pair a wallet device" width={340} height={340} unoptimized className="size-64 rounded-lg bg-white p-2" />
               <p className="text-xs font-semibold text-slate-800">Scan this with your other device</p>
-              <p className="max-w-md text-[11px] leading-relaxed text-slate-500">
+              <p className="max-w-md text-[9.9px] leading-relaxed text-slate-500">
                 Sign in to the same CoachPlus account on that device, open the scanned link, and confirm its fingerprint or face unlock. This one-time code expires {new Date(pairing.expiresAt).toLocaleTimeString()}.
               </p>
-              <a href={pairing.url} className="break-all text-[11px] font-medium text-[#E91E63] hover:underline">Open pairing link</a>
+              <a href={pairing.url} className="break-all text-[9.9px] font-medium text-[#E91E63] hover:underline">Open pairing link</a>
               <button type="button" onClick={() => setPairing(null)} className="text-xs font-semibold text-slate-500 hover:text-slate-700">Close QR code</button>
             </div>
           )}

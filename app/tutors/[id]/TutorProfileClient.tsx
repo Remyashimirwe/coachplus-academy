@@ -127,7 +127,7 @@ export default function TutorProfileClient({ id }: { id: string }) {
               />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-[28px] font-extrabold tracking-[-0.04em] text-[#16121A] sm:text-[34px]">
+                  <h1 className="text-[25.2px] font-extrabold tracking-[-0.04em] text-[#16121A] sm:text-[30.6px]">
                     {tutor.name}
                   </h1>
                   <FiCheckCircle className="size-5 text-[#16121A]" />

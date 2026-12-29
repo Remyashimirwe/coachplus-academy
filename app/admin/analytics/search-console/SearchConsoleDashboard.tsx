@@ -95,7 +95,7 @@ export default function SearchConsoleDashboard() {
             <RowsTable title="Top search queries" rows={data.queries} empty="No query data for this date range." />
             <RowsTable title="Top pages from Google Search" rows={data.pages} empty="No page data for this date range." />
           </div>
-          <p className="text-[11px] leading-5 text-slate-400">Search Console data may be delayed by a few days. Google can omit anonymized or low volume query rows.</p>
+          <p className="text-[9.9px] leading-5 text-slate-400">Search Console data may be delayed by a few days. Google can omit anonymized or low volume query rows.</p>
         </>
       ) : null}
     </div>
@@ -112,7 +112,7 @@ function RowsTable({ title, rows, empty }: { title: string; rows: SearchRow[]; e
       <div className="border-b border-slate-100 px-6 py-5"><h2 className="text-sm font-semibold text-slate-900">{title}</h2></div>
       {rows.length === 0 ? <p className="p-8 text-center text-xs text-slate-400">{empty}</p> : (
         <div className="overflow-x-auto"><table className="w-full text-left text-xs">
-          <thead className="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500"><tr><th className="px-6 py-3 font-semibold">{title.startsWith("Top search") ? "Query" : "Page"}</th><th className="px-4 py-3 text-right font-semibold">Clicks</th><th className="px-4 py-3 text-right font-semibold">Impressions</th></tr></thead>
+          <thead className="bg-slate-50 text-[9px] uppercase tracking-wide text-slate-500"><tr><th className="px-6 py-3 font-semibold">{title.startsWith("Top search") ? "Query" : "Page"}</th><th className="px-4 py-3 text-right font-semibold">Clicks</th><th className="px-4 py-3 text-right font-semibold">Impressions</th></tr></thead>
           <tbody className="divide-y divide-slate-100">{rows.map((row, index) => <tr key={`${row.keys?.[0] ?? "row"}-${index}`}><td className="max-w-[300px] truncate px-6 py-3.5 text-slate-700" title={row.keys?.[0]}>{row.keys?.[0] || "—"}</td><td className="px-4 py-3.5 text-right tabular-nums text-slate-600">{number.format(row.clicks)}</td><td className="px-4 py-3.5 text-right tabular-nums text-slate-600">{number.format(row.impressions)}</td></tr>)}</tbody>
         </table></div>
       )}

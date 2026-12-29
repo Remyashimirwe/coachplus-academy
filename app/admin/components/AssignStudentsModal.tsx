@@ -120,10 +120,10 @@ export default function AssignStudentsModal({ teacher, onClose, onAssigned }: an
                 <h2 className="text-base sm:text-lg font-semibold text-slate-900 truncate">
                   Assign Students to {teacher.user.name}
                 </h2>
-                <p className="text-[11px] text-slate-400 truncate flex items-center gap-1">
+                <p className="text-[9.9px] text-slate-400 truncate flex items-center gap-1">
                   <FiMail className="size-3 shrink-0" /> {teacher.user.email}
                 </p>
-                <div className="mt-1 flex flex-wrap items-center gap-1 text-[10px] text-slate-400">
+                <div className="mt-1 flex flex-wrap items-center gap-1 text-[9px] text-slate-400">
                   {teacher.subjects && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 font-semibold truncate max-w-[220px]">
                       <FiBookOpen className="size-2.5" /> {teacher.subjects}
@@ -144,7 +144,7 @@ export default function AssignStudentsModal({ teacher, onClose, onAssigned }: an
         {/* Body */}
         <div className="p-5 sm:p-6 flex-1 overflow-y-auto space-y-4">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <p className="text-[13px] font-semibold text-slate-700 flex items-center gap-1.5">
+            <p className="text-[11.7px] font-semibold text-slate-700 flex items-center gap-1.5">
               <FiUserCheck className="text-[#E91E63]" />
               {assignedCount} student{assignedCount === 1 ? "" : "s"} currently with this teacher
             </p>
@@ -162,7 +162,7 @@ export default function AssignStudentsModal({ teacher, onClose, onAssigned }: an
 
           {feedback && (
             <div
-              className={`rounded-2xl p-3.5 border flex items-center gap-2 text-[13px] font-semibold ${
+              className={`rounded-2xl p-3.5 border flex items-center gap-2 text-[11.7px] font-semibold ${
                 feedback.success
                   ? "bg-emerald-50 border-emerald-100 text-emerald-700"
                   : "bg-rose-50 border-rose-100 text-rose-600"
@@ -199,11 +199,11 @@ export default function AssignStudentsModal({ teacher, onClose, onAssigned }: an
                       {s.user.name.charAt(0)}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-semibold text-slate-900 truncate flex items-center gap-2">
+                      <p className="text-[11.7px] font-semibold text-slate-900 truncate flex items-center gap-2">
                         {s.user.name}
                         {label && (
                           <span
-                            className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                            className={`inline-flex items-center gap-1 text-[9px] font-semibold px-2 py-0.5 rounded-full ${
                               label === "Best match"
                                 ? "bg-amber-100 text-amber-700"
                                 : "bg-indigo-50 text-indigo-600"
@@ -213,10 +213,10 @@ export default function AssignStudentsModal({ teacher, onClose, onAssigned }: an
                           </span>
                         )}
                       </p>
-                      <p className="text-[11px] text-slate-400 truncate flex items-center gap-1">
+                      <p className="text-[9.9px] text-slate-400 truncate flex items-center gap-1">
                         <FiMail className="size-3 shrink-0" /> {s.user.email}
                       </p>
-                      <p className="mt-1 flex flex-wrap items-center gap-1 text-[10px] text-slate-400">
+                      <p className="mt-1 flex flex-wrap items-center gap-1 text-[9px] text-slate-400">
                         {s.subjects && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 font-semibold truncate max-w-[160px]">
                             <FiBookOpen className="size-2.5" /> {s.subjects}
@@ -232,7 +232,7 @@ export default function AssignStudentsModal({ teacher, onClose, onAssigned }: an
                     <button
                       onClick={() => handleToggleAssign(s)}
                       disabled={isBusy}
-                      className={`shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[11px] font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+                      className={`shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[9.9px] font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                         isAssignedHere
                           ? "bg-white text-rose-600 border-2 border-rose-200 hover:bg-rose-50"
                           : "bg-emerald-500 text-white hover:bg-emerald-600 shadow-lg shadow-emerald-100"

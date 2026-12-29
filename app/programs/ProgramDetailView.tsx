@@ -166,7 +166,7 @@ export default function ProgramDetailView({ program }: { program: Program }) {
               </Link>
                 
                 <div className="flex-1">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-3">{t(locale, "Included Subjects:")}</p>
+                  <p className="text-[9.9px] font-bold text-slate-400 uppercase tracking-wider mb-3">{t(locale, "Included Subjects:")}</p>
                   <ul className="space-y-2 mb-8">
                     {subject.topics.map((topic) => (
                       <li key={topic.id}>

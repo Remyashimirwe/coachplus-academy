@@ -73,7 +73,7 @@ export default function ApprovedTeachersView({ teachers: initialTeachers }: any)
         </div>
         <Link
           href="/admin/teachers"
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-[#0f172a] text-white text-[13px] font-semibold hover:bg-[#E91E63] transition-all shadow-lg shadow-slate-200"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-[#0f172a] text-white text-[11.7px] font-semibold hover:bg-[#E91E63] transition-all shadow-lg shadow-slate-200"
         >
           Teacher Applications <FiArrowRight className="size-4" />
         </Link>
@@ -86,7 +86,7 @@ export default function ApprovedTeachersView({ teachers: initialTeachers }: any)
               <FiUsers className="size-5" />
             </div>
             <div>
-              <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest">Total Teachers</p>
+              <p className="text-[9px] font-semibold text-slate-500 uppercase tracking-widest">Total Teachers</p>
               <p className="text-lg font-bold text-slate-900">{stats.total}</p>
             </div>
           </div>
@@ -97,7 +97,7 @@ export default function ApprovedTeachersView({ teachers: initialTeachers }: any)
               <FiCheckCircle className="size-5" />
             </div>
             <div>
-              <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest">Activated</p>
+              <p className="text-[9px] font-semibold text-slate-500 uppercase tracking-widest">Activated</p>
               <p className="text-lg font-bold text-emerald-700">{stats.active}</p>
             </div>
           </div>
@@ -108,7 +108,7 @@ export default function ApprovedTeachersView({ teachers: initialTeachers }: any)
               <FiClock className="size-5" />
             </div>
             <div>
-              <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest">Pending Activation</p>
+              <p className="text-[9px] font-semibold text-slate-500 uppercase tracking-widest">Pending Activation</p>
               <p className="text-lg font-bold text-amber-700">{stats.pending}</p>
             </div>
           </div>
@@ -119,7 +119,7 @@ export default function ApprovedTeachersView({ teachers: initialTeachers }: any)
               <FiUsers className="size-5" />
             </div>
             <div>
-              <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest">With Students</p>
+              <p className="text-[9px] font-semibold text-slate-500 uppercase tracking-widest">With Students</p>
               <p className="text-lg font-bold text-slate-900">{stats.withStudents}</p>
             </div>
           </div>
@@ -130,7 +130,7 @@ export default function ApprovedTeachersView({ teachers: initialTeachers }: any)
               <FiUserX className="size-5" />
             </div>
             <div>
-              <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest">Dismissed</p>
+              <p className="text-[9px] font-semibold text-slate-500 uppercase tracking-widest">Dismissed</p>
               <p className="text-lg font-bold text-slate-900">{stats.fired}</p>
             </div>
           </div>
@@ -159,13 +159,13 @@ export default function ApprovedTeachersView({ teachers: initialTeachers }: any)
             <table className="w-full text-left">
               <thead className="bg-slate-50">
                 <tr>
-                  <th className="px-5 py-3 text-[10px] font-semibold uppercase text-slate-500">Teacher</th>
-                  <th className="px-5 py-3 text-[10px] font-semibold uppercase text-slate-500">Contact</th>
-                  <th className="px-5 py-3 text-[10px] font-semibold uppercase text-slate-500">Subjects</th>
-                  <th className="px-5 py-3 text-[10px] font-semibold uppercase text-slate-500">Students</th>
-                  <th className="px-5 py-3 text-[10px] font-semibold uppercase text-slate-500">Joined</th>
-                  <th className="px-5 py-3 text-[10px] font-semibold uppercase text-slate-500">Status</th>
-                  <th className="px-5 py-3 text-[10px] font-semibold uppercase text-slate-500">Actions</th>
+                  <th className="px-5 py-3 text-[9px] font-semibold uppercase text-slate-500">Teacher</th>
+                  <th className="px-5 py-3 text-[9px] font-semibold uppercase text-slate-500">Contact</th>
+                  <th className="px-5 py-3 text-[9px] font-semibold uppercase text-slate-500">Subjects</th>
+                  <th className="px-5 py-3 text-[9px] font-semibold uppercase text-slate-500">Students</th>
+                  <th className="px-5 py-3 text-[9px] font-semibold uppercase text-slate-500">Joined</th>
+                  <th className="px-5 py-3 text-[9px] font-semibold uppercase text-slate-500">Status</th>
+                  <th className="px-5 py-3 text-[9px] font-semibold uppercase text-slate-500">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -184,37 +184,37 @@ export default function ApprovedTeachersView({ teachers: initialTeachers }: any)
                             )}
                           </div>
                           <div className="min-w-0">
-                            <p className="text-[13px] font-semibold text-slate-900 truncate">{t.user.name}</p>
-                            <p className="text-[11px] text-slate-400 truncate">{t.user.email}</p>
+                            <p className="text-[11.7px] font-semibold text-slate-900 truncate">{t.user.name}</p>
+                            <p className="text-[9.9px] text-slate-400 truncate">{t.user.email}</p>
                           </div>
                         </div>
                       </td>
                       <td className="px-5 py-4">
                         {t.phone ? (
-                          <p className="text-[11px] text-slate-600 flex items-center gap-1.5">
+                          <p className="text-[9.9px] text-slate-600 flex items-center gap-1.5">
                             <FiPhone className="size-3 text-slate-300 shrink-0" /> {t.phone}
                           </p>
                         ) : (
-                          <span className="text-[11px] text-slate-400">—</span>
+                          <span className="text-[9.9px] text-slate-400">—</span>
                         )}
                       </td>
-                      <td className="px-5 py-4 text-[11px] text-slate-500 max-w-[220px] truncate">{t.subjects || "—"}</td>
+                      <td className="px-5 py-4 text-[9.9px] text-slate-500 max-w-[220px] truncate">{t.subjects || "—"}</td>
                       <td className="px-5 py-4">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold px-2.5 py-1">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 text-slate-700 text-[9px] font-semibold px-2.5 py-1">
                           <FiUsers className="size-3" /> {t._count.students}
                         </span>
                       </td>
-                      <td className="px-5 py-4 text-[11px] text-slate-500 whitespace-nowrap">
+                      <td className="px-5 py-4 text-[9.9px] text-slate-500 whitespace-nowrap">
                         {new Date(t.user.createdAt).toLocaleDateString()}
                       </td>
                       <td className="px-5 py-4">
                         {fired ? (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-tighter text-rose-700">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-tighter text-rose-700">
                             <FiUserX className="size-3" /> Dismissed
                           </span>
                         ) : (
                           <span
-                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-tighter ${
+                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[9px] font-semibold uppercase tracking-tighter ${
                               activated ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"
                             }`}
                           >
@@ -226,20 +226,20 @@ export default function ApprovedTeachersView({ teachers: initialTeachers }: any)
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-2">
                           {fired ? (
-                            <span className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-1.5 text-[11px] font-semibold text-slate-400">
+                            <span className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-1.5 text-[9.9px] font-semibold text-slate-400">
                               <FiUserX className="size-3.5" /> Unavailable
                             </span>
                           ) : (
                             <>
                               <button
                                 onClick={() => setAssignTeacher(t)}
-                                className="inline-flex items-center gap-1.5 rounded-xl bg-[#E91E63] text-white px-3 py-1.5 text-[11px] font-semibold hover:bg-[#c81854] transition-all shadow-md shadow-rose-100"
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-[#E91E63] text-white px-3 py-1.5 text-[9.9px] font-semibold hover:bg-[#c81854] transition-all shadow-md shadow-rose-100"
                               >
                                 <FiUserPlus className="size-3.5" /> Assign
                               </button>
                               <button
                                 onClick={() => setFireTeacher(t)}
-                                className="inline-flex items-center gap-1.5 rounded-xl bg-white text-rose-600 border border-rose-200 px-3 py-1.5 text-[11px] font-semibold hover:bg-rose-50 transition-all"
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-white text-rose-600 border border-rose-200 px-3 py-1.5 text-[9.9px] font-semibold hover:bg-rose-50 transition-all"
                               >
                                 <FiAlertTriangle className="size-3.5" /> Dismiss
                               </button>

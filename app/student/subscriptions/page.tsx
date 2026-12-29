@@ -44,7 +44,7 @@ export default function StudentSubscriptionsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[28px] font-extrabold tracking-[-0.04em] text-[#16121A]">My subscriptions</h1>
+        <h1 className="text-[25.2px] font-extrabold tracking-[-0.04em] text-[#16121A]">My subscriptions</h1>
         <p className="mt-1 text-sm text-slate-600">
           Manage your lesson plans, credits and recurring billing.
         </p>
@@ -85,7 +85,7 @@ export default function StudentSubscriptionsPage() {
                     </p>
                   </div>
                   <span
-                    className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+                    className={`rounded-full px-3 py-1 text-[9.9px] font-bold ${
                       status === "active"
                         ? "bg-emerald-100 text-emerald-700"
                         : status === "paused"

@@ -100,7 +100,7 @@ export default function ToastProvider({ children }: { children: React.ReactNode 
                 className={`flex items-start gap-3 rounded-2xl border ${ring} bg-white p-3.5 shadow-xl shadow-slate-900/10`}
               >
                 <Icon className={`mt-0.5 size-4 shrink-0 ${color}`} />
-                <p className="flex-1 text-[13px] font-medium leading-snug text-slate-700">
+                <p className="flex-1 text-[11.7px] font-medium leading-snug text-slate-700">
                   {toast.message}
                 </p>
                 <button

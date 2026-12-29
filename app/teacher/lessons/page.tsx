@@ -120,7 +120,7 @@ export default function TeacherLessonsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-extrabold tracking-[-0.04em] text-[#16121A]">Schedule</h1>
+          <h1 className="text-[25.2px] font-extrabold tracking-[-0.04em] text-[#16121A]">Schedule</h1>
           <p className="mt-1 text-sm text-slate-600">Manage your upcoming and past lessons.</p>
         </div>
         <Link href="/teacher/students" className="rounded-xl border border-[#16121A] px-4 py-2.5 text-sm font-semibold text-[#16121A] hover:bg-[#16121A] hover:text-white">

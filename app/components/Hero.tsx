@@ -17,7 +17,7 @@ export default function Hero({ programs = [] }: { programs?: { id: number; title
 
       <div className="relative mx-auto grid max-w-[1320px] items-center gap-10 px-5 py-14 sm:px-6 md:py-20 lg:grid-cols-[1.03fr_0.97fr] lg:gap-8 lg:px-8">
         <div className="relative z-10 max-w-[680px]">
-          <h1 className="text-[42px] font-extrabold leading-[0.98] tracking-[-0.055em] text-white drop-shadow-[0_2px_12px_rgba(33,18,31,0.18)] sm:text-[58px] lg:text-[70px]">
+          <h1 className="text-[37.8px] font-extrabold leading-[0.98] tracking-[-0.055em] text-white drop-shadow-[0_2px_12px_rgba(33,18,31,0.18)] sm:text-[52.2px] lg:text-[63px]">
             Learn with a tutor who turns
             <br className="hidden sm:block" /> lessons into real progress.
           </h1>
@@ -29,19 +29,19 @@ export default function Hero({ programs = [] }: { programs?: { id: number; title
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href="/tutors"
-              className="inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-white px-7 text-[15px] font-semibold text-[#21121f] shadow-lg shadow-black/15 transition hover:-translate-y-0.5 hover:bg-[#21121f] hover:text-white"
+              className="inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-white px-7 text-[13.5px] font-semibold text-[#21121f] shadow-lg shadow-black/15 transition hover:-translate-y-0.5 hover:bg-[#21121f] hover:text-white"
             >
               Find your tutor
               <FiArrowRight className="size-4" />
             </Link>
             <Link
               href="/become-a-teacher"
-              className="inline-flex min-h-[52px] items-center rounded-xl border-2 border-white px-6 text-[15px] font-semibold text-white transition hover:bg-white hover:text-[#21121f]"
+              className="inline-flex min-h-[52px] items-center rounded-xl border-2 border-white px-6 text-[13.5px] font-semibold text-white transition hover:bg-white hover:text-[#21121f]"
             >
               Become a tutor
             </Link>
           </div>
-          <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3 text-[13px] font-medium text-white/90">
+          <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3 text-[11.7px] font-medium text-white/90">
             <span className="inline-flex items-center gap-2">
               <FiCheckCircle className="size-4" /> Verified local teachers
             </span>
@@ -68,18 +68,18 @@ export default function Hero({ programs = [] }: { programs?: { id: number; title
           </div>
 
           <div className="absolute left-0 top-[18%] hidden w-[190px] rounded-2xl border border-white/50 bg-white/95 p-4 shadow-[0_18px_50px_rgba(33,18,31,0.24)] backdrop-blur sm:block">
-            <div className="flex items-center gap-2 text-[12px] font-bold text-[#21121f]">
+            <div className="flex items-center gap-2 text-[10.8px] font-bold text-[#21121f]">
               <span className="grid size-7 place-items-center rounded-lg bg-[#fff0f3] text-[#E91E63]">
                 <FiCheckCircle className="size-4" />
               </span>
               Verified tutor
             </div>
-            <p className="mt-2 text-[11px] leading-relaxed text-slate-600">
+            <p className="mt-2 text-[9.9px] leading-relaxed text-slate-600">
               Profiles reviewed for qualifications, experience and safer learning.
             </p>
           </div>
 
-          <div className="absolute right-[2%] top-[6%] hidden items-center gap-2 rounded-full bg-white/95 px-3.5 py-2 text-[11px] font-bold text-[#21121f] shadow-lg backdrop-blur md:flex">
+          <div className="absolute right-[2%] top-[6%] hidden items-center gap-2 rounded-full bg-white/95 px-3.5 py-2 text-[9.9px] font-bold text-[#21121f] shadow-lg backdrop-blur md:flex">
             <span className="size-2 rounded-full bg-emerald-500" />
             Tutors available today
           </div>
@@ -88,7 +88,7 @@ export default function Hero({ programs = [] }: { programs?: { id: number; title
 
       {programs.length > 0 && (
         <div className="relative border-t border-white/20 bg-[#21121f]/15">
-          <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-center gap-x-8 gap-y-2 px-5 py-4 text-[12px] font-semibold text-white/90 sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-center gap-x-8 gap-y-2 px-5 py-4 text-[10.8px] font-semibold text-white/90 sm:px-6 lg:px-8">
             {programs.slice(0, 6).map((program) => (
               <span key={program.id}>{program.title}</span>
             ))}

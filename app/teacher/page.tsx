@@ -162,7 +162,7 @@ export default function TeacherPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold text-[#C2185B]">{greeting()}, {firstName} 👋</p>
-          <h1 className="mt-1 text-[28px] font-extrabold tracking-[-0.04em] text-[#16121A] sm:text-[34px]">
+          <h1 className="mt-1 text-[25.2px] font-extrabold tracking-[-0.04em] text-[#16121A] sm:text-[30.6px]">
             Your teaching dashboard
           </h1>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
@@ -230,7 +230,7 @@ export default function TeacherPage() {
                       {formatWhen(booking.scheduledAt)} · {booking.durationMinutes || 50} min
                     </p>
                   </div>
-                  <span className={`rounded-full px-3 py-1 text-[11px] font-bold ${booking.status === "confirmed" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
+                  <span className={`rounded-full px-3 py-1 text-[9.9px] font-bold ${booking.status === "confirmed" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
                     {booking.status === "confirmed" ? "Confirmed" : "Awaiting payment"}
                   </span>
                 </div>
@@ -242,17 +242,17 @@ export default function TeacherPage() {
             <Link href="/teacher/lessons" className="rounded-2xl border border-slate-100 p-4 transition hover:border-[#FFB3D1] hover:bg-[#fff9fb]">
               <FiClock className="size-5 text-[#C2185B]" />
               <p className="mt-2 text-sm font-bold">Manage schedule</p>
-              <p className="mt-1 text-[11px] text-slate-500">Complete or cancel lessons</p>
+              <p className="mt-1 text-[9.9px] text-slate-500">Complete or cancel lessons</p>
             </Link>
             <Link href="/teacher/messages" className="rounded-2xl border border-slate-100 p-4 transition hover:border-[#FFB3D1] hover:bg-[#fff9fb]">
               <FiMessageCircle className="size-5 text-[#C2185B]" />
               <p className="mt-2 text-sm font-bold">Messages</p>
-              <p className="mt-1 text-[11px] text-slate-500">Talk to students and parents</p>
+              <p className="mt-1 text-[9.9px] text-slate-500">Talk to students and parents</p>
             </Link>
             <Link href="/teacher/wallet" className="rounded-2xl border border-slate-100 p-4 transition hover:border-[#FFB3D1] hover:bg-[#fff9fb]">
               <FiDollarSign className="size-5 text-[#C2185B]" />
               <p className="mt-2 text-sm font-bold">Earnings & wallet</p>
-              <p className="mt-1 text-[11px] text-slate-500">
+              <p className="mt-1 text-[9.9px] text-slate-500">
                 {walletLocked ? "Unlock your wallet" : "Withdraw to mobile money"}
               </p>
             </Link>
@@ -273,7 +273,7 @@ export default function TeacherPage() {
                   </span>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{student.user?.name || "Student"}</p>
-                    <p className="truncate text-[11px] text-slate-500">{student.program || student.subjects || student.user?.email}</p>
+                    <p className="truncate text-[9.9px] text-slate-500">{student.program || student.subjects || student.user?.email}</p>
                   </div>
                 </Link>
               ))}
@@ -298,10 +298,10 @@ export default function TeacherPage() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{conversation.peer?.name || "Student"}</p>
-                    <p className="truncate text-[11px] text-slate-500">{conversation.lastMessage?.text || "Start a conversation"}</p>
+                    <p className="truncate text-[9.9px] text-slate-500">{conversation.lastMessage?.text || "Start a conversation"}</p>
                   </div>
                   {!!conversation.unreadCount && (
-                    <span className="grid size-5 place-items-center rounded-full bg-[#E91E63] text-[10px] font-bold text-white">{conversation.unreadCount}</span>
+                    <span className="grid size-5 place-items-center rounded-full bg-[#E91E63] text-[9px] font-bold text-white">{conversation.unreadCount}</span>
                   )}
                 </Link>
               ))}

@@ -245,7 +245,7 @@ export default function MobileMoneyPayModal({
                 }}
                 inputMode="tel"
                 placeholder="78 812 3456"
-                className="h-full min-w-0 flex-1 bg-transparent text-[15px] outline-none"
+                className="h-full min-w-0 flex-1 bg-transparent text-[13.5px] outline-none"
               />
             </div>
 
@@ -272,7 +272,7 @@ export default function MobileMoneyPayModal({
                 `Pay ${formatMoney(amount, currency)}`
               )}
             </button>
-            <p className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-500">
+            <p className="mt-3 flex items-center gap-1.5 text-[9.9px] text-slate-500">
               <FiShield className="size-3.5" /> Secure mobile money payment. You may receive a prompt on your phone.
             </p>
           </>
