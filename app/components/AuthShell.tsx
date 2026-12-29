@@ -3,12 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ReactNode } from "react";
-import {
-  FiCheckCircle,
-  FiCreditCard,
-  FiShield,
-  FiVideo,
-} from "react-icons/fi";
 
 export default function AuthShell({
   children,
@@ -45,7 +39,7 @@ export default function AuthShell({
 
         <div className="relative z-10 flex flex-1 flex-col justify-center gap-5 py-4">
           <div className="overflow-hidden rounded-[24px] border border-white/30 bg-white/10 p-1.5 shadow-[0_24px_60px_rgba(33,18,31,0.25)] backdrop-blur-sm">
-            <div className="relative h-[150px] overflow-hidden rounded-[18px] bg-[#f4f1ff] xl:h-[170px]">
+            <div className="relative h-[260px] overflow-hidden rounded-[18px] bg-[#f4f1ff] xl:h-[320px]">
               <Image
                 src="/image2.jpeg"
                 alt="CoachPlus learners"
@@ -71,30 +65,6 @@ export default function AuthShell({
                 ? "Sign in to manage lessons, message your tutor, track credits and book your next session."
                 : "Create your account to find verified teachers, schedule trial lessons and pay with mobile money."}
             </p>
-            <p className="mt-3 inline-flex items-center gap-2 rounded-xl border border-white/35 bg-white/15 px-3.5 py-2 text-sm font-medium text-white backdrop-blur">
-              <FiVideo className="size-4" /> Learn on your schedule, online or at home.
-            </p>
-
-            <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
-              <div className="flex items-center gap-2.5 rounded-2xl border border-white/20 bg-white/10 px-3.5 py-2.5 backdrop-blur-sm">
-                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/15">
-                  <FiCheckCircle className="size-4" />
-                </span>
-                <span className="text-sm font-medium">Verified tutors</span>
-              </div>
-              <div className="flex items-center gap-2.5 rounded-2xl border border-white/20 bg-white/10 px-3.5 py-2.5 backdrop-blur-sm">
-                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/15">
-                  <FiShield className="size-4" />
-                </span>
-                <span className="text-sm font-medium">Online or in-person</span>
-              </div>
-              <div className="flex items-center gap-2.5 rounded-2xl border border-white/20 bg-white/10 px-3.5 py-2.5 backdrop-blur-sm sm:col-span-2">
-                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/15">
-                  <FiCreditCard className="size-4" />
-                </span>
-                <span className="text-sm font-medium">Pay with Airtel Money or MTN Mobile Money</span>
-              </div>
-            </div>
           </div>
         </div>
       </section>
