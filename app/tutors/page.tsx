@@ -9,7 +9,12 @@ export const metadata = pageMetadata({
   path: "/tutors",
 });
 
-export default function TutorsPage() {
+export default async function TutorsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ program?: string; subject?: string; topic?: string }>;
+}) {
+  const params = await searchParams;
   return (
     <main className="min-h-screen bg-[#f8f7fb] pt-[72px]">
       <div className="border-b border-slate-100 bg-white">
@@ -21,17 +26,21 @@ export default function TutorsPage() {
             </p>
           </div>
           <div className="flex items-center gap-2 text-sm">
-            <Link href="/programs" className="font-semibold text-slate-600 hover:text-[#16121A]">
+            <Link href="/programs" className="font-semibold text-slate-600 hover:text-[#21121f]">
               Browse programs
             </Link>
             <span className="text-slate-300">/</span>
-            <Link href="/request" className="font-semibold text-[#E91E63] hover:underline">
-              Request a tutor
+            <Link href="/tutors" className="font-semibold text-[#E91E63] hover:underline">
+              All tutors
             </Link>
           </div>
         </div>
       </div>
-      <TutorDirectory />
+      <TutorDirectory
+        initialProgram={params.program || ""}
+        initialSubject={params.subject || ""}
+        initialTopic={params.topic || ""}
+      />
     </main>
   );
 }

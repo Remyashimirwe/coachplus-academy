@@ -19,7 +19,9 @@ import {
  *
  * Query params:
  *  - search:      search by name, subject, specialty, or bio (case-insensitive)
+ *  - program:     filter by program title (matches tutor subjects/headline/bio/specialties)
  *  - subject:     filter by subject/specialty name (case-insensitive contains)
+ *  - topic:       filter by topic name (matches tutor subjects/headline/bio/specialties)
  *  - language:    filter by spoken language name
  *  - country:     filter by country of origin
  *  - minPrice:    minimum price per lesson (minor units)
@@ -38,7 +40,9 @@ async function handleGET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search")?.trim();
+    const program = searchParams.get("program")?.trim();
     const subject = searchParams.get("subject")?.trim();
+    const topic = searchParams.get("topic")?.trim();
     const language = searchParams.get("language")?.trim();
     const country = searchParams.get("country")?.trim();
     const minPriceRaw = searchParams.get("minPrice");
@@ -128,6 +132,40 @@ async function handleGET(request: Request) {
       };
     }
 
+    const tutorTextConditions = (term: string, includeName = false) => {
+      const variants = new Set<string>([term]);
+      if (/mathematics/i.test(term)) {
+        variants.add(term.replace(/mathematics/gi, (match) =>
+          match[0] === "M" ? "Math" : "math",
+        ));
+      } else if (/\bmath\b/i.test(term)) {
+        variants.add(term.replace(/\bmath\b/gi, (match) =>
+          match[0] === "M" ? "Mathematics" : "mathematics",
+        ));
+      }
+      const conditions: Record<string, unknown>[] = [];
+      for (const variant of variants) {
+        if (includeName) {
+          conditions.push({
+            user: { name: { contains: variant, mode: "insensitive" } },
+          });
+        }
+        conditions.push(
+          { subjects: { contains: variant, mode: "insensitive" } },
+          { tutorProfile: { bio: { contains: variant, mode: "insensitive" } } },
+          { tutorProfile: { headline: { contains: variant, mode: "insensitive" } } },
+          {
+            tutorProfile: {
+              specialties: {
+                some: { name: { contains: variant, mode: "insensitive" } },
+              },
+            },
+          },
+        );
+      }
+      return conditions;
+    };
+
     const andConditions: Record<string, unknown>[] = [];
     if (deliveryModes.length > 0) {
       andConditions.push({
@@ -143,40 +181,22 @@ async function handleGET(request: Request) {
         availableDays: { contains: day, mode: "insensitive" },
       });
     }
+    if (program) {
+      andConditions.push({ OR: tutorTextConditions(program) });
+    }
+    if (subject) {
+      andConditions.push({ OR: tutorTextConditions(subject) });
+    }
+    if (topic) {
+      andConditions.push({ OR: tutorTextConditions(topic) });
+    }
     if (andConditions.length > 0) {
       where.AND = andConditions;
     }
 
-    // Search across name, subjects, specialties, bio.
-    const orConditions: Record<string, unknown>[] = [];
+    // Free-text search across name, subjects, specialties and bio.
     if (search) {
-      orConditions.push(
-        { user: { name: { contains: search, mode: "insensitive" } } },
-        { subjects: { contains: search, mode: "insensitive" } },
-        { tutorProfile: { bio: { contains: search, mode: "insensitive" } } },
-        { tutorProfile: { headline: { contains: search, mode: "insensitive" } } },
-        {
-          tutorProfile: {
-            specialties: { some: { name: { contains: search, mode: "insensitive" } } },
-          },
-        },
-      );
-    }
-
-    // Subject filter on teacher.subjects or TutorProfile specialties.
-    if (subject) {
-      orConditions.push(
-        { subjects: { contains: subject, mode: "insensitive" } },
-        {
-          tutorProfile: {
-            specialties: { some: { name: { contains: subject, mode: "insensitive" } } },
-          },
-        },
-      );
-    }
-
-    if (orConditions.length > 0) {
-      where.OR = orConditions;
+      where.OR = tutorTextConditions(search, true);
     }
 
     const includeShape = {

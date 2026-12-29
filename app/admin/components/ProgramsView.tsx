@@ -564,7 +564,7 @@ export default function ProgramsView({ programs }: any) {
       <div className="flex items-start gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/70 px-4 py-3 text-sm text-indigo-950">
         <FiEye className="mt-0.5 size-4 shrink-0 text-indigo-600" />
         <p className="leading-relaxed">
-          Use the eye buttons to show or hide a category, sub-category, or subject on both the <strong>Become a Teacher</strong> and <strong>Request a Teacher</strong> forms.
+          Use the eye buttons to show or hide a category, sub-category, or subject on the <strong>Become a Teacher</strong> form and tutor directory filters.
           Hidden items stay in Manage Learning and can be shown again at any time.
         </p>
       </div>

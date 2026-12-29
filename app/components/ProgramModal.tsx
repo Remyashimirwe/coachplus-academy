@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { FiX, FiArrowRight, FiCheck } from "react-icons/fi";
+import { FiX, FiArrowRight } from "react-icons/fi";
 import Link from "next/link";
 import { useEffect } from "react";
 import { localizedContent, localizedDatabaseText, t, useSiteLocale } from "../lib/site-i18n";
@@ -140,35 +140,41 @@ export default function ProgramModal({ program, isOpen, onClose }: ProgramModalP
                             className="h-full w-full object-cover"
                           />
                         </div>
-                        <h4 className="font-medium text-slate-800 text-base">{localizedContent(locale, subject.name, subject.nameFr)}</h4>
+                        <Link
+                          href={`/tutors?program=${encodeURIComponent(program.title)}&subject=${encodeURIComponent(subject.name)}`}
+                          className="text-base font-medium text-slate-800 transition-colors hover:text-[#E91E63]"
+                        >
+                          {localizedContent(locale, subject.name, subject.nameFr)}
+                        </Link>
                       </div>
 
                       <div className="flex-1">
                         <div className="flex flex-wrap gap-2 mb-6">
                           {subject.topics.map((topic) => (
-                            <div 
-                              key={topic.id} 
-                              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200 group/topic hover:border-[#E91E63]/30 transition-all shadow-sm"
+                            <Link
+                              key={topic.id}
+                              href={`/tutors?program=${encodeURIComponent(program.title)}&subject=${encodeURIComponent(subject.name)}&topic=${encodeURIComponent(topic.name)}`}
+                              className="group/topic flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 shadow-sm transition-all hover:border-[#E91E63]/50 hover:bg-[#fff0f5]"
                             >
-                              <div className="size-2 rounded-full bg-[#E91E63]/30 group-hover/topic:bg-[#E91E63] transition-colors" />
-                              <span className="text-[10px] font-bold text-slate-600">
+                              <span className="size-2 rounded-full bg-[#E91E63]/30 transition-colors group-hover/topic:bg-[#E91E63]" />
+                              <span className="text-[10px] font-bold text-slate-600 group-hover/topic:text-[#C2185B]">
                                 {localizedContent(locale, topic.name, topic.nameFr)}
                               </span>
-                            </div>
+                            </Link>
                           ))}
                           {subject.topics.length === 0 && (
                             <div className="col-span-2">
-                              <span className="text-[10px] text-slate-400 italic">{t(locale, "Core curriculum covered")}</span>
+                              <span className="text-[10px] italic text-slate-400">{t(locale, "Core curriculum covered")}</span>
                             </div>
                           )}
                         </div>
                       </div>
 
                       <Link
-                        href={`/request?programId=${program.id}&subjectId=${subject.id}`}
-                        className="flex items-center justify-center gap-2 rounded-xl bg-white border border-slate-200 py-2.5 text-[10px] font-bold text-[#E91E63] transition-all hover:bg-[#E91E63] hover:text-white hover:border-[#E91E63] active:scale-95"
+                        href={`/tutors?program=${encodeURIComponent(program.title)}&subject=${encodeURIComponent(subject.name)}`}
+                        className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] py-2.5 text-[10px] font-bold text-white shadow-sm transition-all hover:brightness-105 active:scale-95"
                       >
-                        {t(locale, "Request Teacher")}
+                        {t(locale, "Find a tutor")}
                         <FiArrowRight className="size-3" />
                       </Link>
                     </motion.div>

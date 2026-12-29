@@ -42,10 +42,14 @@ function youtubeId(url?: string | null) {
 
 export default function TutorDirectory({
   embedded = false,
+  initialProgram = "",
   initialSubject = "",
+  initialTopic = "",
 }: {
   embedded?: boolean;
+  initialProgram?: string;
   initialSubject?: string;
+  initialTopic?: string;
 }) {
   const router = useRouter();
   const [tutors, setTutors] = useState<TutorSummary[]>([]);
@@ -54,7 +58,9 @@ export default function TutorDirectory({
   const [error, setError] = useState("");
   const [selectedId, setSelectedId] = useState("");
   const [search, setSearch] = useState("");
+  const [program, setProgram] = useState(initialProgram);
   const [subject, setSubject] = useState(initialSubject);
+  const [topic, setTopic] = useState(initialTopic);
   const [deliveryMode, setDeliveryMode] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [minRating, setMinRating] = useState("");
@@ -73,7 +79,9 @@ export default function TutorDirectory({
         try {
           const params = new URLSearchParams({ limit: "40" });
           if (search.trim()) params.set("search", search.trim());
+          if (program) params.set("program", program);
           if (subject) params.set("subject", subject);
+          if (topic) params.set("topic", topic);
           if (deliveryMode) params.set("deliveryMode", deliveryMode);
           if (maxPrice) params.set("maxPrice", maxPrice);
           if (minRating) params.set("minRating", minRating);
@@ -105,7 +113,7 @@ export default function TutorDirectory({
       return () => controller.abort();
     }, 250);
     return () => clearTimeout(timer);
-  }, [search, subject, deliveryMode, maxPrice, minRating, timeSlot]);
+  }, [search, program, subject, topic, deliveryMode, maxPrice, minRating, timeSlot]);
 
   const sortedTutors = useMemo(() => {
     const list = [...tutors];
@@ -123,11 +131,13 @@ export default function TutorDirectory({
 
   const selectedTutor =
     sortedTutors.find((tutor) => tutor.id === selectedId) || sortedTutors[0] || null;
-  const activeFilterCount = [search, subject, deliveryMode, maxPrice, minRating, timeSlot].filter(Boolean).length;
+  const activeFilterCount = [search, program, subject, topic, deliveryMode, maxPrice, minRating, timeSlot].filter(Boolean).length;
 
   const clearFilters = () => {
     setSearch("");
+    setProgram("");
     setSubject("");
+    setTopic("");
     setDeliveryMode("");
     setMaxPrice("");
     setMinRating("");
@@ -173,12 +183,42 @@ export default function TutorDirectory({
             </p>
           </div>
           <Link
-            href="/request"
-            className="rounded-xl border border-[#16121A] px-4 py-2.5 text-sm font-semibold text-[#16121A] transition hover:bg-[#16121A] hover:text-white"
+            href="/programs"
+            className="rounded-xl border border-[#21121f] px-4 py-2.5 text-sm font-semibold text-[#21121f] transition hover:bg-[#21121f] hover:text-white"
           >
-            Request a custom match
+            Browse programs
           </Link>
         </div>
+
+        {(program || subject || topic) && (
+          <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-[#FFD1E2] bg-[#FFF5F9] px-4 py-3 text-sm">
+            <span className="font-semibold text-[#9D174D]">Filtered by:</span>
+            {program && (
+              <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#21121f] shadow-sm">
+                Program: {program}
+                <button type="button" onClick={() => setProgram("")} aria-label="Clear program filter">
+                  <FiX className="size-3.5" />
+                </button>
+              </span>
+            )}
+            {subject && (
+              <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#21121f] shadow-sm">
+                Subject: {subject}
+                <button type="button" onClick={() => setSubject("")} aria-label="Clear subject filter">
+                  <FiX className="size-3.5" />
+                </button>
+              </span>
+            )}
+            {topic && (
+              <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#21121f] shadow-sm">
+                Topic: {topic}
+                <button type="button" onClick={() => setTopic("")} aria-label="Clear topic filter">
+                  <FiX className="size-3.5" />
+                </button>
+              </span>
+            )}
+          </div>
+        )}
 
         {/* Primary filter row — Preply-style */}
         <div className="mb-3 grid gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_8px_24px_rgba(15,23,42,0.04)] md:grid-cols-4">
@@ -205,6 +245,9 @@ export default function TutorDirectory({
               className="h-6 w-full bg-white text-sm font-semibold text-[#16121A] outline-none"
             >
               <option value="">Any subject</option>
+              {subject && !subjectOptions.includes(subject) && (
+                <option value={subject}>{subject}</option>
+              )}
               {subjectOptions.map((option) => (
                 <option key={option} value={option}>{option}</option>
               ))}
@@ -333,10 +376,10 @@ export default function TutorDirectory({
                     Clear filters
                   </button>
                   <Link
-                    href="/request"
-                    className="rounded-xl border border-[#16121A] px-4 py-2.5 text-sm font-semibold text-[#16121A]"
+                    href="/programs"
+                    className="rounded-xl border border-[#21121f] px-4 py-2.5 text-sm font-semibold text-[#21121f]"
                   >
-                    Request a teacher
+                    Browse programs
                   </Link>
                 </div>
               </div>

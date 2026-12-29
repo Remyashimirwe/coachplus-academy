@@ -10,10 +10,19 @@ import { localizedContent, localizedDatabaseText, t, useSiteLocale } from "../li
 
 const MAX_LENGTH = 200;
 
+type Topic = {
+  id: number;
+  name: string;
+  nameFr?: string | null;
+  image: string | null;
+};
+
 type Subject = {
   id: number;
   name: string;
   nameFr?: string | null;
+  image: string | null;
+  topics: Topic[];
 };
 
 type Program = {
@@ -30,7 +39,7 @@ type Program = {
 
 export default function ProgramsSection({ programs }: { programs: Program[] }) {
   const locale = useSiteLocale();
-  const [selectedProgram, setSelectedProgram] = useState<any>(null);
+  const [selectedProgram, setSelectedProgram] = useState<Program | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const router = useRouter();
 
@@ -39,10 +48,10 @@ export default function ProgramsSection({ programs }: { programs: Program[] }) {
     setIsModalOpen(true);
   };
 
-  const handleRequestTeacher = (e: React.MouseEvent, programId: number) => {
+  const handleFindTutor = (e: React.MouseEvent, programTitle: string) => {
     e.preventDefault();
     e.stopPropagation();
-    router.push(`/request?programId=${programId}`);
+    router.push(`/tutors?program=${encodeURIComponent(programTitle)}`);
   };
 
   const displayPrograms = programs;
@@ -142,10 +151,10 @@ export default function ProgramsSection({ programs }: { programs: Program[] }) {
                         {t(locale, "Show Details")}
                       </button>
                       <button
-                        onClick={(e) => handleRequestTeacher(e, program.id)}
-                        className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl bg-[#21121f] text-sm font-bold text-white transition-all hover:bg-[#E91E63] active:scale-95 shadow-md"
+                        onClick={(e) => handleFindTutor(e, program.title)}
+                        className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] text-sm font-bold text-white shadow-md transition-all hover:brightness-105 active:scale-95"
                       >
-                        {t(locale, "Request a Teacher")}
+                        {t(locale, "Find a tutor")}
                       </button>
                     </div>
                   </div>

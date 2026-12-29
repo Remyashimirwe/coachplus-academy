@@ -21,7 +21,6 @@ const footerGroups = [
       { label: "Why Choose Us", href: "/why-choose-us" },
       { label: "Become a Teacher", href: "/become-a-teacher" },
       { label: "Application Status", href: "/application-status" },
-      { label: "Request a Teacher", href: "/request" },
     ],
   },
   {
@@ -36,7 +35,7 @@ const footerGroups = [
 
 export default function Footer() {
   const locale = useSiteLocale();
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<{ email?: string; role?: string } | null>(null);
 
   useEffect(() => {
     const fetchSession = async () => {

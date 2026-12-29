@@ -84,10 +84,10 @@ export default function ProgramDetailView({ program }: { program: Program }) {
               
               <div className="mt-5">
                 <Link
-                  href={`/request?programId=${program.id}`}
+                  href={`/tutors?program=${encodeURIComponent(program.title)}`}
                   className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-xl bg-white px-4 text-xs font-bold text-[#E91E63] shadow-xl transition-all hover:-translate-y-1 hover:shadow-2xl active:scale-95"
                 >
-                  {t(locale, "Request a Teacher")}
+                  {t(locale, "Find a tutor")}
                   <FiArrowRight className="size-3.5" />
                 </Link>
               </div>
@@ -158,15 +158,26 @@ export default function ProgramDetailView({ program }: { program: Program }) {
                     <FiCheck className="size-5" />
                   </div>
                 </div>
-              <h3 className="text-xs font-bold text-slate-900 mb-4">{localizedContent(locale, subject.name, subject.nameFr)}</h3>
+              <Link
+                href={`/tutors?program=${encodeURIComponent(program.title)}&subject=${encodeURIComponent(subject.name)}`}
+                className="text-xs font-bold text-slate-900 mb-4 hover:text-[#E91E63] transition-colors"
+              >
+                {localizedContent(locale, subject.name, subject.nameFr)}
+              </Link>
                 
                 <div className="flex-1">
                   <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-3">{t(locale, "Included Subjects:")}</p>
                   <ul className="space-y-2 mb-8">
                     {subject.topics.map((topic) => (
-                      <li key={topic.id} className="flex items-center gap-2 text-xs font-medium text-slate-600">
-                        <div className="size-1.5 rounded-full bg-[#E91E63]/40" />
-                        {localizedContent(locale, topic.name, topic.nameFr)}
+                      <li key={topic.id}>
+                        <Link
+                          href={`/tutors?program=${encodeURIComponent(program.title)}&subject=${encodeURIComponent(subject.name)}&topic=${encodeURIComponent(topic.name)}`}
+                          className="flex items-center gap-2 text-xs font-medium text-slate-600 hover:text-[#E91E63] transition-colors"
+                        >
+                          <span className="size-1.5 rounded-full bg-[#E91E63]/50" />
+                          {localizedContent(locale, topic.name, topic.nameFr)}
+                          <FiArrowRight className="size-3 opacity-0 transition-opacity group-hover:opacity-100" />
+                        </Link>
                       </li>
                     ))}
                     {subject.topics.length === 0 && (
@@ -176,10 +187,10 @@ export default function ProgramDetailView({ program }: { program: Program }) {
                 </div>
 
                 <Link
-                  href={`/request?programId=${program.id}&subjectId=${subject.id}`}
-                  className="flex items-center justify-center gap-2 rounded-xl bg-[#E91E63] py-2.5 text-xs font-bold text-white transition-all hover:bg-[#7B1FA2] active:scale-95 shadow-lg shadow-rose-500/20"
+                  href={`/tutors?program=${encodeURIComponent(program.title)}&subject=${encodeURIComponent(subject.name)}`}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] py-2.5 text-xs font-bold text-white transition-all hover:brightness-105 active:scale-95 shadow-lg shadow-rose-500/20"
                 >
-                  {t(locale, "Request a Teacher")}
+                  {t(locale, "Find a tutor")}
                   <FiArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               </motion.div>
@@ -208,10 +219,10 @@ export default function ProgramDetailView({ program }: { program: Program }) {
               </p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <Link
-                  href="/request"
-                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[#E91E63] px-5 text-xs font-bold text-white shadow-xl shadow-rose-500/25 transition-all hover:-translate-y-1 hover:bg-[#7B1FA2]"
+                  href={`/tutors?program=${encodeURIComponent(program.title)}`}
+                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] px-5 text-xs font-bold text-white shadow-xl shadow-rose-500/25 transition-all hover:-translate-y-1 hover:brightness-105"
                 >
-                  {t(locale, "Get Started Now")}
+                  {t(locale, "Find a tutor")}
                   <FiArrowRight className="size-4" />
                 </Link>
                 <Link

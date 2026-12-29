@@ -5,9 +5,9 @@ import { SITE_URL } from "@/app/lib/site-url";
 const publicPaths = [
   "/",
   "/programs",
+  "/tutors",
   "/how-it-works",
   "/why-choose-us",
-  "/request",
   "/become-a-teacher",
   "/privacy-policy",
   "/terms-of-service",

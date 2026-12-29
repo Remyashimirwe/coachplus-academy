@@ -103,10 +103,10 @@ function FeaturedTutors() {
               Tell us what you want to learn and our team will match you with the right teacher.
             </p>
             <Link
-              href="/request"
+              href="/programs"
               className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#E91E63] px-5 py-3 text-sm font-semibold text-white"
             >
-              Request a teacher <FiArrowRight className="size-4" />
+              Browse programs <FiArrowRight className="size-4" />
             </Link>
           </div>
         ) : (

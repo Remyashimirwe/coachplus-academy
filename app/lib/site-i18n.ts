@@ -67,6 +67,10 @@ const french: Record<string, string> = {
 };
 
 Object.assign(french, {
+  "Find a tutor": "Trouver un tuteur",
+  "Browse programs": "Voir les programmes",
+  "Create your account": "Créez votre compte",
+  "Already have an account?": "Vous avez déjà un compte ?",
   "Log in": "Connexion",
   "Continue with Facebook": "Continuer avec Facebook",
   "Sign up as a student": "S'inscrire comme élève",

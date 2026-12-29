@@ -55,10 +55,10 @@ export default function ProgramsPage({
     setIsModalOpen(true);
   };
 
-  const handleRequestTeacher = (e: React.MouseEvent, programId: number) => {
+  const handleFindTutor = (e: React.MouseEvent, programTitle: string) => {
     e.preventDefault();
     e.stopPropagation();
-    router.push(`/request?programId=${programId}`);
+    router.push(`/tutors?program=${encodeURIComponent(programTitle)}`);
   };
 
   const MAX_LENGTH = 200;
@@ -83,10 +83,10 @@ export default function ProgramsPage({
                 {t(locale, "We're currently expanding our offerings. Please check back later or contact us for custom tutoring needs.")}
               </p>
               <Link
-                href="/request"
-                className="mt-8 inline-flex items-center justify-center rounded-2xl bg-[#E91E63] px-8 py-4 text-sm font-bold text-white transition-all hover:bg-[#7B1FA2] active:scale-95 shadow-lg shadow-rose-500/20"
+                href="/tutors"
+                className="mt-8 inline-flex items-center justify-center rounded-2xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] px-8 py-4 text-sm font-bold text-white transition-all hover:brightness-105 active:scale-95 shadow-lg shadow-rose-500/20"
               >
-                {t(locale, "Request a Custom Category")}
+                {t(locale, "Find a tutor")}
               </Link>
             </div>
           ) : (
@@ -158,10 +158,10 @@ export default function ProgramsPage({
                           <FiArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
                         </button>
                         <button
-                          onClick={(e) => handleRequestTeacher(e, program.id)}
-                          className="flex items-center justify-center gap-2 rounded-2xl bg-[#E91E63] py-3 text-sm font-bold text-white transition-all hover:bg-[#7B1FA2] active:scale-95 shadow-lg shadow-rose-500/20"
+                          onClick={(e) => handleFindTutor(e, program.title)}
+                          className="flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] py-3 text-sm font-bold text-white transition-all hover:brightness-105 active:scale-95 shadow-lg shadow-rose-500/20"
                         >
-                          {t(locale, "Request a Teacher")}
+                          {t(locale, "Find a tutor")}
                           <FiArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
                         </button>
                       </div>
@@ -201,10 +201,10 @@ export default function ProgramsPage({
             transition={{ duration: 0.5, delay: 0.2 }}
           >
             <Link
-              href="/request"
-              className="group inline-flex min-h-13 items-center justify-center gap-2 rounded-full bg-white px-8 text-sm font-medium text-[#E91E63] transition hover:-translate-y-0.5 hover:shadow-[0_20px_40px_rgba(0,0,0,0.3)]"
+              href="/tutors"
+              className="group inline-flex min-h-13 items-center justify-center gap-2 rounded-full bg-white px-8 text-sm font-semibold text-[#E91E63] transition hover:-translate-y-0.5 hover:shadow-[0_20px_40px_rgba(0,0,0,0.3)]"
             >
-              Request a Teacher
+              {t(locale, "Find a tutor")}
               <FiArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </motion.div>

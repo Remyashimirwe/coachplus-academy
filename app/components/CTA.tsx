@@ -40,10 +40,10 @@ export default function CTA() {
               className="flex flex-col items-start gap-4 sm:items-center"
             >
               <Link
-                href="/request"
+                href="/tutors"
                 className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-2xl bg-white px-8 text-base font-semibold text-[#0f172a] shadow-2xl transition-all hover:-translate-y-1 hover:bg-[#E91E63] hover:text-white active:scale-95"
               >
-                {t(locale, "Request a Teacher")}
+                {t(locale, "Find a tutor")}
                 <FiArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
               </Link>
               <PlayStoreButton variant="outline" />

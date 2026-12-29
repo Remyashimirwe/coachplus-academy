@@ -12,8 +12,8 @@ function startOAuth(provider: "google" | "facebook" | "apple") {
 
 export default function SocialAuthButtons({ compact = false }: { compact?: boolean }) {
   const locale = useSiteLocale();
-  const buttonClass = `flex w-full items-center justify-center gap-3 rounded-xl border border-[#16121A] bg-white font-semibold text-[#16121A] transition hover:bg-[#f7f7f8] active:scale-[0.99] ${
-    compact ? "py-3 text-sm" : "py-3.5 text-sm"
+  const buttonClass = `flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white font-semibold text-[#21121f] shadow-sm transition hover:border-[#E91E63]/50 hover:bg-[#FFF7FA] active:scale-[0.99] ${
+    compact ? "h-11 text-sm" : "h-12 text-sm"
   }`;
 
   return (
@@ -52,7 +52,7 @@ export default function SocialAuthButtons({ compact = false }: { compact?: boole
         onClick={() => startOAuth("apple")}
         className={buttonClass}
       >
-        <svg viewBox="0 0 24 24" className="size-5 fill-[#16121A]" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="size-5 fill-[#21121f]" aria-hidden="true">
           <path d="M16.365 12.79c-.02-2.06 1.68-3.05 1.76-3.1-0.96-1.4-2.45-1.59-2.98-1.61-1.27-.13-2.48.75-3.12.75-.64 0-1.63-.73-2.68-.71-1.38.02-2.65.8-3.36 2.03-1.43 2.48-.37 6.16 1.03 8.18.68.99 1.49 2.1 2.55 2.06 1.02-.04 1.41-.66 2.65-.66s1.59.66 2.68.64c1.11-.02 1.81-1 2.48-1.99.78-1.14 1.1-2.25 1.12-2.31-.02-.01-2.15-.83-2.17-3.28zM14.32 6.63c.56-.68.94-1.63.84-2.57-.81.03-1.79.54-2.37 1.22-.52.6-.98 1.57-.86 2.5.9.07 1.83-.46 2.39-1.15z" />
         </svg>
         <span>{t(locale, "Continue with Apple")}</span>
@@ -60,7 +60,9 @@ export default function SocialAuthButtons({ compact = false }: { compact?: boole
 
       <div className="flex items-center gap-3 py-1">
         <span className="h-px flex-1 bg-slate-200" />
-        <span className="text-xs font-medium text-slate-500">{t(locale, "or")}</span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+          {t(locale, "or")}
+        </span>
         <span className="h-px flex-1 bg-slate-200" />
       </div>
     </div>
