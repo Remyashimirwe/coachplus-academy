@@ -15,6 +15,7 @@ const footerGroups = [
     title: "Platform",
     links: [
       { label: "Home", href: "/" },
+      { label: "Find tutors", href: "/tutors" },
       { label: "Categories", href: "/programs" },
       { label: "How It Works", href: "/how-it-works" },
       { label: "Why Choose Us", href: "/why-choose-us" },

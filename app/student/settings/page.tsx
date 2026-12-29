@@ -23,10 +23,14 @@ export default function StudentSettingsPage() {
     preferredTime: string;
     program?: string;
     subjects?: string;
+    learningMode?: string;
     teacherName?: string | null;
   } | null>(null);
   const [days, setDays] = useState<string[]>([]);
   const [slots, setSlots] = useState<Record<string, SlotState>>({});
+  const [learningMode, setLearningMode] = useState("");
+  const [savingMode, setSavingMode] = useState(false);
+  const [modeStatus, setModeStatus] = useState<{ success: boolean; text: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ success: boolean; text: string } | null>(null);
@@ -39,6 +43,7 @@ export default function StudentSettingsPage() {
       if (!cancelled) {
         if (data && data.preferredDays !== undefined) {
           setProfile(data);
+          setLearningMode(data.learningMode || "");
           const parsed = parseTimeSlots(data.preferredTime);
           const dayList = (data.preferredDays || "")
             .split(",")
@@ -88,6 +93,31 @@ export default function StudentSettingsPage() {
       return { day: d, from: slot?.from ?? "", to: slot?.to ?? "" };
     });
   }, [days, slots]);
+
+  const saveLearningMode = async (mode: string) => {
+    if (savingMode) return;
+    setLearningMode(mode);
+    setSavingMode(true);
+    setModeStatus(null);
+    try {
+      const res = await fetch("/api/student/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ learningMode: mode }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || "Failed to save learning mode");
+      setModeStatus({ success: true, text: "Learning mode saved." });
+      setProfile((current) => (current ? { ...current, learningMode: mode } : current));
+    } catch (error) {
+      setModeStatus({
+        success: false,
+        text: error instanceof Error ? error.message : "Failed to save learning mode",
+      });
+    } finally {
+      setSavingMode(false);
+    }
+  };
 
   const handleSave = async () => {
     if (saving) return;
@@ -164,6 +194,48 @@ export default function StudentSettingsPage() {
             <AccountSettings />
 
             <NotificationSettings />
+
+            <div className="rounded-2xl bg-white border border-slate-100 shadow-sm overflow-hidden">
+              <div className="p-5 border-b border-slate-100">
+                <h2 className="font-bold text-slate-800">How do you want to learn?</h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Choose the lesson format that works best for you. You can change this anytime.
+                </p>
+              </div>
+              <div className="p-5">
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {[
+                    { value: "Home coaching", label: "Home coaching", hint: "Tutor comes to you" },
+                    { value: "Physical class", label: "Physical class", hint: "Meet at a learning centre" },
+                    { value: "Online", label: "Online", hint: "Live video lessons" },
+                  ].map((option) => {
+                    const active = learningMode === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        disabled={savingMode}
+                        onClick={() => saveLearningMode(option.value)}
+                        className={`rounded-xl border-2 p-4 text-left transition disabled:opacity-70 ${
+                          active
+                            ? "border-[#E91E63] bg-[#fff0f5]"
+                            : "border-slate-200 bg-white hover:border-slate-300"
+                        }`}
+                      >
+                        <p className="text-sm font-bold text-slate-900">{option.label}</p>
+                        <p className="mt-1 text-[11px] text-slate-500">{option.hint}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+                {modeStatus && (
+                  <p className={`mt-3 text-xs font-bold flex items-center gap-1.5 ${modeStatus.success ? "text-emerald-600" : "text-rose-600"}`}>
+                    {modeStatus.success ? <FiCheckCircle /> : <FiAlertCircle />}
+                    {modeStatus.text}
+                  </p>
+                )}
+              </div>
+            </div>
 
             <div className="rounded-2xl bg-white border border-slate-100 shadow-sm overflow-hidden">
               <div className="p-5 border-b border-slate-100">

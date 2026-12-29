@@ -1,14 +1,27 @@
 "use client";
 
 import { ReactNode } from "react";
-import { FiCalendar, FiGrid, FiFlag, FiSettings } from "react-icons/fi";
-import DashboardLayout from "@/app/components/DashboardLayout";
+import {
+  FiCalendar,
+  FiFlag,
+  FiHome,
+  FiMessageCircle,
+  FiSearch,
+  FiSettings,
+  FiCheckSquare,
+  FiCreditCard,
+} from "react-icons/fi";
+import AppShell, { type AppNavItem } from "@/app/components/AppShell";
 
-const navItems = [
-  { id: "dashboard", label: "Dashboard", icon: FiGrid, href: "/student", section: "Main" },
-  { id: "attendance", label: "My Attendance", icon: FiCalendar, href: "/student/attendance", section: "Main" },
-  { id: "report", label: "Report a Teacher", icon: FiFlag, href: "/student/report", section: "Main" },
-  { id: "settings", label: "Settings", icon: FiSettings, href: "/student/settings", section: "Account" },
+const navItems: AppNavItem[] = [
+  { id: "home", label: "Home", icon: FiHome, href: "/student", section: "Learn" },
+  { id: "tutors", label: "Find a tutor", icon: FiSearch, href: "/tutors", section: "Learn" },
+  { id: "lessons", label: "Schedule", icon: FiCalendar, href: "/student/lessons", section: "Learn" },
+  { id: "messages", label: "Messages", icon: FiMessageCircle, href: "/student/messages", section: "Learn" },
+  { id: "subscriptions", label: "My subscriptions", icon: FiCreditCard, href: "/student/subscriptions", section: "Learn" },
+  { id: "settings", label: "Profile & settings", icon: FiSettings, href: "/student/settings", section: "Account" },
+  { id: "attendance", label: "Attendance", icon: FiCheckSquare, href: "/student/attendance", section: "Academy" },
+  { id: "report", label: "Report a teacher", icon: FiFlag, href: "/student/report", section: "Academy" },
 ];
 
 export default function StudentShell({
@@ -16,11 +29,11 @@ export default function StudentShell({
   user,
 }: {
   children: ReactNode;
-  user: { name: string; role: string; email: string };
+  user: { name: string; role: string; email: string; image?: string | null };
 }) {
   return (
-    <DashboardLayout navItems={navItems} user={user} fallbackTitle="Student Dashboard">
+    <AppShell user={user} navItems={navItems} workspaceLabel="Student dashboard">
       {children}
-    </DashboardLayout>
+    </AppShell>
   );
 }

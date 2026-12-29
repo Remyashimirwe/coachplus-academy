@@ -66,6 +66,17 @@ const french: Record<string, string> = {
   "Thank you for applying to join CoachPlus Academy. Our academic team will review your profile and get back to you within 1-2 weeks.": "Merci d’avoir candidaté auprès de CoachPlus Academy. Notre équipe pédagogique étudiera votre profil et vous répondra sous 1 à 2 semaines.",
 };
 
+Object.assign(french, {
+  "Log in": "Connexion",
+  "Continue with Facebook": "Continuer avec Facebook",
+  "Sign up as a student": "S'inscrire comme élève",
+  "Sign up as a tutor": "S'inscrire comme tuteur",
+  "Your email": "Votre e-mail",
+  "Your password": "Votre mot de passe",
+  "Find tutors": "Trouver un tuteur",
+  "Become a tutor": "Devenir tuteur",
+});
+
 const programTerms: Record<string, string> = {
   "Primary": "Primaire", "Primary School": "École primaire", "Secondary": "Secondaire", "Secondary School": "École secondaire", "All Levels": "Tous les niveaux", "Beginner": "Débutant", "Intermediate": "Intermédiaire", "Advanced": "Avancé",
   "Mathematics": "Mathématiques", "Math": "Mathématiques", "English": "Anglais", "French": "Français", "Kinyarwanda": "Kinyarwanda", "Science": "Sciences", "Physics": "Physique", "Chemistry": "Chimie", "Biology": "Biologie", "History": "Histoire", "Geography": "Géographie", "Computer Science": "Informatique", "Languages": "Langues", "Business": "Commerce",

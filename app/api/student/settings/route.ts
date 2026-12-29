@@ -59,6 +59,10 @@ async function handlePUT(request: Request) {
     if (body.phone !== undefined) studentUpdate.phone = String(body.phone ?? '').trim();
     if (body.preferredDays !== undefined) studentUpdate.preferredDays = body.preferredDays;
     if (body.preferredTime !== undefined) studentUpdate.preferredTime = body.preferredTime;
+    if (body.learningMode !== undefined) {
+      const learningMode = String(body.learningMode ?? '').trim().slice(0, 80);
+      if (learningMode) studentUpdate.learningMode = learningMode;
+    }
 
     if (userUpdate.preferredDays !== undefined && typeof body.preferredDays !== 'string') {
       return NextResponse.json({ message: 'preferredDays must be a string' }, { status: 400 });
@@ -96,6 +100,7 @@ async function handlePUT(request: Request) {
       message: 'Settings updated successfully',
       name: student?.user.name,
       phone: student?.phone,
+      learningMode: student?.learningMode,
       preferredDays: student?.preferredDays,
       preferredTime: student?.preferredTime,
     });

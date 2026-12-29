@@ -26,6 +26,7 @@ type Props = {
     isFirstLogin: boolean;
     onboardingComplete?: boolean;
     code: string;
+    role?: string;
   }) => void;
   /** Lets the user go back and correct their email or password. */
   onBack: () => void;
@@ -105,6 +106,12 @@ export default function OtpStep({ email, role, purpose = "login", onVerified, on
           isFirstLogin: data.isFirstLogin === true,
           onboardingComplete: data.onboardingComplete !== false,
           code: trimmed,
+          role:
+            typeof data.user?.role === "string"
+              ? data.user.role
+              : typeof data.role === "string"
+                ? data.role
+                : undefined,
         });
       } catch {
         setError(t(locale, "Something went wrong. Please try again."));

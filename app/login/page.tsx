@@ -1,61 +1,68 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { isAdminRole } from "@/app/lib/admin-permissions";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
-import posthog from "posthog-js";
-import {
-  FiMail,
-  FiLock,
-  FiArrowRight,
-  FiArrowLeft,
-  FiEye,
-  FiEyeOff,
-  FiBookOpen,
-  FiAward,
-} from "react-icons/fi";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { FiEye, FiEyeOff } from "react-icons/fi";
+import posthog from "posthog-js";
 import OtpStep from "@/app/components/OtpStep";
 import SocialAuthButtons from "@/app/components/SocialAuthButtons";
 import { t, useSiteLocale } from "@/app/lib/site-i18n";
 
-const roles = [
-  { id: "STUDENT", label: "Student", icon: FiBookOpen, activeBg: "bg-blue-600", glow: "shadow-blue-500/30" },
-  { id: "TEACHER", label: "Teacher", icon: FiAward, activeBg: "bg-[#7B1FA2]", glow: "shadow-[#7B1FA2]/30" },
-];
+function safeNextPath(fallback: string) {
+  if (typeof window === "undefined") return fallback;
+  const next = new URLSearchParams(window.location.search).get("next");
+  if (!next || !next.startsWith("/") || next.startsWith("//")) return fallback;
+  return next;
+}
+
+function destinationForRole(role: string) {
+  if (isAdminRole(role)) return "/admin";
+  if (role === "TEACHER") return "/teacher";
+  return "/student";
+}
 
 export default function LoginPage() {
   const locale = useSiteLocale();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("STUDENT");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  // After a correct password the server demands a 6-digit code on every
-  // sign-in, so the form hands over to an OTP step rather than redirecting.
   const [stage, setStage] = useState<"credentials" | "otp">("credentials");
   const [pendingEmail, setPendingEmail] = useState("");
   const router = useRouter();
 
-  const destination = () =>
-    isAdminRole(role) ? "/admin" : role === "TEACHER" ? "/teacher" : "/student";
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const oauthError = params.get("oauth_error");
+    if (!oauthError) return;
+    const messages: Record<string, string> = {
+      unsupported: "That sign-in provider is not supported.",
+      google_not_configured: "Google sign-in is not configured yet.",
+      facebook_not_configured: "Facebook sign-in is not configured yet.",
+      apple_not_configured: "Apple sign-in is not configured yet.",
+    };
+    const timer = setTimeout(() => {
+      setError(messages[oauthError] || "We could not complete social sign-in. Please try again.");
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
-  const finishLogin = ({
-    isFirstLogin,
-    onboardingComplete,
-  }: {
+  const finishLogin = (info: {
     isFirstLogin: boolean;
     onboardingComplete?: boolean;
+    role?: string;
   }) => {
-    if (isFirstLogin) {
+    const role = info.role || "STUDENT";
+    const destination = destinationForRole(role);
+    if (info.isFirstLogin) {
       router.push("/setup-password");
-    } else if (onboardingComplete === false) {
+    } else if (info.onboardingComplete === false) {
       router.push("/onboarding");
     } else {
-      router.push(destination());
+      router.push(safeNextPath(destination));
     }
     router.refresh();
   };
@@ -64,17 +71,16 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
     setLoading(true);
-
     try {
       const res = await fetch("/api/login", {
         method: "POST",
-        body: JSON.stringify({ email, password, role }),
+        body: JSON.stringify({ email, password }),
         headers: { "Content-Type": "application/json" },
       });
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        setError(data.message || "Invalid credentials");
+        setError(data.message || data.error || "Invalid credentials");
         return;
       }
 
@@ -84,8 +90,6 @@ export default function LoginPage() {
         return;
       }
 
-      // No code was required (the anti-lockout path: the email could not be
-      // sent), so the session is already established.
       if (data.user?.id) {
         posthog.identify(String(data.user.id), {
           email: data.user.email,
@@ -100,8 +104,9 @@ export default function LoginPage() {
       finishLogin({
         isFirstLogin: data.isFirstLogin === true,
         onboardingComplete: data.onboardingComplete !== false,
+        role: data.user?.role,
       });
-    } catch (err) {
+    } catch {
       setError("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
@@ -109,200 +114,116 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-[#0F172A] flex items-center justify-center p-4 sm:p-6">
-      {/* Background decorative elements */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-[-15%] right-[-10%] size-[550px] rounded-full bg-[#E91E63]/15 blur-3xl" />
-        <div className="absolute bottom-[-20%] left-[-10%] size-[500px] rounded-full bg-[#7B1FA2]/20 blur-3xl" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-[600px] rounded-full bg-[#FF5733]/10 blur-3xl" />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#FF5733]/5 via-transparent to-[#E91E63]/5" />
-      </div>
+    <main className="min-h-screen bg-white px-5 py-10 text-[#16121A] sm:px-6">
+      <div className="mx-auto w-full max-w-[440px] pt-2 sm:pt-8">
+        <Link href="/" className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-[#16121A]">
+          <img src="/festive.png" alt="CoachPlus Academy" className="size-8 rounded-lg object-contain" />
+          CoachPlus Academy
+        </Link>
 
-      <motion.div
-        initial={{ opacity: 0, y: 30, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
-        className="relative z-10 w-full max-w-md"
-      >
-        <div className="bg-white rounded-[36px] shadow-2xl shadow-black/40 overflow-hidden">
-          <div className="p-8 sm:p-10">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-[#E91E63] transition-colors"
-            >
-              <FiArrowLeft className="size-4" />
-              {t(locale, "Back Home")}
-            </Link>
+        {stage === "otp" ? (
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+            <OtpStep
+              email={pendingEmail}
+              onVerified={finishLogin}
+              onBack={() => {
+                setStage("credentials");
+                setError("");
+              }}
+            />
+          </div>
+        ) : (
+          <>
+            <h1 className="text-[32px] font-bold tracking-[-0.03em] text-[#16121A]">
+              {t(locale, "Log in")}
+            </h1>
+            <p className="mt-3 text-sm text-slate-600">
+              <Link href="/register" className="underline underline-offset-2 hover:text-[#E91E63]">
+                {t(locale, "Sign up as a student")}
+              </Link>{" "}
+              {t(locale, "or")}{" "}
+              <Link href="/become-a-teacher" className="underline underline-offset-2 hover:text-[#E91E63]">
+                {t(locale, "Sign up as a tutor")}
+              </Link>
+            </p>
 
-            {stage === "credentials" && (
-              <div className="flex flex-col items-center text-center mb-8">
-                <div className="relative group mb-5">
-                  <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] opacity-20 blur transition duration-300 group-hover:opacity-40" />
-                  <Image
-                    src="/festive.png"
-                    alt="CoachPlus Academy"
-                    width={64}
-                    height={64}
-                    sizes="64px"
-                    className="relative size-16 rounded-2xl object-contain shadow-sm"
-                  />
-                </div>
-                <h1 className="text-2xl font-bold text-[#21121f] tracking-tight">{t(locale, "Welcome back")}</h1>
-                <p className="text-slate-500 mt-1 text-sm">{t(locale, "Sign in to continue your learning journey")}</p>
-              </div>
-            )}
-
-            {stage === "otp" ? (
-              <OtpStep
-                email={pendingEmail}
-                role={role}
-                onVerified={finishLogin}
-                onBack={() => {
-                  setStage("credentials");
-                  setError("");
-                }}
-              />
-            ) : (
-              <>
-            <div className="mb-7">
-              <SocialAuthButtons compact />
+            <div className="mt-7">
+              <SocialAuthButtons />
             </div>
 
-            {/* Role Selection */}
-            <div className="grid grid-cols-2 gap-3 mb-7">
-              {roles.map((r) => {
-                const isActive = role === r.id;
-                return (
-                  <button
-                    key={r.id}
-                    type="button"
-                    onClick={() => setRole(r.id)}
-                    className={`flex items-center gap-2.5 rounded-2xl border-2 px-4 py-3.5 transition-all duration-300 ${
-                      isActive
-                        ? "border-[#E91E63] bg-rose-50/60 shadow-md shadow-rose-500/10"
-                        : "border-slate-200 bg-white hover:border-slate-300"
-                    }`}
-                  >
-                    <div
-                      className={`flex size-9 shrink-0 items-center justify-center rounded-xl text-white transition-all ${
-                        isActive ? r.activeBg : "bg-slate-100 text-slate-500"
-                      }`}
-                    >
-                      <r.icon className="size-4" />
-                    </div>
-                    <span className={`text-sm font-bold ${isActive ? "text-[#21121f]" : "text-slate-600"}`}>
-                      {t(locale, r.label)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="space-y-1.5">
-                <label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">{t(locale, "Email Address")}</label>
-                <div className="relative group">
-                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <FiMail className="size-4 text-slate-400 group-focus-within:text-[#E91E63] transition-colors" />
-                  </div>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl py-4 pl-11 pr-4 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#E91E63]/20 focus:border-[#E91E63] transition-all"
-                    placeholder="name@example.com"
-                  />
-                </div>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-[#16121A]">
+                  {t(locale, "Email")}
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={t(locale, "Your email")}
+                  className="h-12 w-full rounded-lg border border-[#9ca3af] bg-white px-3.5 text-[15px] text-[#16121A] placeholder:text-slate-400 outline-none transition focus:border-[#16121A] focus:ring-2 focus:ring-[#16121A]/10"
+                />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">{t(locale, "Password")}</label>
-                <div className="relative group">
-                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <FiLock className="size-4 text-slate-400 group-focus-within:text-[#E91E63] transition-colors" />
-                  </div>
+              <div>
+                <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-[#16121A]">
+                  {t(locale, "Password")}
+                </label>
+                <div className="relative">
                   <input
+                    id="password"
                     type={showPassword ? "text" : "password"}
                     required
+                    autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl py-4 pl-11 pr-12 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#E91E63]/20 focus:border-[#E91E63] transition-all"
-                    placeholder="••••••••"
+                    placeholder={t(locale, "Your password")}
+                    className="h-12 w-full rounded-lg border border-[#9ca3af] bg-white px-3.5 pr-11 text-[15px] text-[#16121A] placeholder:text-slate-400 outline-none transition focus:border-[#16121A] focus:ring-2 focus:ring-[#16121A]/10"
                   />
                   <button
                     type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-[#E91E63] transition-colors"
+                    onClick={() => setShowPassword((value) => !value)}
                     aria-label={t(locale, "Toggle password visibility")}
+                    className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-500 hover:text-[#16121A]"
                   >
                     {showPassword ? <FiEyeOff className="size-5" /> : <FiEye className="size-5" />}
                   </button>
                 </div>
               </div>
 
-              <AnimatePresence mode="wait">
-                {error && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="text-sm text-red-500 font-medium bg-red-50 p-3 rounded-xl border border-red-100"
-                  >
-                    {error}
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              {error && (
+                <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700">
+                  {error}
+                </div>
+              )}
 
               <button
                 type="submit"
                 disabled={loading}
-                className="group w-full bg-[#E91E63] text-white rounded-2xl py-4 font-bold shadow-lg shadow-[#E91E63]/25 hover:bg-[#D81B60] hover:shadow-[#E91E63]/35 transition-all active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="flex h-12 w-full items-center justify-center rounded-lg bg-[#16121A] px-5 text-sm font-semibold text-white transition hover:bg-[#2a2430] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
-                  <div className="size-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span className="size-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
                 ) : (
-                  <>
-                    {t(locale, "Sign In")}
-                    <FiArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
-                  </>
+                  t(locale, "Log in")
                 )}
               </button>
             </form>
-              </>
-            )}
 
-            {stage === "credentials" && (
-              <div className="mt-6 space-y-3 text-center">
-                {isAdminRole(role) ? (
-                  <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4">
-                    <p className="text-xs text-slate-500">
-                      {t(locale, "Restricted access area. Unauthorized access is prohibited.")}
-                    </p>
-                  </div>
-                ) : (
-                  <>
-                    <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4">
-                      <p className="text-xs text-slate-500">
-                        {t(locale, "New to CoachPlus Academy?")}{" "}
-                        <Link href="/register" className="font-semibold text-[#E91E63]">
-                          {t(locale, "Create an account")}
-                        </Link>
-                      </p>
-                    </div>
-                    <Link
-                      href="/forgot-password"
-                      className="inline-block text-sm font-semibold text-slate-500 hover:text-[#E91E63] transition-colors"
-                    >
-                      {t(locale, "Forgot your password?")}
-                    </Link>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      </motion.div>
-    </div>
+            <div className="mt-4 text-sm">
+              <Link
+                href="/forgot-password"
+                className="underline underline-offset-2 text-[#16121A] hover:text-[#E91E63]"
+              >
+                {t(locale, "Forgot your password?")}
+              </Link>
+            </div>
+          </>
+        )}
+      </div>
+    </main>
   );
 }

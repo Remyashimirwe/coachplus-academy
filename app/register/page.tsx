@@ -95,26 +95,22 @@ export default function RegisterPage() {
   function finishLogin(info: {
     isFirstLogin?: boolean;
     onboardingComplete?: boolean;
+    role?: string;
   }) {
+    const finalRole = info.role || role;
     if (info.onboardingComplete === false) {
       router.push("/onboarding");
     } else {
-      router.push(role === "TEACHER" ? "/teacher" : "/student");
+      router.push(finalRole === "TEACHER" ? "/teacher" : "/student");
     }
     router.refresh();
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0F172A] px-5 py-10">
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-[-15%] right-[-10%] size-[550px] rounded-full bg-[#E91E63]/15 blur-3xl" />
-        <div className="absolute bottom-[-20%] left-[-10%] size-[500px] rounded-full bg-[#7B1FA2]/20 blur-3xl" />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#FF5733]/5 via-transparent to-[#E91E63]/5" />
-      </div>
-
-      <div className="relative z-10 w-full max-w-md">
-        <div className="bg-white rounded-[36px] shadow-2xl shadow-black/40 overflow-hidden">
-          <div className="p-8 sm:p-10">
+    <main className="min-h-screen bg-white px-5 py-10 text-[#16121A]">
+      <div className="mx-auto w-full max-w-[480px]">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="p-6 sm:p-8">
             <Link
               href="/"
               className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-[#E91E63] transition-colors"

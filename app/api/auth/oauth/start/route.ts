@@ -41,13 +41,14 @@ async function handlePOST(request: Request) {
     if (limited) return limited;
 
     if (!isOAuthProviderConfigured(provider)) {
+      const label =
+        provider === "google"
+          ? "Google"
+          : provider === "facebook"
+            ? "Facebook"
+            : "Apple";
       return NextResponse.json(
-        {
-          error:
-            provider === "google"
-              ? "Google sign-in is not configured on the server yet."
-              : "Apple sign-in is not configured on the server yet.",
-        },
+        { error: `${label} sign-in is not configured on the server yet.` },
         { status: 503 },
       );
     }

@@ -11,7 +11,7 @@ import {
 /**
  * GET /api/auth/oauth/[provider]
  *
- * Website entry point for Google/Apple sign-in. Creates an OAuth session in
+ * Website entry point for Google/Facebook/Apple sign-in. Creates an OAuth session in
  * "web" mode so the callback can set the httpOnly session cookie and redirect
  * back to the site instead of returning the app-polling HTML page.
  */

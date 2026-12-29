@@ -1,16 +1,26 @@
 "use client";
 
 import { ReactNode } from "react";
-import { FiLayout, FiCheckSquare, FiUsers, FiSettings, FiDollarSign } from "react-icons/fi";
-import DashboardLayout from "@/app/components/DashboardLayout";
+import {
+  FiCalendar,
+  FiCheckSquare,
+  FiDollarSign,
+  FiHome,
+  FiMessageCircle,
+  FiSettings,
+  FiUsers,
+} from "react-icons/fi";
+import AppShell, { type AppNavItem } from "@/app/components/AppShell";
 import TeacherFiredBanner from "./TeacherFiredBanner";
 
-const navItems = [
-  { id: "dashboard", label: "Dashboard", icon: FiLayout, href: "/teacher", section: "Main" },
-  { id: "students", label: "My Students", icon: FiUsers, href: "/teacher/students", section: "Main" },
-  { id: "attendance", label: "My Attendance", icon: FiCheckSquare, href: "/teacher/attendance", section: "Main" },
-  { id: "wallet", label: "My Wallet", icon: FiDollarSign, href: "/teacher/wallet", section: "Main" },
-  { id: "settings", label: "Settings", icon: FiSettings, href: "/teacher/settings", section: "Account" },
+const navItems: AppNavItem[] = [
+  { id: "home", label: "Home", icon: FiHome, href: "/teacher", section: "Teach" },
+  { id: "lessons", label: "Schedule", icon: FiCalendar, href: "/teacher/lessons", section: "Teach" },
+  { id: "messages", label: "Messages", icon: FiMessageCircle, href: "/teacher/messages", section: "Teach" },
+  { id: "students", label: "My students", icon: FiUsers, href: "/teacher/students", section: "Teach" },
+  { id: "wallet", label: "Wallet", icon: FiDollarSign, href: "/teacher/wallet", section: "Earnings" },
+  { id: "attendance", label: "My attendance", icon: FiCheckSquare, href: "/teacher/attendance", section: "Earnings" },
+  { id: "settings", label: "Profile & settings", icon: FiSettings, href: "/teacher/settings", section: "Account" },
 ];
 
 export default function TeacherShell({
@@ -18,12 +28,12 @@ export default function TeacherShell({
   user,
 }: {
   children: ReactNode;
-  user: { name: string; role: string; email: string };
+  user: { name: string; role: string; email: string; image?: string | null };
 }) {
   return (
-    <DashboardLayout navItems={navItems} user={user} fallbackTitle="Teacher Dashboard">
+    <AppShell user={user} navItems={navItems} workspaceLabel="Teacher dashboard">
       <TeacherFiredBanner />
       {children}
-    </DashboardLayout>
+    </AppShell>
   );
 }

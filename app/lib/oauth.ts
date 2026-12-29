@@ -3,10 +3,10 @@ import { createRemoteJWKSet, importPKCS8, jwtVerify, SignJWT } from "jose";
 import { db } from "./db";
 import { serializeAuthUser, userWithProfilesInclude } from "./user-payload";
 
-export type OAuthProvider = "google" | "apple";
+export type OAuthProvider = "google" | "apple" | "facebook";
 
 export function isOAuthProvider(value: unknown): value is OAuthProvider {
-  return value === "google" || value === "apple";
+  return value === "google" || value === "apple" || value === "facebook";
 }
 
 export class OAuthConfigError extends Error {
@@ -40,19 +40,34 @@ type AppleOAuthConfig = {
   keyId: string;
   privateKey: string;
 };
+type FacebookOAuthConfig = { clientId: string; clientSecret: string };
 
 export function getOAuthConfig(provider: "google"): GoogleOAuthConfig;
 export function getOAuthConfig(provider: "apple"): AppleOAuthConfig;
-export function getOAuthConfig(provider: OAuthProvider): GoogleOAuthConfig | AppleOAuthConfig;
+export function getOAuthConfig(provider: "facebook"): FacebookOAuthConfig;
 export function getOAuthConfig(
   provider: OAuthProvider,
-): GoogleOAuthConfig | AppleOAuthConfig {
+): GoogleOAuthConfig | AppleOAuthConfig | FacebookOAuthConfig;
+export function getOAuthConfig(
+  provider: OAuthProvider,
+): GoogleOAuthConfig | AppleOAuthConfig | FacebookOAuthConfig {
   if (provider === "google") {
     const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
     const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
     if (!clientId || !clientSecret) {
       throw new OAuthConfigError(
         "Google sign-in is not configured on the server. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, then restart the server.",
+      );
+    }
+    return { clientId, clientSecret };
+  }
+
+  if (provider === "facebook") {
+    const clientId = process.env.FACEBOOK_CLIENT_ID?.trim();
+    const clientSecret = process.env.FACEBOOK_CLIENT_SECRET?.trim();
+    if (!clientId || !clientSecret) {
+      throw new OAuthConfigError(
+        "Facebook sign-in is not configured on the server. Add FACEBOOK_CLIENT_ID and FACEBOOK_CLIENT_SECRET, then restart the server.",
       );
     }
     return { clientId, clientSecret };
@@ -101,6 +116,18 @@ export function buildProviderAuthorizeUrl(
       access_type: "online",
     });
     return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+  }
+
+  if (provider === "facebook") {
+    const config = getOAuthConfig("facebook");
+    const params = new URLSearchParams({
+      client_id: config.clientId,
+      redirect_uri: redirectUri,
+      response_type: "code",
+      scope: "email,public_profile",
+      state,
+    });
+    return `https://www.facebook.com/v21.0/dialog/oauth?${params.toString()}`;
   }
 
   const config = getOAuthConfig("apple");
@@ -165,6 +192,63 @@ export async function exchangeCodeForProfile(
   redirectUri: string,
   appleFallbackName?: string,
 ): Promise<ProviderProfile> {
+  if (provider === "facebook") {
+    const config = getOAuthConfig("facebook");
+    const tokenParams = new URLSearchParams({
+      client_id: config.clientId,
+      client_secret: config.clientSecret,
+      redirect_uri: redirectUri,
+      code,
+    });
+    const tokenRes = await fetch(
+      `https://graph.facebook.com/v21.0/oauth/access_token?${tokenParams.toString()}`,
+      { cache: "no-store" },
+    );
+    const tokenPayload = (await tokenRes.json().catch(() => ({}))) as {
+      access_token?: string;
+      error?: { message?: string };
+    };
+    if (!tokenRes.ok || !tokenPayload.access_token) {
+      throw new Error(
+        tokenPayload.error?.message || "Facebook did not return an access token.",
+      );
+    }
+    const profileParams = new URLSearchParams({
+      fields: "id,name,email,picture.type(large)",
+      access_token: tokenPayload.access_token,
+    });
+    const profileRes = await fetch(
+      `https://graph.facebook.com/me?${profileParams.toString()}`,
+      { cache: "no-store" },
+    );
+    const profile = (await profileRes.json().catch(() => ({}))) as {
+      name?: string;
+      email?: string;
+      picture?: { data?: { url?: string } };
+      error?: { message?: string };
+    };
+    if (!profileRes.ok) {
+      throw new Error(profile.error?.message || "Facebook profile request failed.");
+    }
+    const email = typeof profile.email === "string" ? profile.email.trim() : "";
+    if (!email) {
+      throw new Error(
+        "Facebook did not share an email address for this account. Use a Facebook account with a confirmed email or sign in with email.",
+      );
+    }
+    return {
+      email,
+      name:
+        (typeof profile.name === "string" ? profile.name.trim() : "") ||
+        email.split("@")[0] ||
+        "CoachPlus user",
+      image:
+        typeof profile.picture?.data?.url === "string"
+          ? profile.picture.data.url
+          : null,
+    };
+  }
+
   let tokenResponse: TokenResponse;
   let audience: string;
 

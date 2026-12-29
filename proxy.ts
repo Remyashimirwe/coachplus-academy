@@ -119,6 +119,7 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/admin") ||
     pathname.startsWith("/teacher") ||
     pathname.startsWith("/student") ||
+    pathname === "/checkout" ||
     pathname === "/onboarding" ||
     pathname === "/setup-password";
   const session = request.cookies.get("session")?.value;
@@ -134,9 +135,14 @@ export async function proxy(request: NextRequest) {
       const destination = pathname.startsWith("/admin")
         ? "/admin/login"
         : "/login";
-      return NextResponse.redirect(
-        new URL(localePath(locale, destination), request.url),
-      );
+      const redirectUrl = new URL(localePath(locale, destination), request.url);
+      if (destination === "/login") {
+        redirectUrl.searchParams.set(
+          "next",
+          `${pathname}${request.nextUrl.search}`,
+        );
+      }
+      return NextResponse.redirect(redirectUrl);
     }
 
     try {
