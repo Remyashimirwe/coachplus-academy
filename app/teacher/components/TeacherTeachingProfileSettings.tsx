@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FiCheckCircle, FiAlertCircle, FiLoader, FiUpload, FiSave, FiVideo } from "react-icons/fi";
+import { deriveVideoThumbnailUrl } from "@/app/lib/video-thumbnail";
 
 const DELIVERY_MODES = ["Online", "Home coaching", "Physical class"] as const;
 const LANGUAGE_LEVELS = ["Native", "Fluent", "Conversational", "Beginner"] as const;
@@ -569,10 +570,10 @@ export default function TeacherTeachingProfileSettings() {
             <div className="rounded-xl border border-slate-200 bg-white p-3">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="relative h-[86px] w-[150px] shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
-                  {introVideoThumbnail ? (
+                  {introVideoThumbnail || deriveVideoThumbnailUrl(introVideoUrl) ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={introVideoThumbnail}
+                      src={introVideoThumbnail || deriveVideoThumbnailUrl(introVideoUrl) || ""}
                       alt="Video thumbnail preview"
                       className="h-full w-full object-cover"
                     />
@@ -585,8 +586,8 @@ export default function TeacherTeachingProfileSettings() {
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold text-slate-700">Video thumbnail</p>
                   <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
-                    Upload a 16:9 image (JPG, PNG or WebP, max 4 MB) shown on your tutor card and
-                    video preview while the video loads.
+                    Upload a 16:9 image (JPG, PNG or WebP, max 4 MB). If you don’t upload one, a
+                    frame from your video is used automatically as the thumbnail.
                   </p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <input

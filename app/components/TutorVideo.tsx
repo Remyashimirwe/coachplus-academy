@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { FiPlay } from "react-icons/fi";
+import { deriveVideoThumbnailUrl } from "../lib/video-thumbnail";
 
 export function youtubeId(url?: string | null) {
   if (!url) return null;
@@ -12,8 +13,9 @@ export function youtubeId(url?: string | null) {
 }
 
 /**
- * YouTube-style video tile: shows the real video thumbnail with a circular
- * play button, and only loads the player after the visitor clicks play.
+ * Video tile: shows a real thumbnail with a circular play button and only
+ * loads the player after the visitor clicks play. Works for YouTube links and
+ * direct video files (e.g. Cloudinary uploads).
  */
 export default function TutorVideo({
   url,
@@ -33,22 +35,39 @@ export default function TutorVideo({
   autoPlay?: boolean;
 }) {
   const id = youtubeId(url);
+  const directUrl = (url || "").trim();
+  const isDirectVideo = !id && /^https?:\/\//i.test(directUrl);
   const [localPlaying, setLocalPlaying] = useState(false);
-  const fallbackThumb = id ? `https://i.ytimg.com/vi/${id}/maxresdefault.jpg` : "";
+  const autoThumb = deriveVideoThumbnailUrl(directUrl) || "";
+  const fallbackThumb = id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : autoThumb;
   const customThumb = (thumbnailUrl || "").trim();
-  const [thumb, setThumb] = useState(customThumb || fallbackThumb);
+  const [thumb, setThumb] = useState(customThumb || autoThumb || fallbackThumb);
   const playing = controlledPlaying ?? localPlaying;
 
-  if (!id) return null;
+  if (!id && !isDirectVideo) return null;
 
   if (playing || autoPlay) {
+    if (id) {
+      return (
+        <iframe
+          title={title}
+          src={`https://www.youtube.com/embed/${id}?autoplay=1${autoPlay ? "&mute=1" : ""}&playsinline=1&rel=0&modestbranding=1`}
+          className={`${className} border-0`}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+        />
+      );
+    }
     return (
-      <iframe
+      <video
         title={title}
-        src={`https://www.youtube.com/embed/${id}?autoplay=1${autoPlay ? "&mute=1" : ""}&playsinline=1&rel=0&modestbranding=1`}
-        className={`${className} border-0`}
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowFullScreen
+        src={directUrl}
+        poster={thumb || undefined}
+        controls
+        autoPlay
+        muted={autoPlay}
+        playsInline
+        className={`${className} bg-black object-cover`}
       />
     );
   }
@@ -63,18 +82,19 @@ export default function TutorVideo({
       aria-label={`Play ${title}`}
       className={`${className} group relative block overflow-hidden bg-black text-left`}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={thumb}
-        alt={title}
-        onError={() => {
-          if (customThumb && thumb === customThumb) setThumb(fallbackThumb);
-          else if (thumb !== `https://i.ytimg.com/vi/${id}/hqdefault.jpg`) {
-            setThumb(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`);
-          }
-        }}
-        className="h-full w-full object-cover"
-      />
+      {thumb ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={thumb}
+          alt={title}
+          onError={() => {
+            if (fallbackThumb && thumb !== fallbackThumb) setThumb(fallbackThumb);
+          }}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <span className="block h-full w-full bg-gradient-to-br from-[#21121f] to-[#5B1E55]" />
+      )}
       <span className="absolute inset-0 bg-black/10 transition group-hover:bg-black/25" />
       <span className="hero-gradient absolute bottom-4 right-4 grid size-14 place-items-center rounded-full text-white shadow-[0_8px_24px_rgba(0,0,0,0.35)] ring-2 ring-white/70 transition group-hover:scale-105">
         <FiPlay className="size-6 translate-x-0.5 fill-current" />

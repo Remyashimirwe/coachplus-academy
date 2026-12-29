@@ -26,6 +26,7 @@ import {
   FiXCircle,
 } from "react-icons/fi";
 import { formatMoney } from "../components/TutorCard";
+import { deriveVideoThumbnailUrl } from "../lib/video-thumbnail";
 
 type TeacherSettings = {
   name?: string;
@@ -342,6 +343,10 @@ export default function TeacherPage() {
   const profileComplete =
     teaching?.profileComplete ??
     Boolean(teaching?.bio?.trim() && teaching?.introVideoUrl?.trim());
+  const videoThumbnail =
+    (teaching?.introVideoThumbnail || "").trim() ||
+    deriveVideoThumbnailUrl(teaching?.introVideoUrl) ||
+    "";
 
   if (loading) {
     return (
@@ -791,13 +796,15 @@ export default function TeacherPage() {
                     <p className="mt-0.5 text-[11px] text-slate-500">
                       {teaching?.introVideoThumbnail
                         ? "Custom thumbnail uploaded"
-                        : "Using YouTube thumbnail"}
+                        : videoThumbnail
+                          ? "Auto frame from your video"
+                          : "Thumbnail will appear here"}
                     </p>
                   </div>
-                  {teaching?.introVideoThumbnail ? (
+                  {videoThumbnail ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={teaching.introVideoThumbnail}
+                      src={videoThumbnail}
                       alt="Intro video thumbnail"
                       className="h-[52px] w-[92px] shrink-0 rounded-lg object-cover"
                     />

@@ -10,6 +10,7 @@ import {
 } from "@/app/lib/tutor-filters";
 import { resolveCountryFlag } from "@/app/lib/country-flag";
 import { getTutorThumbnailMap } from "@/app/lib/tutor-thumbnails";
+import { deriveVideoThumbnailUrl } from "@/app/lib/video-thumbnail";
 
 /**
  * GET /api/tutors
@@ -287,7 +288,9 @@ async function handleGET(request: Request) {
         countryFlag: resolveCountryFlag(profile.country, profile.countryFlag),
         photoUrl: teacher.user.image ?? null,
         introVideoUrl: profile.introVideoUrl ?? null,
-        introVideoThumbnail: thumbnailMap.get(teacher.id) ?? null,
+        introVideoThumbnail:
+          thumbnailMap.get(teacher.id) ||
+          deriveVideoThumbnailUrl(profile.introVideoUrl),
         introVideoDuration: profile.introVideoDuration || "1:24",
         primarySubject: subjectsRaw.length > 0 ? subjectsRaw[0].trim() : "General",
         specialties: allSpecialties,

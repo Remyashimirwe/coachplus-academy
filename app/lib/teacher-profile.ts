@@ -5,6 +5,17 @@ export const TEACHER_BIO_MIN_LENGTH = 20;
 const YOUTUBE_URL_PATTERN =
   /^https?:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?.*\bv=|shorts\/|embed\/|live\/)|youtu\.be\/)[A-Za-z0-9_-]{11}/i;
 
+export function isSupportedVideoUrl(value: string | null | undefined): boolean {
+  const raw = String(value ?? "").trim();
+  if (!raw || raw.length > 500) return false;
+  if (isYouTubeVideoUrl(raw)) return true;
+  if (!/^https?:\/\//i.test(raw)) return false;
+  return (
+    /\.(mp4|mov|webm|m4v|ogv)(\?.*)?$/i.test(raw) ||
+    /\/video\/upload\//i.test(raw)
+  );
+}
+
 export function isYouTubeVideoUrl(value: string | null | undefined): boolean {
   const raw = String(value ?? "").trim();
   return raw.length <= 500 && YOUTUBE_URL_PATTERN.test(raw);
@@ -61,10 +72,10 @@ export const teacherProfileSchema = z.object({
   introVideoUrl: z
     .string()
     .trim()
-    .min(1, "Add your YouTube introduction video link.")
+    .min(1, "Add your introduction video link.")
     .max(500)
-    .refine(isYouTubeVideoUrl, {
-      message: "Enter a valid YouTube video link.",
+    .refine(isSupportedVideoUrl, {
+      message: "Enter a valid video link or upload a video.",
     }),
   introVideoThumbnail: z
     .string()
@@ -85,7 +96,7 @@ export function isTeacherProfileComplete(profile: {
   if (!profile) return false;
   return (
     (profile.bio ?? "").trim().length >= TEACHER_BIO_MIN_LENGTH &&
-    isYouTubeVideoUrl(profile.introVideoUrl)
+    isSupportedVideoUrl(profile.introVideoUrl)
   );
 }
 

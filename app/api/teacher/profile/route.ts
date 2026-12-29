@@ -152,7 +152,8 @@ async function handlePUT(request: Request) {
       data.experienceYears,
       data.experienceLabel,
     );
-    const introVideoUrl = normalizeYouTubeVideoUrl(data.introVideoUrl);
+    const introVideoUrl =
+      normalizeYouTubeVideoUrl(data.introVideoUrl) || data.introVideoUrl.trim();
     const introVideoThumbnail = (data.introVideoThumbnail ?? "").trim();
 
     await prisma.$transaction(async (tx) => {
