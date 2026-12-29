@@ -102,7 +102,7 @@ export default function Hero({ programs = [] }: { programs?: HeroProgram[] }) {
       <div className="absolute -right-20 bottom-0 size-80 rounded-full bg-[#7B1FA2]/30 blur-3xl" />
       <div className="absolute inset-x-0 top-0 h-32 bg-[linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0))]" />
 
-      <div className="relative z-10 mx-auto grid max-w-[1320px] items-center gap-10 px-5 py-14 sm:px-6 md:py-20 lg:grid-cols-[1.03fr_0.97fr] lg:gap-8 lg:px-8">
+      <div className="relative z-10 mx-auto grid max-w-[1320px] items-center gap-10 px-5 pb-14 pt-8 sm:px-6 md:pb-20 md:pt-10 lg:grid-cols-[1.03fr_0.97fr] lg:gap-8 lg:px-8">
         <div className="relative z-10 max-w-[680px]">
           <h1 className="text-[37.8px] font-semibold leading-[1.02] tracking-[-0.04em] text-white drop-shadow-[0_2px_12px_rgba(33,18,31,0.18)] sm:text-[48px] lg:text-[58px]">
             Forum for Certified
