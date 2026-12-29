@@ -247,7 +247,7 @@ export default function TutorProfileClient({ id }: { id: string }) {
                 </p>
                 <Link
                   href={`/checkout?teacherId=${encodeURIComponent(tutor.id)}`}
-                  className="mt-4 flex w-full items-center justify-center rounded-xl bg-[#FF7BAC] px-4 py-3.5 text-sm font-bold text-[#16121A] transition hover:bg-[#ff5f9d]"
+                  className="mt-4 flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] px-4 py-3.5 text-sm font-bold text-white transition hover:shadow-md hover:brightness-105"
                 >
                   Book trial lesson
                 </Link>

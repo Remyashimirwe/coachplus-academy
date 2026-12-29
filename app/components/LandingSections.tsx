@@ -263,7 +263,7 @@ function ProgramShowcase({ programs }: { programs: Program[] }) {
             <Link
               key={program.id}
               href={`/programs/${program.id}`}
-              className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-[#FF7BAC] hover:shadow-lg"
+              className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-[#E91E63] hover:shadow-lg"
             >
               <div className="relative aspect-[16/9] bg-slate-100">
                 <img
@@ -294,28 +294,29 @@ function FinalCta() {
   return (
     <section className="bg-white py-12 sm:py-16">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-6 lg:px-8">
-        <div className="overflow-hidden rounded-[32px] bg-[#FF7BAC] px-6 py-10 text-[#16121A] sm:px-10 sm:py-12">
-          <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+        <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#FF5733] via-[#E91E63] to-[#7B1FA2] px-6 py-10 text-white shadow-[0_20px_50px_rgba(123,31,162,0.18)] sm:px-10 sm:py-12">
+          <div className="pointer-events-none absolute -right-12 -top-20 size-64 rounded-full bg-white/15 blur-3xl" />
+          <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div>
               <h2 className="max-w-2xl text-[28px] font-extrabold leading-tight tracking-[-0.04em] sm:text-[36px]">
                 {locale === "fr"
                   ? "Votre progression commence avec le bon tuteur."
                   : "Your progress starts with the right tutor."}
               </h2>
-              <p className="mt-2 max-w-xl text-sm font-medium text-[#16121A]/75 sm:text-base">
+              <p className="mt-2 max-w-xl text-sm font-medium text-white/85 sm:text-base">
                 Browse verified teachers, book your first lesson, and pay with mobile money.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/tutors"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#16121A] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#2a2430]"
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-[#21121f] shadow-lg shadow-black/10 transition hover:bg-[#21121f] hover:text-white"
               >
                 Find your tutor <FiArrowRight className="size-4" />
               </Link>
               <Link
                 href="/register"
-                className="inline-flex items-center rounded-xl border-2 border-[#16121A] px-6 py-3.5 text-sm font-semibold text-[#16121A] transition hover:bg-white/30"
+                className="inline-flex items-center rounded-xl border-2 border-white px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/15"
               >
                 Create account
               </Link>

@@ -38,7 +38,7 @@ export default function NotificationSettings() {
     try {
       new Notification("CoachPlus Academy", {
         body: "This is a test notification. You are all set!",
-        icon: "/festive.png",
+        icon: "/logo.png",
       });
       setTestStatus({ success: true, text: "Test notification sent." });
     } catch {

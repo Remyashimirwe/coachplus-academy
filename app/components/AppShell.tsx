@@ -109,7 +109,7 @@ export default function AppShell({
     <div className="flex h-full flex-col bg-white">
       <div className="flex h-[72px] items-center justify-between border-b border-slate-100 px-5">
         <Link href="/" className="flex items-center gap-2.5">
-          <img src="/festive.png" alt="CoachPlus Academy" className="size-9 object-contain" />
+          <img src="/logo.png" alt="CoachPlus Academy" className="size-9 object-contain" />
           <span className="text-[17px] font-bold tracking-[-0.04em] text-[#16121A]">
             CoachPlus <span className="text-[#E91E63]">Academy</span>
           </span>

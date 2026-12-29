@@ -246,7 +246,7 @@ export default function TutorDirectory({
             <FiFilter className="size-4" />
             Filters
             {activeFilterCount > 0 && (
-              <span className="grid size-5 place-items-center rounded-full bg-[#FF7BAC] text-[10px] font-bold text-[#16121A]">
+              <span className="grid size-5 place-items-center rounded-full bg-[#E91E63] text-[10px] font-bold text-white">
                 {activeFilterCount}
               </span>
             )}
@@ -401,7 +401,7 @@ export default function TutorDirectory({
                 </div>
                 <Link
                   href={`/checkout?teacherId=${encodeURIComponent(selectedTutor.id)}`}
-                  className="mt-4 flex w-full items-center justify-center rounded-xl bg-[#FF7BAC] px-4 py-3 text-sm font-semibold text-[#16121A] transition hover:bg-[#ff5f9d]"
+                  className="mt-4 flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] px-4 py-3 text-sm font-semibold text-white transition hover:shadow-md hover:brightness-105"
                 >
                   Book trial lesson
                 </Link>

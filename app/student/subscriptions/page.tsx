@@ -117,7 +117,7 @@ export default function StudentSubscriptionsPage() {
                   <button
                     type="button"
                     onClick={() => setPaying(subscription)}
-                    className="mt-4 w-full rounded-xl bg-[#FF7BAC] px-4 py-2.5 text-sm font-semibold text-[#16121A] hover:bg-[#ff5f9d]"
+                    className="mt-4 w-full rounded-xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] px-4 py-2.5 text-sm font-semibold text-white hover:shadow-md hover:brightness-105"
                   >
                     Pay now
                   </button>

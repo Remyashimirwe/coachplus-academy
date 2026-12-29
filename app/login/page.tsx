@@ -117,7 +117,7 @@ export default function LoginPage() {
     <main className="min-h-screen bg-white px-5 py-10 text-[#16121A] sm:px-6">
       <div className="mx-auto w-full max-w-[440px] pt-2 sm:pt-8">
         <Link href="/" className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-[#16121A]">
-          <img src="/festive.png" alt="CoachPlus Academy" className="size-8 rounded-lg object-contain" />
+          <img src="/logo.png" alt="CoachPlus Academy" className="size-8 rounded-lg object-contain" />
           CoachPlus Academy
         </Link>
 

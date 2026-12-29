@@ -17,7 +17,7 @@ export default async function CheckoutPage({
       <header className="border-b border-slate-100 bg-white">
         <div className="mx-auto flex h-16 max-w-[1180px] items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <img src="/festive.png" alt="CoachPlus Academy" className="size-9 object-contain" />
+            <img src="/logo.png" alt="CoachPlus Academy" className="size-9 object-contain" />
             <span className="text-lg font-bold tracking-[-0.04em]">
               CoachPlus <span className="text-[#E91E63]">Academy</span>
             </span>

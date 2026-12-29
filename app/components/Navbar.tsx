@@ -138,6 +138,7 @@ export default function Navbar() {
   if (shouldHide) return null;
 
   const isHomePage = activePath === "/";
+  const overHero = isHomePage && !scrolled;
   const isActive = (href: string) => {
     if (href === "/") return activePath === "/";
     if (href.startsWith("/#")) return isHomePage;
@@ -154,23 +155,30 @@ export default function Navbar() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-[60] transition-all duration-300 ${
-        scrolled || !isHomePage
-          ? "border-b border-slate-100 bg-white/95 shadow-[0_2px_18px_rgba(15,23,42,0.06)] backdrop-blur-xl"
-          : "bg-transparent"
+        overHero
+          ? "bg-transparent"
+          : "border-b border-slate-100 bg-white/95 shadow-[0_2px_18px_rgba(15,23,42,0.06)] backdrop-blur-xl"
       }`}
     >
       <nav className="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <Image
-            src="/festive.png"
+            src="/logo.png"
             alt="CoachPlus Academy"
             width={44}
             height={44}
             sizes="40px"
-            className="size-9 object-contain sm:size-10"
+            className="size-9 rounded-xl object-cover shadow-sm ring-1 ring-white/30 sm:size-10"
           />
-          <span className="text-[19px] font-bold tracking-[-0.04em] text-[#16121A]">
-            CoachPlus <span className="text-[#E91E63]">Academy</span>
+          <span
+            className={`text-[19px] font-bold tracking-[-0.04em] transition-colors ${
+              overHero ? "text-white" : "text-[#21121f]"
+            }`}
+          >
+            CoachPlus{" "}
+            <span className={overHero ? "text-[#FFD1E2]" : "text-[#E91E63]"}>
+              Academy
+            </span>
           </span>
         </Link>
 
@@ -181,8 +189,12 @@ export default function Navbar() {
               href={link.href}
               className={`rounded-lg px-3.5 py-2 text-[14px] font-semibold transition ${
                 isActive(link.href)
-                  ? "text-[#16121A] underline decoration-2 underline-offset-[10px]"
-                  : "text-[#16121A]/80 hover:text-[#16121A]"
+                  ? overHero
+                    ? "text-white underline decoration-2 underline-offset-[10px]"
+                    : "text-[#21121f] underline decoration-2 decoration-[#E91E63] underline-offset-[10px]"
+                  : overHero
+                    ? "text-white/85 hover:bg-white/10 hover:text-white"
+                    : "text-[#21121f]/80 hover:text-[#21121f]"
               }`}
             >
               {navLabels[locale][link.label] ?? link.label}
@@ -191,7 +203,13 @@ export default function Navbar() {
         </div>
 
         <div className="hidden items-center gap-2.5 lg:flex">
-          <div className="flex items-center rounded-lg border border-slate-200 bg-white p-0.5">
+          <div
+            className={`flex items-center rounded-lg border p-0.5 ${
+              overHero
+                ? "border-white/35 bg-white/10"
+                : "border-slate-200 bg-white"
+            }`}
+          >
             {(["en", "fr"] as const).map((option) => (
               <button
                 key={option}
@@ -201,8 +219,12 @@ export default function Navbar() {
                 onClick={() => switchLanguage(option)}
                 className={`rounded-md px-2.5 py-1.5 text-[12px] font-bold transition ${
                   locale === option
-                    ? "bg-[#16121A] text-white"
-                    : "text-slate-500 hover:bg-slate-100"
+                    ? overHero
+                      ? "bg-white text-[#21121f]"
+                      : "bg-[#21121f] text-white"
+                    : overHero
+                      ? "text-white/90 hover:bg-white/10"
+                      : "text-slate-500 hover:bg-slate-100"
                 }`}
               >
                 {option.toUpperCase()}
@@ -214,7 +236,11 @@ export default function Navbar() {
             <>
               <Link
                 href={dashboardHref}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#16121A] px-4 py-2.5 text-sm font-semibold text-[#16121A] transition hover:bg-[#16121A] hover:text-white"
+                className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
+                  overHero
+                    ? "border-white text-white hover:bg-white hover:text-[#21121f]"
+                    : "border-[#21121f] text-[#21121f] hover:bg-[#21121f] hover:text-white"
+                }`}
               >
                 <FiUser className="size-4" />
                 <span className="max-w-[120px] truncate">{user.name}</span>
@@ -223,7 +249,11 @@ export default function Navbar() {
                 type="button"
                 onClick={handleLogout}
                 title="Logout"
-                className="rounded-xl p-2.5 text-slate-600 transition hover:bg-slate-100 hover:text-red-600"
+                className={`rounded-xl p-2.5 transition ${
+                  overHero
+                    ? "text-white/90 hover:bg-white/10 hover:text-white"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-red-600"
+                }`}
               >
                 <FiLogOut className="size-5" />
               </button>
@@ -231,7 +261,11 @@ export default function Navbar() {
           ) : (
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#16121A] px-5 py-2.5 text-sm font-semibold text-[#16121A] transition hover:bg-[#16121A] hover:text-white"
+              className={`inline-flex items-center gap-2 rounded-xl border px-5 py-2.5 text-sm font-semibold transition ${
+                overHero
+                  ? "border-white text-white hover:bg-white hover:text-[#21121f]"
+                  : "border-[#21121f] text-[#21121f] hover:bg-[#21121f] hover:text-white"
+              }`}
             >
               <FiUser className="size-4" />
               {navLabels[locale]["Log in"]}
@@ -243,7 +277,11 @@ export default function Navbar() {
           type="button"
           aria-label="Open menu"
           onClick={() => setMenuOpen((open) => !open)}
-          className="rounded-lg border border-slate-200 bg-white p-2 text-[#16121A] lg:hidden"
+          className={`rounded-lg border p-2 lg:hidden ${
+            overHero
+              ? "border-white/40 bg-white/10 text-white"
+              : "border-slate-200 bg-white text-[#21121f]"
+          }`}
         >
           {menuOpen ? <FiX className="size-5" /> : <FiMenu className="size-5" />}
         </button>

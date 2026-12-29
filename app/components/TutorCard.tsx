@@ -190,7 +190,7 @@ export default function TutorCard({
             <Link
               href={`/checkout?teacherId=${encodeURIComponent(tutor.id)}`}
               onClick={(event) => event.stopPropagation()}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#FF7BAC] px-4 py-2.5 text-[13px] font-semibold text-[#16121A] transition hover:bg-[#ff5f9d]"
+              className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#FF5733] to-[#E91E63] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:shadow-md hover:brightness-105"
             >
               Book trial lesson
               <FiArrowRight className="size-3.5" />
