@@ -20,7 +20,7 @@ export default function AuthShell({
   const isLogin = mode === "login";
   return (
     <main className="min-h-screen bg-[#FFFBFD] text-[#21121f] lg:grid lg:grid-cols-[1.04fr_0.96fr]">
-      <section className="relative hidden min-h-screen overflow-hidden bg-gradient-to-br from-[#FF5733] via-[#E91E63] to-[#7B1FA2] p-10 text-white lg:flex lg:flex-col xl:p-14">
+      <section className="relative hidden min-h-screen overflow-hidden bg-gradient-to-br from-[#FF5733] via-[#E91E63] to-[#7B1FA2] p-10 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col xl:p-14">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(255,255,255,0.22),transparent_32%),radial-gradient(circle_at_90%_85%,rgba(33,18,31,0.30),transparent_40%)]" />
         <div className="relative z-10 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
@@ -43,55 +43,57 @@ export default function AuthShell({
           </Link>
         </div>
 
-        <div className="relative z-10 mt-6 overflow-hidden rounded-[24px] border border-white/25 bg-white/10 p-1.5 shadow-2xl backdrop-blur-sm">
-          <div className="relative h-[150px] overflow-hidden rounded-[18px] bg-[#f4f1ff] xl:h-[170px]">
-            <Image
-              src="/image2.jpeg"
-              alt="CoachPlus learners"
-              fill
-              sizes="(min-width: 1024px) 520px, 0px"
-              className="object-cover object-center"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#21121f]/45 via-transparent to-transparent" />
-            <span className="absolute bottom-3 right-3 rounded-full bg-white/90 px-3 py-1 text-[9px] font-semibold text-[#21121f]">
-              CoachPlus Academy
-            </span>
+        <div className="relative z-10 flex flex-1 flex-col justify-center gap-5 py-4">
+          <div className="overflow-hidden rounded-[24px] border border-white/30 bg-white/10 p-1.5 shadow-[0_24px_60px_rgba(33,18,31,0.25)] backdrop-blur-sm">
+            <div className="relative h-[150px] overflow-hidden rounded-[18px] bg-[#f4f1ff] xl:h-[170px]">
+              <Image
+                src="/image2.jpeg"
+                alt="CoachPlus learners"
+                fill
+                sizes="(min-width: 1024px) 520px, 0px"
+                className="object-cover object-[center_38%]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#21121f]/45 via-transparent to-transparent" />
+              <span className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-[9px] font-semibold text-[#21121f] shadow-sm">
+                CoachPlus Academy
+              </span>
+            </div>
           </div>
-        </div>
 
-        <div className="relative z-10 my-6 max-w-[560px]">
-          <h1 className="text-[34.2px] font-bold leading-[1.04] tracking-[-0.05em] xl:text-[41.4px]">
-            {isLogin
-              ? "Welcome back. Keep your progress moving."
-              : "Start learning with the right tutor."}
-          </h1>
-          <p className="mt-4 max-w-[480px] text-sm leading-relaxed text-white/85">
-            {isLogin
-              ? "Sign in to manage lessons, message your tutor, track credits and book your next session."
-              : "Create your account to find verified teachers, schedule trial lessons and pay with mobile money."}
-          </p>
-          <p className="mt-4 inline-flex items-center gap-2 rounded-xl border border-white/35 bg-white/15 px-3.5 py-2 text-sm font-medium text-white backdrop-blur">
-            <FiVideo className="size-4" /> Learn on your schedule, online or at home.
-          </p>
+          <div className="max-w-[560px]">
+            <h1 className="text-[34.2px] font-bold leading-[1.04] tracking-[-0.05em] xl:text-[41.4px]">
+              {isLogin
+                ? "Welcome back. Keep your progress moving."
+                : "Start learning with the right tutor."}
+            </h1>
+            <p className="mt-3 max-w-[480px] text-sm leading-relaxed text-white/85">
+              {isLogin
+                ? "Sign in to manage lessons, message your tutor, track credits and book your next session."
+                : "Create your account to find verified teachers, schedule trial lessons and pay with mobile money."}
+            </p>
+            <p className="mt-3 inline-flex items-center gap-2 rounded-xl border border-white/35 bg-white/15 px-3.5 py-2 text-sm font-medium text-white backdrop-blur">
+              <FiVideo className="size-4" /> Learn on your schedule, online or at home.
+            </p>
 
-          <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
-            <div className="flex items-center gap-2.5 rounded-2xl border border-white/20 bg-white/10 px-3.5 py-2.5 backdrop-blur-sm">
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/15">
-                <FiCheckCircle className="size-4" />
-              </span>
-              <span className="text-sm font-medium">Verified tutors</span>
-            </div>
-            <div className="flex items-center gap-2.5 rounded-2xl border border-white/20 bg-white/10 px-3.5 py-2.5 backdrop-blur-sm">
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/15">
-                <FiShield className="size-4" />
-              </span>
-              <span className="text-sm font-medium">Online or in-person</span>
-            </div>
-            <div className="flex items-center gap-2.5 rounded-2xl border border-white/20 bg-white/10 px-3.5 py-2.5 backdrop-blur-sm sm:col-span-2">
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/15">
-                <FiCreditCard className="size-4" />
-              </span>
-              <span className="text-sm font-medium">Pay with Airtel Money or MTN Mobile Money</span>
+            <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
+              <div className="flex items-center gap-2.5 rounded-2xl border border-white/20 bg-white/10 px-3.5 py-2.5 backdrop-blur-sm">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/15">
+                  <FiCheckCircle className="size-4" />
+                </span>
+                <span className="text-sm font-medium">Verified tutors</span>
+              </div>
+              <div className="flex items-center gap-2.5 rounded-2xl border border-white/20 bg-white/10 px-3.5 py-2.5 backdrop-blur-sm">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/15">
+                  <FiShield className="size-4" />
+                </span>
+                <span className="text-sm font-medium">Online or in-person</span>
+              </div>
+              <div className="flex items-center gap-2.5 rounded-2xl border border-white/20 bg-white/10 px-3.5 py-2.5 backdrop-blur-sm sm:col-span-2">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/15">
+                  <FiCreditCard className="size-4" />
+                </span>
+                <span className="text-sm font-medium">Pay with Airtel Money or MTN Mobile Money</span>
+              </div>
             </div>
           </div>
         </div>
