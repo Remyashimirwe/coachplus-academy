@@ -115,7 +115,7 @@ export default function Hero({ programs = [] }: { programs?: HeroProgram[] }) {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href="/tutors"
-              className="inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-white px-7 text-[14px] font-semibold text-[#21121f] shadow-lg shadow-black/15 transition hover:-translate-y-0.5 hover:bg-[#21121f] hover:text-white"
+              className="brand-gradient inline-flex min-h-[52px] items-center gap-2 rounded-xl border border-white/40 px-7 text-[14px] font-semibold text-white shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:brightness-110"
             >
               Find your tutor
               <FiArrowRight className="size-4" />

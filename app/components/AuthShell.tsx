@@ -15,7 +15,10 @@ export default function AuthShell({
   return (
     <main className="min-h-screen bg-[#FFFBFD] text-[#21121f] lg:grid lg:grid-cols-[1.04fr_0.96fr]">
       <section className="relative hidden min-h-screen overflow-hidden bg-gradient-to-br from-[#FF5733] via-[#E91E63] to-[#7B1FA2] p-10 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col xl:p-14">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(255,255,255,0.22),transparent_32%),radial-gradient(circle_at_90%_85%,rgba(33,18,31,0.30),transparent_40%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-black/40" />
+        <div className="pointer-events-none absolute -left-32 top-24 size-96 rounded-full bg-white/5 blur-3xl" />
+        <div className="pointer-events-none absolute -right-20 bottom-0 size-80 rounded-full bg-[#7B1FA2]/30 blur-3xl" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-[linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0))]" />
         <div className="relative z-10 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
             <Image

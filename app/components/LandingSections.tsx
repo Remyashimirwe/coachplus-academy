@@ -390,10 +390,13 @@ function FinalCta() {
     <section className="bg-white py-12 sm:py-16">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#FF5733] via-[#E91E63] to-[#7B1FA2] px-6 py-10 text-white shadow-[0_20px_50px_rgba(123,31,162,0.18)] sm:px-10 sm:py-12">
-          <div className="pointer-events-none absolute -right-12 -top-20 size-64 rounded-full bg-white/15 blur-3xl" />
-          <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+          <div className="pointer-events-none absolute inset-0 bg-black/40" />
+          <div className="pointer-events-none absolute -left-24 top-10 size-72 rounded-full bg-white/5 blur-3xl" />
+          <div className="pointer-events-none absolute -right-12 -top-20 size-64 rounded-full bg-white/10 blur-3xl" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0))]" />
+          <div className="relative z-10 flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div>
-              <h2 className="max-w-2xl text-[25.2px] font-extrabold leading-tight tracking-[-0.04em] sm:text-[32.4px]">
+              <h2 className="max-w-2xl text-[25.2px] font-semibold leading-tight tracking-[-0.04em] sm:text-[32.4px]">
                 {locale === "fr"
                   ? "Votre progression commence avec le bon tuteur."
                   : "Your progress starts with the right tutor."}
@@ -405,13 +408,13 @@ function FinalCta() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/tutors"
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-[#21121f] shadow-lg shadow-black/10 transition hover:bg-[#21121f] hover:text-white"
+                className="brand-gradient inline-flex items-center gap-2 rounded-xl border border-white/40 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-black/20 transition hover:brightness-110"
               >
                 Find your tutor <FiArrowRight className="size-4" />
               </Link>
               <Link
                 href="/register"
-                className="inline-flex items-center rounded-xl border-2 border-white px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/15"
+                className="brand-gradient inline-flex items-center rounded-xl border border-white/40 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-black/20 transition hover:brightness-110"
               >
                 Create account
               </Link>

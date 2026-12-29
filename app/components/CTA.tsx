@@ -10,8 +10,10 @@ export default function CTA() {
   const locale = useSiteLocale();
   return (
     <section id="teachers" className="relative py-12 overflow-hidden">
-      <div className="absolute inset-0 bg-[#0f172a]" />
-      <div className="absolute inset-0 bg-gradient-to-br from-[#E91E63]/20 via-transparent to-[#7B1FA2]/20" />
+      <div className="absolute inset-0 bg-gradient-to-br from-[#FF5733] via-[#E91E63] to-[#7B1FA2]" />
+      <div className="absolute inset-0 bg-black/40" />
+      <div className="absolute -left-32 top-24 size-96 rounded-full bg-white/5 blur-3xl" />
+      <div className="absolute -right-20 bottom-0 size-80 rounded-full bg-[#7B1FA2]/30 blur-3xl" />
       
       <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <div className="rounded-[40px] bg-white/5 p-6 md:p-10 backdrop-blur-sm border border-white/10 overflow-hidden relative">
@@ -41,7 +43,7 @@ export default function CTA() {
             >
               <Link
                 href="/tutors"
-                className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-2xl bg-white px-8 text-base font-semibold text-[#0f172a] shadow-2xl transition-all hover:-translate-y-1 hover:bg-[#E91E63] hover:text-white active:scale-95"
+                className="group brand-gradient inline-flex min-h-12 items-center justify-center gap-3 rounded-2xl border border-white/40 px-8 text-base font-semibold text-white shadow-2xl transition-all hover:-translate-y-1 hover:brightness-110 active:scale-95"
               >
                 {t(locale, "Find a tutor")}
                 <FiArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
