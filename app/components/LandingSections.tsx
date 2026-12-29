@@ -124,7 +124,7 @@ function FeaturedTutors() {
 
             {selectedTutor && (
               <aside className="sticky top-24 hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_10px_35px_rgba(15,23,42,0.07)] lg:block">
-                <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+                <div className="relative h-[129px] overflow-hidden bg-slate-100">
                   {youtubeId(selectedTutor.introVideoUrl) ? (
                     <iframe
                       title={`${selectedTutor.name} intro video`}
@@ -137,46 +137,47 @@ function FeaturedTutors() {
                     <div className="flex h-full items-center justify-center bg-gradient-to-br from-[#fff0f5] to-[#f5f3ff]">
                       <TutorAvatar
                         tutor={selectedTutor}
-                        className="size-24 rounded-full"
-                        textClassName="text-3xl"
+                        className="size-16 rounded-full"
+                        textClassName="text-xl"
                       />
                     </div>
                   )}
-                  <span className="absolute left-3 top-3 rounded-lg bg-white/90 px-2.5 py-1 text-[9.9px] font-semibold text-[#21121f] shadow">
+                  <span className="absolute left-2.5 top-2.5 max-w-[calc(100%-1.25rem)] truncate rounded-md bg-white/90 px-2 py-0.5 text-[9px] font-semibold text-[#21121f] shadow">
                     {selectedTutor.primarySubject || "Tutor"}
                   </span>
                 </div>
-                <div className="p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="text-lg font-bold text-[#21121f]">{selectedTutor.name}</h3>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        {selectedTutor.experienceLabel || `${selectedTutor.experienceYears || 1}+ years experience`}
-                      </p>
-                    </div>
-                    <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold text-[#21121f]">
+                <div className="p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="min-w-0 truncate text-[15px] font-bold text-[#21121f]">{selectedTutor.name}</h3>
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-200 px-1.5 py-0.5 text-[11px] font-bold text-[#21121f]">
                       <FiStar className="size-3 fill-[#f5a623] text-[#f5a623]" />
                       {selectedTutor.rating || 0}
                     </span>
                   </div>
-                  <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600">
-                    {selectedTutor.bio || selectedTutor.headline}
+                  <p className="mt-1 truncate text-[11px] text-slate-500">
+                    {selectedTutor.experienceLabel || `${selectedTutor.experienceYears || 1}+ years experience`}
+                    {(selectedTutor.bio || selectedTutor.headline) && (
+                      <>
+                        {" · "}
+                        <span className="text-slate-600">{selectedTutor.bio || selectedTutor.headline}</span>
+                      </>
+                    )}
                   </p>
-                  <div className="mt-4 rounded-xl bg-[#fff7fa] px-3.5 py-3">
-                    <p className="text-[9.9px] font-medium text-slate-500">Trial lesson from</p>
-                    <p className="text-xl font-extrabold text-[#21121f]">
+                  <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg bg-[#fff7fa] px-3 py-1.5">
+                    <span className="text-[10px] font-medium text-slate-500">Trial lesson from</span>
+                    <span className="text-base font-bold text-[#21121f]">
                       {`${selectedTutor.currency || "RWF"} ${Math.round(selectedTutor.pricePerLesson || 0).toLocaleString("en-US")}`}
-                    </p>
+                    </span>
                   </div>
                   <Link
                     href={`/checkout?teacherId=${encodeURIComponent(selectedTutor.id)}`}
-                    className="mt-4 flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#FF5733] to-[#E91E63] px-4 py-3 text-sm font-semibold text-white transition hover:shadow-md hover:brightness-105"
+                    className="mt-2.5 flex h-9 w-full items-center justify-center rounded-lg bg-gradient-to-r from-[#FF5733] to-[#E91E63] px-3 text-xs font-semibold text-white transition hover:shadow-md hover:brightness-105"
                   >
                     Book trial lesson
                   </Link>
                   <Link
                     href={`/tutors/${encodeURIComponent(selectedTutor.id)}`}
-                    className="mt-2 flex w-full items-center justify-center rounded-xl border border-[#21121f] px-4 py-3 text-sm font-semibold text-[#21121f] transition hover:bg-[#21121f] hover:text-white"
+                    className="mt-2 flex h-9 w-full items-center justify-center rounded-lg border border-[#21121f] px-3 text-xs font-semibold text-[#21121f] transition hover:bg-[#21121f] hover:text-white"
                   >
                     See {selectedTutor.name.split(" ")[0]}&apos;s profile
                   </Link>
