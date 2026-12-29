@@ -38,6 +38,8 @@ function isBindHost(host: string): boolean {
   return h === "0.0.0.0" || h === "::" || h === "::ffff:0.0.0.0";
 }
 
+const FALLBACK_PUBLIC_ORIGIN = "https://coachplusacademy.com";
+
 /** Base URL used for OAuth callback URLs and post-sign-in redirects. */
 export function getAppBaseUrl(request: Request): string {
   const url = new URL(request.url);
@@ -49,24 +51,28 @@ export function getAppBaseUrl(request: Request): string {
   const requestOrigin =
     requestHost && !isBindHost(requestHost) ? `${requestProto}://${requestHost}` : "";
 
-  const configured = process.env.APP_URL?.trim().replace(/\/+$/, "");
-  if (configured) {
+  const configuredRaw = process.env.APP_URL?.trim().replace(/\/+$/, "");
+  let configured = "";
+  if (configuredRaw) {
     try {
-      const configuredHost = new URL(configured).hostname;
-      // Keep APP_URL for production deployments even when the proxy forwards an
-      // internal bind address. Locally, follow the dev server's actual port.
-      const configuredIsLoopback = isLoopbackHost(configuredHost);
-      const requestIsLoopback = isLoopbackHost(hostnameOf(requestHost));
-      if (!configuredIsLoopback || !requestIsLoopback) return configured;
+      const parsed = new URL(configuredRaw);
+      // Never hand a client an internal bind address such as 0.0.0.0:8080.
+      if (!isBindHost(parsed.host)) {
+        // Keep APP_URL for production deployments even when the proxy forwards
+        // an internal bind address. Locally, follow the dev server's real port.
+        const configuredIsLoopback = isLoopbackHost(parsed.hostname);
+        const requestIsLoopback = isLoopbackHost(hostnameOf(requestHost));
+        if (!configuredIsLoopback || !requestIsLoopback) configured = configuredRaw;
+      }
     } catch {
-      return configured;
+      configured = configuredRaw;
     }
   }
 
-  if (requestOrigin) return requestOrigin;
   if (configured) return configured;
+  if (requestOrigin) return requestOrigin;
   if (!isBindHost(url.host)) return url.origin;
-  return "http://localhost:3000";
+  return FALLBACK_PUBLIC_ORIGIN;
 }
 
 export function oauthRedirectUri(provider: OAuthProvider, request: Request): string {
