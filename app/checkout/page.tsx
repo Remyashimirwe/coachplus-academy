@@ -7,10 +7,10 @@ export const dynamic = "force-dynamic";
 export default async function CheckoutPage({
   searchParams,
 }: {
-  searchParams: Promise<{ teacherId?: string }>;
+  searchParams: Promise<{ teacherId?: string; date?: string; time?: string }>;
 }) {
   const user = await requireStudent();
-  const { teacherId } = await searchParams;
+  const { teacherId, date, time } = await searchParams;
 
   return (
     <StudentShell
@@ -21,7 +21,12 @@ export default async function CheckoutPage({
         image: (user as { image?: string | null }).image ?? null,
       }}
     >
-      <CheckoutClient teacherId={teacherId || ""} studentName={user.name || "Student"} />
+      <CheckoutClient
+        teacherId={teacherId || ""}
+        studentName={user.name || "Student"}
+        initialDate={date || ""}
+        initialTime={time || ""}
+      />
     </StudentShell>
   );
 }

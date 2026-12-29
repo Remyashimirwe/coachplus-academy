@@ -69,7 +69,9 @@ export default function TutorDirectory({
   const [timeSlot, setTimeSlot] = useState("");
   const [sortBy, setSortBy] = useState("recommended");
   const [messagingId, setMessagingId] = useState("");
+  const [previewOffset, setPreviewOffset] = useState(0);
   const requestSeq = useRef(0);
+  const tutorsListRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -134,6 +136,35 @@ export default function TutorDirectory({
   const selectedTutor =
     sortedTutors.find((tutor) => tutor.id === selectedId) || sortedTutors[0] || null;
   const activeFilterCount = [search, program, subject, topic, deliveryMode, maxPrice, minRating, timeSlot].filter(Boolean).length;
+
+  useEffect(() => {
+    const updateOffset = () => {
+      const list = tutorsListRef.current;
+      if (!list || !selectedTutor) {
+        setPreviewOffset(0);
+        return;
+      }
+      const first = list.querySelector<HTMLElement>("[data-tutor-id]");
+      const active = list.querySelector<HTMLElement>(
+        `[data-tutor-id="${CSS.escape(String(selectedTutor.id))}"]`,
+      );
+      if (!first || !active) {
+        setPreviewOffset(0);
+        return;
+      }
+      setPreviewOffset(
+        Math.max(0, active.getBoundingClientRect().top - first.getBoundingClientRect().top),
+      );
+    };
+    updateOffset();
+    const observer = new ResizeObserver(updateOffset);
+    if (tutorsListRef.current) observer.observe(tutorsListRef.current);
+    window.addEventListener("resize", updateOffset);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateOffset);
+    };
+  }, [selectedTutor, sortedTutors]);
 
   const clearFilters = () => {
     setSearch("");
@@ -349,7 +380,7 @@ export default function TutorDirectory({
         )}
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="space-y-4">
+          <div ref={tutorsListRef} className="space-y-4">
             {loading ? (
               Array.from({ length: 4 }).map((_, index) => (
                 <div key={index} className="h-[220px] animate-pulse rounded-2xl border border-slate-200 bg-white p-4">
@@ -402,8 +433,12 @@ export default function TutorDirectory({
             )}
           </div>
 
-          {selectedTutor && (
-            <aside className="sticky top-24 hidden rounded-2xl border border-slate-200 bg-white p-3.5 shadow-[0_10px_35px_rgba(15,23,42,0.07)] lg:block">
+          <div className="hidden self-stretch lg:block">
+            {selectedTutor && (
+              <aside
+                className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-[0_10px_35px_rgba(15,23,42,0.07)] transition-[margin-top] duration-300 ease-out"
+                style={{ marginTop: previewOffset }}
+              >
               <div className="relative h-[176px] overflow-hidden rounded-xl bg-slate-100">
                 {youtubeId(selectedTutor.introVideoUrl) ? (
                   <TutorVideo
@@ -436,8 +471,9 @@ export default function TutorDirectory({
                   See {selectedTutor.name.split(" ")[0]}&apos;s profile
                 </Link>
               </div>
-            </aside>
-          )}
+              </aside>
+            )}
+          </div>
         </div>
       </div>
     </div>

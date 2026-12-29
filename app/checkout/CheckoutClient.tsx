@@ -81,9 +81,13 @@ function datePartsInKigali(date: string) {
 export default function CheckoutClient({
   teacherId,
   studentName,
+  initialDate = "",
+  initialTime = "",
 }: {
   teacherId: string;
   studentName: string;
+  initialDate?: string;
+  initialTime?: string;
 }) {
   const router = useRouter();
   const [tutor, setTutor] = useState<TutorDetail | null>(null);
@@ -92,8 +96,10 @@ export default function CheckoutClient({
     teacherId ? "" : "Choose a tutor first to start checkout.",
   );
   const [duration, setDuration] = useState(50);
-  const [date, setDate] = useState(() => kigaliDateString(1));
-  const [selectedTime, setSelectedTime] = useState("");
+  const [date, setDate] = useState(() =>
+    /^\d{4}-\d{2}-\d{2}$/.test(initialDate) ? initialDate : kigaliDateString(1),
+  );
+  const [selectedTime, setSelectedTime] = useState(initialTime);
   const [nowMs, setNowMs] = useState(0);
   const [creditBalance, setCreditBalance] = useState(0);
   const [useCredit, setUseCredit] = useState(false);

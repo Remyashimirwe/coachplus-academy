@@ -151,6 +151,7 @@ export default function TutorCard({
 
   return (
     <article
+      data-tutor-id={tutor.id}
       onClick={() => {
         onSelect?.(tutor);
         router.push(profileHref);

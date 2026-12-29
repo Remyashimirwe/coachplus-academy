@@ -93,6 +93,15 @@ type WalletInfo = {
   currency?: string;
 };
 
+type AvailabilitySlot = {
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  isActive?: boolean;
+};
+
+const DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
 function formatWhen(value?: string) {
   if (!value) return "Time to be confirmed";
   const date = new Date(value);
@@ -259,6 +268,7 @@ export default function TeacherPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [wallet, setWallet] = useState<WalletInfo | null>(null);
+  const [available, setAvailable] = useState<AvailabilitySlot[]>([]);
   const [walletLocked, setWalletLocked] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -280,7 +290,7 @@ export default function TeacherPage() {
         return { status: 0, data: fallback };
       }
     };
-    const [profileRes, teachingRes, studentsRes, bookingsRes, convRes, walletRes] =
+    const [profileRes, teachingRes, studentsRes, bookingsRes, convRes, walletRes, availRes] =
       await Promise.all([
         safeJson("/api/teacher/settings", null),
         safeJson("/api/teacher/profile", null),
@@ -288,7 +298,10 @@ export default function TeacherPage() {
         safeJson("/api/bookings", { bookings: [] }),
         safeJson("/api/conversations", { conversations: [] }),
         safeJson("/api/teacher/wallet", {}),
+        safeJson("/api/teacher/availability", { availabilities: [] }),
       ]);
+    const availData = availRes.data as { availabilities?: AvailabilitySlot[] };
+    setAvailable(Array.isArray(availData?.availabilities) ? availData.availabilities : []);
     setSettings((profileRes.data as TeacherSettings) || {});
     setTeaching((teachingRes.data as TeachingProfile) || {});
     setStudents(Array.isArray(studentsRes.data) ? (studentsRes.data as Student[]) : []);
@@ -351,6 +364,13 @@ export default function TeacherPage() {
     (teaching?.introVideoThumbnail || "").trim() ||
     deriveVideoThumbnailUrl(teaching?.introVideoUrl) ||
     "";
+  const scheduleSummary = [...available]
+    .sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startTime.localeCompare(b.startTime))
+    .map(
+      (slot) =>
+        `${DAY_SHORT[slot.dayOfWeek] ?? "Day"} ${slot.startTime}-${slot.endTime}`,
+    )
+    .join(", ");
 
   if (loading) {
     return (
@@ -782,6 +802,11 @@ export default function TeacherPage() {
                     ? deliveryModes.join(", ")
                     : "Not chosen yet"
                 }
+              />
+              <ProfileRow
+                icon={<FiCalendar className="size-4" />}
+                label="Weekly schedule"
+                value={scheduleSummary || "No weekly availability yet"}
               />
               <ProfileRow
                 icon={<FiUsers className="size-4" />}

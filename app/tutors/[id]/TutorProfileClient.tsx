@@ -29,6 +29,7 @@ import {
   formatMoney,
 } from "../../components/TutorCard";
 import TutorVideo, { youtubeId } from "../../components/TutorVideo";
+import TutorSchedule from "../../components/TutorSchedule";
 
 type Review = {
   author?: string;
@@ -573,6 +574,14 @@ export default function TutorProfileClient({
                   {showFullBio ? "Show less" : "Show more"}
                 </button>
               )}
+            </section>
+
+            {/* Weekly schedule */}
+            <section className="mt-8">
+              <TutorSchedule
+                availability={tutor.availability || []}
+                teacherId={tutor.id}
+              />
             </section>
 
             {/* First lesson feedback */}

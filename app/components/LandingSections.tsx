@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   FiArrowRight,
   FiCalendar,
@@ -41,6 +41,8 @@ function FeaturedTutors() {
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState("");
   const [messagingId, setMessagingId] = useState("");
+  const [previewOffset, setPreviewOffset] = useState(0);
+  const tutorsListRef = useRef<HTMLDivElement>(null);
 
   const messageTutor = async (tutor: TutorSummary) => {
     if (!tutor.userId || messagingId) return;
@@ -93,6 +95,35 @@ function FeaturedTutors() {
   const selectedTutor =
     tutors.find((tutor) => tutor.id === selectedId) || tutors[0] || null;
 
+  useEffect(() => {
+    const updateOffset = () => {
+      const list = tutorsListRef.current;
+      if (!list || !selectedTutor) {
+        setPreviewOffset(0);
+        return;
+      }
+      const first = list.querySelector<HTMLElement>("[data-tutor-id]");
+      const active = list.querySelector<HTMLElement>(
+        `[data-tutor-id="${CSS.escape(String(selectedTutor.id))}"]`,
+      );
+      if (!first || !active) {
+        setPreviewOffset(0);
+        return;
+      }
+      setPreviewOffset(
+        Math.max(0, active.getBoundingClientRect().top - first.getBoundingClientRect().top),
+      );
+    };
+    updateOffset();
+    const observer = new ResizeObserver(updateOffset);
+    if (tutorsListRef.current) observer.observe(tutorsListRef.current);
+    window.addEventListener("resize", updateOffset);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateOffset);
+    };
+  }, [selectedTutor, tutors, loading]);
+
   return (
     <section className="bg-white py-16 sm:py-20">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-6 lg:px-8">
@@ -140,7 +171,7 @@ function FeaturedTutors() {
           </div>
         ) : (
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-            <div className="space-y-4">
+            <div ref={tutorsListRef} className="space-y-4">
               {tutors.map((tutor) => (
                 <TutorCard
                   key={tutor.id}
@@ -153,8 +184,12 @@ function FeaturedTutors() {
               ))}
             </div>
 
-            {selectedTutor && (
-              <aside className="sticky top-24 hidden rounded-2xl border border-slate-200 bg-white p-3.5 shadow-[0_10px_35px_rgba(15,23,42,0.07)] lg:block">
+            <div className="hidden self-stretch lg:block">
+              {selectedTutor && (
+                <aside
+                  className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-[0_10px_35px_rgba(15,23,42,0.07)] transition-[margin-top] duration-300 ease-out"
+                  style={{ marginTop: previewOffset }}
+                >
                 <div className="relative h-[176px] overflow-hidden rounded-xl bg-slate-100">
                   {youtubeId(selectedTutor.introVideoUrl) ? (
                     <TutorVideo
@@ -187,8 +222,9 @@ function FeaturedTutors() {
                     See {selectedTutor.name.split(" ")[0]}&apos;s profile
                   </Link>
                 </div>
-              </aside>
-            )}
+                </aside>
+              )}
+            </div>
           </div>
         )}
       </div>
