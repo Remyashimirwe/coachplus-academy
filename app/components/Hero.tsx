@@ -94,12 +94,14 @@ export default function Hero({ programs = [] }: { programs?: HeroProgram[] }) {
   return (
     <section
       id="home"
-      className="relative overflow-hidden bg-gradient-to-br from-[#FF5733] via-[#E91E63] to-[#7B1FA2] pt-[72px] text-white"
+      className="relative overflow-hidden bg-gradient-to-br from-[#FF5733] via-[#E91E63] to-[#7B1FA2] pb-[46px] pt-[72px] text-white"
     >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(255,255,255,0.16),transparent_32%),radial-gradient(circle_at_85%_85%,rgba(33,18,31,0.28),transparent_38%)]" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-black/15 to-transparent" />
+      <div className="absolute inset-0 bg-black/40" />
+      <div className="absolute -left-32 top-24 size-96 rounded-full bg-white/5 blur-3xl" />
+      <div className="absolute -right-20 bottom-0 size-80 rounded-full bg-[#7B1FA2]/30 blur-3xl" />
+      <div className="absolute inset-x-0 top-0 h-32 bg-[linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0))]" />
 
-      <div className="relative mx-auto grid max-w-[1320px] items-center gap-10 px-5 py-14 sm:px-6 md:py-20 lg:grid-cols-[1.03fr_0.97fr] lg:gap-8 lg:px-8">
+      <div className="relative z-10 mx-auto grid max-w-[1320px] items-center gap-10 px-5 py-14 sm:px-6 md:py-20 lg:grid-cols-[1.03fr_0.97fr] lg:gap-8 lg:px-8">
         <div className="relative z-10 max-w-[680px]">
           <h1 className="text-[37.8px] font-semibold leading-[1.02] tracking-[-0.04em] text-white drop-shadow-[0_2px_12px_rgba(33,18,31,0.18)] sm:text-[52px] lg:text-[63px]">
             Learn with a tutor who turns
@@ -162,7 +164,7 @@ export default function Hero({ programs = [] }: { programs?: HeroProgram[] }) {
 
       {/* Sliding program names — all programs loop across the hero strip */}
       {tickerPrograms.length > 0 && (
-        <div className="relative border-t border-white/20 bg-[#21121f]/15">
+        <div className="relative z-10 border-t border-white/20 bg-[#21121f]/15">
           <div className="overflow-hidden py-4">
             <div className="animate-marquee flex w-max">
               {[0, 1].map((copy) => (
@@ -186,6 +188,17 @@ export default function Hero({ programs = [] }: { programs?: HeroProgram[] }) {
           </div>
         </div>
       )}
+
+      {/* Bottom wave transition matching the reference background */}
+      <div className="pointer-events-none absolute bottom-0 left-0 z-10 w-full overflow-hidden leading-[0]">
+        <svg
+          viewBox="0 0 1200 120"
+          preserveAspectRatio="none"
+          className="relative block h-[46px] w-full fill-white"
+        >
+          <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118.43,243.93,70.9,321.39,56.44Z" />
+        </svg>
+      </div>
     </section>
   );
 }
