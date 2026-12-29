@@ -61,6 +61,7 @@ export type TutorSummary = {
   countryFlag?: string;
   photoUrl?: string | null;
   introVideoUrl?: string | null;
+  introVideoThumbnail?: string | null;
   primarySubject?: string;
   specialties?: string[];
   languages?: { name: string; level?: string }[];

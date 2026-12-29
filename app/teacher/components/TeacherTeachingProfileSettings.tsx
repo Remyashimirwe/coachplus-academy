@@ -19,6 +19,7 @@ interface TeachingProfile {
   lessonDurationMinutes: number;
   deliveryModes: string[];
   introVideoUrl: string;
+  introVideoThumbnail?: string;
   introVideoDuration: string;
 }
 
@@ -66,8 +67,10 @@ export default function TeacherTeachingProfileSettings() {
   const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [uploadingThumbnail, setUploadingThumbnail] = useState(false);
   const [status, setStatus] = useState<Status>(null);
   const [videoStatus, setVideoStatus] = useState<Status>(null);
+  const [thumbnailStatus, setThumbnailStatus] = useState<Status>(null);
 
   const [headline, setHeadline] = useState("");
   const [bio, setBio] = useState("");
@@ -81,8 +84,10 @@ export default function TeacherTeachingProfileSettings() {
   const [lessonDurationMinutes, setLessonDurationMinutes] = useState("50");
   const [deliveryModes, setDeliveryModes] = useState<string[]>(["Online"]);
   const [introVideoUrl, setIntroVideoUrl] = useState("");
+  const [introVideoThumbnail, setIntroVideoThumbnail] = useState("");
   const [introVideoDuration, setIntroVideoDuration] = useState("1:24");
   const videoInputRef = useRef<HTMLInputElement>(null);
+  const thumbnailInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -107,6 +112,7 @@ export default function TeacherTeachingProfileSettings() {
           profile.deliveryModes?.length ? profile.deliveryModes : ["Online"],
         );
         setIntroVideoUrl(profile.introVideoUrl || "");
+        setIntroVideoThumbnail(profile.introVideoThumbnail || "");
         setIntroVideoDuration(profile.introVideoDuration || "1:24");
       } catch (error) {
         if (!cancelled) {
@@ -181,8 +187,45 @@ export default function TeacherTeachingProfileSettings() {
     }
   }
 
+  async function handleThumbnailFile(file: File) {
+    if (uploadingThumbnail) return;
+    setThumbnailStatus(null);
+    if (!file.type.startsWith("image/")) {
+      setThumbnailStatus({ success: false, text: "Choose an image file (JPG, PNG or WebP)." });
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      setThumbnailStatus({ success: false, text: "The thumbnail must be 4 MB or smaller." });
+      return;
+    }
+    setUploadingThumbnail(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("folder", "teacher-video-thumbnails");
+      const res = await fetch("/api/uploads", { method: "POST", body: form });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || data.message || "Could not upload the thumbnail.");
+      }
+      setIntroVideoThumbnail(String(data.url));
+      setThumbnailStatus({
+        success: true,
+        text: "Thumbnail uploaded. Save changes to publish it on your profile.",
+      });
+    } catch (error) {
+      setThumbnailStatus({
+        success: false,
+        text: error instanceof Error ? error.message : "Could not upload the thumbnail.",
+      });
+    } finally {
+      setUploadingThumbnail(false);
+      if (thumbnailInputRef.current) thumbnailInputRef.current.value = "";
+    }
+  }
+
   async function handleSave() {
-    if (saving || uploadingVideo) return;
+    if (saving || uploadingVideo || uploadingThumbnail) return;
     setStatus(null);
 
     const subjectList = parseList(subjects);
@@ -219,6 +262,11 @@ export default function TeacherTeachingProfileSettings() {
       setStatus({ success: false, text: "Enter a valid http(s) video link." });
       return;
     }
+    const trimmedThumbnail = introVideoThumbnail.trim();
+    if (trimmedThumbnail && !/^https?:\/\//i.test(trimmedThumbnail)) {
+      setStatus({ success: false, text: "Upload a valid thumbnail image." });
+      return;
+    }
 
     setSaving(true);
     try {
@@ -238,6 +286,7 @@ export default function TeacherTeachingProfileSettings() {
           lessonDurationMinutes: duration,
           deliveryModes,
           introVideoUrl: trimmedVideo,
+          introVideoThumbnail: trimmedThumbnail,
           introVideoDuration: introVideoDuration.trim() || "1:24",
         }),
       });
@@ -517,6 +566,86 @@ export default function TeacherTeachingProfileSettings() {
                 </button>
               </div>
             </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="relative h-[86px] w-[150px] shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+                  {introVideoThumbnail ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={introVideoThumbnail}
+                      alt="Video thumbnail preview"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span className="grid h-full w-full place-items-center text-[10px] font-medium text-slate-400">
+                      No thumbnail yet
+                    </span>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold text-slate-700">Video thumbnail</p>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+                    Upload a 16:9 image (JPG, PNG or WebP, max 4 MB) shown on your tutor card and
+                    video preview while the video loads.
+                  </p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <input
+                      ref={thumbnailInputRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) void handleThumbnailFile(file);
+                      }}
+                    />
+                    <button
+                      type="button"
+                      disabled={saving || uploadingThumbnail || uploadingVideo}
+                      onClick={() => thumbnailInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+                    >
+                      {uploadingThumbnail ? (
+                        <FiLoader className="size-3.5 animate-spin" />
+                      ) : (
+                        <FiUpload className="size-3.5" />
+                      )}
+                      {uploadingThumbnail ? "Uploading..." : introVideoThumbnail ? "Replace thumbnail" : "Upload thumbnail"}
+                    </button>
+                    {introVideoThumbnail && (
+                      <button
+                        type="button"
+                        disabled={saving || uploadingThumbnail || uploadingVideo}
+                        onClick={() => {
+                          setIntroVideoThumbnail("");
+                          setThumbnailStatus(null);
+                        }}
+                        className="text-xs font-semibold text-rose-600 hover:underline disabled:opacity-60"
+                      >
+                        Remove thumbnail
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+              {thumbnailStatus && (
+                <div
+                  className={`mt-2 flex items-start gap-2 rounded-lg px-3 py-2 text-xs ${
+                    thumbnailStatus.success
+                      ? "bg-emerald-50 text-emerald-700"
+                      : "bg-rose-50 text-rose-700"
+                  }`}
+                >
+                  {thumbnailStatus.success ? (
+                    <FiCheckCircle className="size-4 shrink-0" />
+                  ) : (
+                    <FiAlertCircle className="size-4 shrink-0" />
+                  )}
+                  <span>{thumbnailStatus.text}</span>
+                </div>
+              )}
+            </div>
+
             <div className="grid sm:grid-cols-[200px_1fr] gap-3 items-center">
               <label className="space-y-1.5">
                 <span className="text-xs font-bold text-slate-600">Video length</span>
@@ -548,7 +677,7 @@ export default function TeacherTeachingProfileSettings() {
             <button
               type="button"
               onClick={handleSave}
-              disabled={saving || uploadingVideo}
+              disabled={saving || uploadingVideo || uploadingThumbnail}
               className="inline-flex items-center gap-2 rounded-xl bg-[#E91E63] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#d1185a] disabled:opacity-60"
             >
               {saving ? (

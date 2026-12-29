@@ -21,27 +21,31 @@ export default function TutorVideo({
   className = "h-full w-full",
   playing: controlledPlaying,
   onPlay,
+  thumbnailUrl,
+  autoPlay = false,
 }: {
   url?: string | null;
   title: string;
   className?: string;
   playing?: boolean;
   onPlay?: () => void;
+  thumbnailUrl?: string | null;
+  autoPlay?: boolean;
 }) {
   const id = youtubeId(url);
   const [localPlaying, setLocalPlaying] = useState(false);
-  const [thumb, setThumb] = useState(
-    id ? `https://i.ytimg.com/vi/${id}/maxresdefault.jpg` : "",
-  );
+  const fallbackThumb = id ? `https://i.ytimg.com/vi/${id}/maxresdefault.jpg` : "";
+  const customThumb = (thumbnailUrl || "").trim();
+  const [thumb, setThumb] = useState(customThumb || fallbackThumb);
   const playing = controlledPlaying ?? localPlaying;
 
   if (!id) return null;
 
-  if (playing) {
+  if (playing || autoPlay) {
     return (
       <iframe
         title={title}
-        src={`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1`}
+        src={`https://www.youtube.com/embed/${id}?autoplay=1${autoPlay ? "&mute=1" : ""}&playsinline=1&rel=0&modestbranding=1`}
         className={`${className} border-0`}
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowFullScreen
@@ -63,7 +67,12 @@ export default function TutorVideo({
       <img
         src={thumb}
         alt={title}
-        onError={() => setThumb(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`)}
+        onError={() => {
+          if (customThumb && thumb === customThumb) setThumb(fallbackThumb);
+          else if (thumb !== `https://i.ytimg.com/vi/${id}/hqdefault.jpg`) {
+            setThumb(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`);
+          }
+        }}
         className="h-full w-full object-cover"
       />
       <span className="absolute inset-0 bg-black/10 transition group-hover:bg-black/25" />

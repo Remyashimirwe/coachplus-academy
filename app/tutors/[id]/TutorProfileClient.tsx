@@ -84,19 +84,25 @@ function VideoFrame({
   title,
   playing,
   onPlay,
+  thumbnailUrl,
+  autoPlay = false,
 }: {
   url?: string | null;
   title: string;
   playing?: boolean;
   onPlay?: () => void;
+  thumbnailUrl?: string | null;
+  autoPlay?: boolean;
 }) {
   return (
     <TutorVideo
-      key={url}
+      key={`${url}-${thumbnailUrl || ""}`}
       url={url}
       title={title}
       playing={playing}
       onPlay={onPlay}
+      thumbnailUrl={thumbnailUrl}
+      autoPlay={autoPlay}
       className="h-full w-full"
     />
   );
@@ -122,7 +128,6 @@ export default function TutorProfileClient({
   const [openSpecialty, setOpenSpecialty] = useState<string | null>(null);
   const [expandedReviews, setExpandedReviews] = useState<Record<number, boolean>>({});
   const [showAsideVideo, setShowAsideVideo] = useState(false);
-  const [videoPlaying, setVideoPlaying] = useState(false);
   const videoSlotRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -404,8 +409,8 @@ export default function TutorProfileClient({
                 <VideoFrame
                   url={tutor.introVideoUrl}
                   title={`${tutor.name} intro video`}
-                  playing={videoPlaying && !showAsideVideo}
-                  onPlay={() => setVideoPlaying(true)}
+                  thumbnailUrl={tutor.introVideoThumbnail}
+                  autoPlay
                 />
               ) : (
                 <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#fff0f5] to-[#f5f3ff] text-center">
@@ -789,8 +794,8 @@ export default function TutorProfileClient({
                   <VideoFrame
                     url={tutor.introVideoUrl}
                     title={`${tutor.name} intro video`}
-                    playing={videoPlaying}
-                    onPlay={() => setVideoPlaying(true)}
+                    thumbnailUrl={tutor.introVideoThumbnail}
+                    autoPlay
                   />
                 </div>
               </div>

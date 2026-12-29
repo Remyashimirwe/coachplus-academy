@@ -9,6 +9,7 @@ import {
   parseCsvList,
 } from "@/app/lib/tutor-filters";
 import { resolveCountryFlag } from "@/app/lib/country-flag";
+import { getTutorThumbnailMap } from "@/app/lib/tutor-thumbnails";
 
 /**
  * GET /api/tutors
@@ -261,6 +262,8 @@ async function handleGET(request: Request) {
       teachers = matching.slice(offset, offset + limit);
     }
 
+    const thumbnailMap = await getTutorThumbnailMap(teachers.map((teacher) => teacher.id));
+
     const tutors = teachers.map((teacher) => {
       const profile = teacher.tutorProfile;
       if (!profile) {
@@ -284,6 +287,7 @@ async function handleGET(request: Request) {
         countryFlag: resolveCountryFlag(profile.country, profile.countryFlag),
         photoUrl: teacher.user.image ?? null,
         introVideoUrl: profile.introVideoUrl ?? null,
+        introVideoThumbnail: thumbnailMap.get(teacher.id) ?? null,
         introVideoDuration: profile.introVideoDuration || "1:24",
         primarySubject: subjectsRaw.length > 0 ? subjectsRaw[0].trim() : "General",
         specialties: allSpecialties,

@@ -158,9 +158,10 @@ function FeaturedTutors() {
                 <div className="relative h-[176px] overflow-hidden rounded-xl bg-slate-100">
                   {youtubeId(selectedTutor.introVideoUrl) ? (
                     <TutorVideo
-                      key={selectedTutor.introVideoUrl}
+                      key={`${selectedTutor.introVideoUrl}-${selectedTutor.introVideoThumbnail || ""}`}
                       url={selectedTutor.introVideoUrl}
                       title={`${selectedTutor.name} intro video`}
+                      thumbnailUrl={selectedTutor.introVideoThumbnail}
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center bg-gradient-to-br from-[#fff0f5] to-[#f5f3ff]">

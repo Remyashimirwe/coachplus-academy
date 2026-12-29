@@ -66,6 +66,15 @@ export const teacherProfileSchema = z.object({
     .refine(isYouTubeVideoUrl, {
       message: "Enter a valid YouTube video link.",
     }),
+  introVideoThumbnail: z
+    .string()
+    .trim()
+    .max(2000)
+    .optional()
+    .default("")
+    .refine((value) => !value || /^https?:\/\//i.test(value), {
+      message: "Upload a valid thumbnail image.",
+    }),
   introVideoDuration: z.string().trim().max(20).optional().default("1:24"),
 });
 

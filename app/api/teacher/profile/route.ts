@@ -14,6 +14,7 @@ import {
   extractYouTubeVideoId,
   normalizeYouTubeVideoUrl,
 } from "@/app/lib/youtube";
+import { getTutorThumbnail, setTutorThumbnail } from "@/app/lib/tutor-thumbnails";
 
 async function loadTeacher(userId: number) {
   return prisma.teacher.findUnique({
@@ -35,6 +36,7 @@ function serializeProfile(teacher: TeacherProfileRecord) {
     .map((item) => item.trim())
     .filter(Boolean);
   return {
+    teacherId: teacher.id,
     headline: profile?.headline ?? "",
     bio: profile?.bio ?? "",
     qualifications: profile?.qualifications ?? "",
@@ -77,7 +79,10 @@ async function handleGET(request: Request) {
         { status: 404 },
       );
     }
-    return NextResponse.json(serializeProfile(teacher));
+    return NextResponse.json({
+      ...serializeProfile(teacher),
+      introVideoThumbnail: (await getTutorThumbnail(teacher.id)) ?? "",
+    });
   } catch (error) {
     console.error("Teacher profile GET error:", error);
     return NextResponse.json(
@@ -129,6 +134,10 @@ async function handlePUT(request: Request) {
     }
 
     const data = parsed.data;
+    const hasThumbnailField =
+      typeof body === "object" &&
+      body !== null &&
+      Object.prototype.hasOwnProperty.call(body, "introVideoThumbnail");
     const subjects = uniqueStrings(data.subjects);
     if (subjects.length === 0) {
       return NextResponse.json(
@@ -144,6 +153,7 @@ async function handlePUT(request: Request) {
       data.experienceLabel,
     );
     const introVideoUrl = normalizeYouTubeVideoUrl(data.introVideoUrl);
+    const introVideoThumbnail = (data.introVideoThumbnail ?? "").trim();
 
     await prisma.$transaction(async (tx) => {
       await tx.teacher.update({
@@ -190,6 +200,10 @@ async function handlePUT(request: Request) {
       }
     });
 
+    if (hasThumbnailField) {
+      await setTutorThumbnail(teacher.id, introVideoThumbnail || null);
+    }
+
     const updated = await loadTeacher(user.id);
     if (!updated) {
       return NextResponse.json(
@@ -199,6 +213,8 @@ async function handlePUT(request: Request) {
     }
     return NextResponse.json({
       ...serializeProfile(updated),
+      introVideoThumbnail:
+        (hasThumbnailField ? introVideoThumbnail : await getTutorThumbnail(teacher.id)) ?? "",
       message: "Teaching profile updated successfully",
     });
   } catch (error) {

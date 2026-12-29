@@ -4,6 +4,7 @@ import { withApiObservability } from "@/app/lib/api-observability";
 import { getWalletCurrency } from "@/app/lib/wallet-money";
 import { availableSlotsFromHours } from "@/app/lib/tutor-filters";
 import { resolveCountryFlag } from "@/app/lib/country-flag";
+import { getTutorThumbnail } from "@/app/lib/tutor-thumbnails";
 
 /**
  * GET /api/tutors/:id
@@ -81,6 +82,8 @@ async function handleGET(
       ...profile.specialties.map((s) => s.name),
     ];
 
+    const thumbnail = await getTutorThumbnail(teacher.id);
+
     return NextResponse.json({
       id: teacher.id.toString(),
       userId: teacher.user.id,
@@ -93,6 +96,7 @@ async function handleGET(
       countryFlag: resolveCountryFlag(profile.country, profile.countryFlag),
       photoUrl: teacher.user.image ?? null,
       introVideoUrl: profile.introVideoUrl ?? null,
+      introVideoThumbnail: thumbnail,
       introVideoDuration: profile.introVideoDuration || "1:24",
       primarySubject: subjectsRaw.length > 0 ? subjectsRaw[0].trim() : "General",
       specialties: allSpecialties,
