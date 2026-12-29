@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   FiArrowRight,
@@ -10,7 +11,6 @@ import {
   FiCreditCard,
   FiSearch,
   FiShield,
-  FiStar,
   FiTrendingUp,
   FiVideo,
 } from "react-icons/fi";
@@ -35,9 +35,37 @@ function youtubeId(url?: string | null) {
 }
 
 function FeaturedTutors() {
+  const router = useRouter();
   const [tutors, setTutors] = useState<TutorSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState("");
+  const [messagingId, setMessagingId] = useState("");
+
+  const messageTutor = async (tutor: TutorSummary) => {
+    if (!tutor.userId || messagingId) return;
+    setMessagingId(tutor.id);
+    try {
+      const accountRes = await fetch("/api/account", { cache: "no-store" });
+      if (accountRes.status === 401) {
+        router.push(`/login?next=${encodeURIComponent("/tutors")}`);
+        return;
+      }
+      const account = await accountRes.json().catch(() => ({}));
+      const res = await fetch("/api/conversations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ peerId: tutor.userId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || "Could not start conversation");
+      const base = account.role === "TEACHER" ? "/teacher/messages" : "/student/messages";
+      router.push(`${base}?c=${data.id}`);
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : "Could not start conversation");
+    } finally {
+      setMessagingId("");
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -118,13 +146,15 @@ function FeaturedTutors() {
                   tutor={tutor}
                   selected={tutor.id === selectedTutor?.id}
                   onSelect={(item) => setSelectedId(item.id)}
+                  onMessage={messageTutor}
+                  messaging={messagingId === tutor.id}
                 />
               ))}
             </div>
 
             {selectedTutor && (
               <aside className="sticky top-24 hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_10px_35px_rgba(15,23,42,0.07)] lg:block">
-                <div className="relative h-[171px] overflow-hidden bg-slate-100">
+                <div className="relative h-[143px] overflow-hidden bg-slate-100">
                   {youtubeId(selectedTutor.introVideoUrl) ? (
                     <iframe
                       title={`${selectedTutor.name} intro video`}
@@ -143,32 +173,16 @@ function FeaturedTutors() {
                     </div>
                   )}
                 </div>
-                <div className="p-3.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="min-w-0 truncate text-[15px] font-bold text-[#21121f]">{selectedTutor.name}</h3>
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-200 px-1.5 py-0.5 text-[11px] font-bold text-[#21121f]">
-                      <FiStar className="size-3 fill-[#f5a623] text-[#f5a623]" />
-                      {selectedTutor.rating || 0}
-                    </span>
-                  </div>
-                  <p className="mt-1 truncate text-[11px] text-slate-500">
-                    {selectedTutor.experienceLabel || `${selectedTutor.experienceYears || 1}+ years experience`}
-                    {(selectedTutor.bio || selectedTutor.headline) && (
-                      <>
-                        {" · "}
-                        <span className="text-slate-600">{selectedTutor.bio || selectedTutor.headline}</span>
-                      </>
-                    )}
-                  </p>
+                <div className="space-y-2 p-3.5">
                   <Link
-                    href={`/checkout?teacherId=${encodeURIComponent(selectedTutor.id)}`}
-                    className="mt-2.5 flex h-9 w-full items-center justify-center rounded-lg bg-gradient-to-r from-[#FF5733] to-[#E91E63] px-3 text-xs font-semibold text-white transition hover:shadow-md hover:brightness-105"
+                    href={`/tutors/${encodeURIComponent(selectedTutor.id)}`}
+                    className="flex h-9 w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-[#21121f] transition hover:border-[#21121f]"
                   >
-                    Book trial lesson
+                    View full schedule
                   </Link>
                   <Link
                     href={`/tutors/${encodeURIComponent(selectedTutor.id)}`}
-                    className="mt-2 flex h-9 w-full items-center justify-center rounded-lg border border-[#21121f] px-3 text-xs font-semibold text-[#21121f] transition hover:bg-[#21121f] hover:text-white"
+                    className="flex h-9 w-full items-center justify-center rounded-lg border border-[#21121f] px-3 text-xs font-semibold text-[#21121f] transition hover:bg-[#21121f] hover:text-white"
                   >
                     See {selectedTutor.name.split(" ")[0]}&apos;s profile
                   </Link>

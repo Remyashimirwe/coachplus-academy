@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
-  FiArrowRight,
-  FiBookOpen,
+  FiAward,
   FiCheckCircle,
+  FiGlobe,
   FiMessageCircle,
   FiStar,
-  FiVideo,
 } from "react-icons/fi";
 
 export type TutorSummary = {
@@ -85,136 +84,140 @@ export default function TutorCard({
   selected = false,
   onSelect,
   onMessage,
+  messaging = false,
   profileBasePath = "/tutors",
 }: {
   tutor: TutorSummary;
   selected?: boolean;
   onSelect?: (tutor: TutorSummary) => void;
   onMessage?: (tutor: TutorSummary) => void;
+  messaging?: boolean;
   profileBasePath?: string;
 }) {
-  const subjects = [
-    ...(tutor.primarySubject ? [tutor.primarySubject] : []),
-    ...(tutor.specialties || []),
-  ]
-    .map((item) => item.trim())
-    .filter(Boolean)
-    .filter((item, index, arr) => arr.indexOf(item) === index)
-    .slice(0, 3);
-  const languages = (tutor.languages || [])
+  const experience =
+    tutor.experienceLabel ||
+    (tutor.experienceYears ? `${tutor.experienceYears}+ years experience` : "");
+  const languageNames = (tutor.languages || [])
     .slice(0, 3)
     .map((language) => language.name)
     .filter(Boolean);
+  const bio =
+    (tutor.bio || "").trim() ||
+    (tutor.headline || "").trim() ||
+    "Personalised one-on-one lessons built around your goals.";
+  const profileHref = `${profileBasePath}/${encodeURIComponent(tutor.id)}`;
 
   return (
     <article
       onClick={() => onSelect?.(tutor)}
-      className={`rounded-2xl border bg-white p-4 transition ${
+      className={`flex flex-col gap-4 rounded-2xl border bg-white p-4 transition sm:flex-row sm:p-5 ${
         selected
           ? "border-[#16121A] shadow-[0_10px_30px_rgba(15,23,42,0.10)]"
           : "border-slate-200 hover:border-slate-300 hover:shadow-[0_10px_30px_rgba(15,23,42,0.06)]"
       } ${onSelect ? "cursor-pointer" : ""}`}
     >
-      <div className="flex gap-4">
-        <div className="relative shrink-0">
-          <TutorAvatar
-            tutor={tutor}
-            className="h-[112px] w-[92px] rounded-xl sm:h-[124px] sm:w-[102px]"
-          />
-          <span className="absolute bottom-2 right-2 size-3 rounded-full border-2 border-white bg-emerald-500" />
-        </div>
+      <div className="relative shrink-0 self-start">
+        <TutorAvatar
+          tutor={tutor}
+          className="h-[150px] w-[128px] rounded-2xl sm:h-[192px] sm:w-[158px]"
+          textClassName="text-4xl"
+        />
+        <span className="absolute bottom-2.5 right-2.5 size-3 rounded-sm border-2 border-white bg-emerald-500" />
+      </div>
 
+      <div className="flex min-w-0 flex-1 flex-col gap-4 md:flex-row md:justify-between">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <h3 className="truncate text-[15.3px] font-bold leading-tight text-[#16121A]">
-                  {tutor.name}
-                </h3>
-                <FiCheckCircle className="size-4 shrink-0 text-[#16121A]" />
-                {tutor.countryFlag && <span className="text-sm">{tutor.countryFlag}</span>}
-              </div>
-              <p className="mt-1 flex items-center gap-1.5 text-[11.7px] font-medium text-slate-600">
-                <FiBookOpen className="size-3.5 shrink-0" />
-                <span className="truncate">{tutor.primarySubject || tutor.headline || "Tutor"}</span>
-              </p>
-              {languages.length > 0 && (
-                <p className="mt-1 truncate text-[10.8px] text-slate-500">
-                  Speaks {languages.join(", ")}
-                </p>
-              )}
-            </div>
-            <div className="text-right">
-              <p className="text-[19.8px] font-extrabold leading-none text-[#16121A]">
-                {formatMoney(tutor.pricePerLesson || 0, tutor.currency || "RWF")}
-              </p>
-              <p className="mt-1 text-[9.9px] font-medium text-slate-500">
-                {tutor.lessonDurationMinutes || 50}-min lesson
-              </p>
-            </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <h3 className="truncate text-[20px] font-semibold leading-tight tracking-[-0.4px] text-[#16121A]">
+              {tutor.name}
+            </h3>
+            <FiCheckCircle className="size-4 shrink-0 text-[#16121A]" />
+            {tutor.countryFlag && <span className="text-sm">{tutor.countryFlag}</span>}
           </div>
 
-          <p className="mt-2 line-clamp-2 text-[11.7px] leading-relaxed text-slate-600">
-            {tutor.headline || tutor.bio || "Personalised one-on-one lessons built around your goals."}
-          </p>
-
-          {subjects.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {subjects.map((subject) => (
-                <span
-                  key={subject}
-                  className="max-w-full truncate rounded-full bg-[#fff0f5] px-2.5 py-1 text-[9px] font-semibold text-[#C2185B]"
-                >
-                  {subject}
-                </span>
-              ))}
-            </div>
+          {(experience || tutor.country) && (
+            <p className="mt-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-[#16121A]">
+              <FiAward className="size-3.5 shrink-0 text-[#E91E63]" />
+              <span className="truncate">
+                {[experience, tutor.country].filter(Boolean).join(" · ")}
+              </span>
+            </p>
           )}
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10.8px] text-slate-600">
-            <span className="inline-flex items-center gap-1 font-bold text-[#16121A]">
-              <FiStar className="size-3.5 fill-[#f5a623] text-[#f5a623]" />
-              {(tutor.rating || 0).toString()}
-            </span>
-            <span>
-              <strong className="text-[#16121A]">{tutor.reviewCount || 0}</strong> reviews
-            </span>
-            <span>
-              <strong className="text-[#16121A]">{tutor.studentCount || 0}</strong> students
-            </span>
-            <span className="flex items-center gap-1">
-              <FiVideo className="size-3.5" />
-              {(tutor.deliveryModes || ["Online"]).slice(0, 2).join(", ")}
-            </span>
+          {languageNames.length > 0 && (
+            <p className="mt-1 flex items-center gap-1.5 text-[12px] text-slate-500">
+              <FiGlobe className="size-3.5 shrink-0" />
+              <span className="truncate">Speaks {languageNames.join(", ")}</span>
+            </p>
+          )}
+
+          <p className="mt-3 line-clamp-3 text-[13px] leading-[1.55] text-slate-700">
+            {bio}
+          </p>
+
+          <Link
+            href={profileHref}
+            onClick={(event) => event.stopPropagation()}
+            className="mt-2 inline-block text-[12.5px] font-semibold text-[#16121A] underline decoration-[#16121A]/40 underline-offset-4 transition hover:text-[#C2185B]"
+          >
+            Learn more
+          </Link>
+        </div>
+
+        <div className="flex w-full shrink-0 flex-col gap-3 md:w-[205px]">
+          <div>
+            <p className="text-[22px] font-semibold leading-none tracking-[-0.5px] text-[#16121A]">
+              {formatMoney(tutor.pricePerLesson || 0, tutor.currency || "RWF")}
+            </p>
+            <p className="mt-1 text-[11.5px] text-slate-500">
+              {tutor.lessonDurationMinutes || 50}-min lesson
+            </p>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-3 gap-2 border-y border-slate-100 py-2.5">
+            <div className="min-w-0 text-center">
+              <p className="flex items-center justify-center gap-1 text-[15px] font-semibold leading-none text-[#16121A]">
+                {(tutor.rating || 0).toString()}
+                <FiStar className="size-3.5 fill-[#f5a623] text-[#f5a623]" />
+              </p>
+              <p className="mt-1 truncate text-[10px] text-slate-500">
+                {(tutor.reviewCount || 0).toString()} reviews
+              </p>
+            </div>
+            <div className="min-w-0 text-center">
+              <p className="text-[15px] font-semibold leading-none text-[#16121A]">
+                {(tutor.studentCount || 0).toString()}
+              </p>
+              <p className="mt-1 truncate text-[10px] text-slate-500">students</p>
+            </div>
+            <div className="min-w-0 text-center">
+              <p className="text-[15px] font-semibold leading-none text-[#16121A]">
+                {(tutor.lessonCount || 0).toString()}
+              </p>
+              <p className="mt-1 truncate text-[10px] text-slate-500">lessons</p>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
             <Link
               href={`/checkout?teacherId=${encodeURIComponent(tutor.id)}`}
               onClick={(event) => event.stopPropagation()}
-              className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#FF5733] to-[#E91E63] px-4 py-2.5 text-[11.7px] font-semibold text-white transition hover:shadow-md hover:brightness-105"
+              className="inline-flex h-11 items-center justify-center rounded-xl border border-[#21121f] bg-[#FFE4EF] px-4 text-[13px] font-semibold text-[#21121f] transition hover:bg-[#FFD1E2]"
             >
               Book trial lesson
-              <FiArrowRight className="size-3.5" />
-            </Link>
-            <Link
-              href={`${profileBasePath}/${encodeURIComponent(tutor.id)}`}
-              onClick={(event) => event.stopPropagation()}
-              className="inline-flex items-center rounded-lg border border-[#16121A] px-4 py-2.5 text-[11.7px] font-semibold text-[#16121A] transition hover:bg-[#16121A] hover:text-white"
-            >
-              See profile
             </Link>
             {onMessage && (
               <button
                 type="button"
+                disabled={messaging}
                 onClick={(event) => {
                   event.stopPropagation();
                   onMessage(tutor);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-2.5 text-[11.7px] font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-[13px] font-semibold text-[#21121f] transition hover:border-[#21121f] hover:bg-[#FFFBFD] disabled:opacity-60"
               >
-                <FiMessageCircle className="size-3.5" />
-                Message
+                <FiMessageCircle className="size-4" />
+                {messaging ? "Opening chat..." : "Send message"}
               </button>
             )}
           </div>

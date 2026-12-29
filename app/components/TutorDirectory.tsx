@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import {
   FiFilter,
   FiSearch,
-  FiStar,
   FiX,
 } from "react-icons/fi";
 import TutorCard, { TutorAvatar, TutorSummary } from "./TutorCard";
@@ -395,6 +394,7 @@ export default function TutorDirectory({
                   selected={tutor.id === selectedTutor?.id}
                   onSelect={(item) => setSelectedId(item.id)}
                   onMessage={messageTutor}
+                  messaging={messagingId === tutor.id}
                   profileBasePath={profileBasePath}
                 />
               ))
@@ -403,7 +403,7 @@ export default function TutorDirectory({
 
           {selectedTutor && (
             <aside className="sticky top-24 hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_10px_35px_rgba(15,23,42,0.07)] lg:block">
-              <div className="relative h-[171px] overflow-hidden bg-slate-100">
+              <div className="relative h-[143px] overflow-hidden bg-slate-100">
                 {youtubeId(selectedTutor.introVideoUrl) ? (
                   <iframe
                     title={`${selectedTutor.name} intro video`}
@@ -422,47 +422,19 @@ export default function TutorDirectory({
                   </div>
                 )}
               </div>
-              <div className="p-3.5">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="min-w-0 truncate text-[15px] font-bold text-[#16121A]">{selectedTutor.name}</h3>
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-200 px-1.5 py-0.5 text-[11px] font-bold text-[#16121A]">
-                    <FiStar className="size-3 fill-[#f5a623] text-[#f5a623]" />
-                    {selectedTutor.rating || 0}
-                  </span>
-                </div>
-                <p className="mt-1 truncate text-[11px] text-slate-500">
-                  {selectedTutor.experienceLabel || `${selectedTutor.experienceYears || 1}+ years experience`}
-                  {(selectedTutor.bio || selectedTutor.headline) && (
-                    <>
-                      {" · "}
-                      <span className="text-slate-600">{selectedTutor.bio || selectedTutor.headline}</span>
-                    </>
-                  )}
-                </p>
+              <div className="space-y-2 p-3.5">
                 <Link
-                  href={`/checkout?teacherId=${encodeURIComponent(selectedTutor.id)}`}
-                  className="mt-2.5 flex h-9 w-full items-center justify-center rounded-lg bg-gradient-to-r from-[#FF5733] to-[#E91E63] px-3 text-xs font-semibold text-white transition hover:shadow-md hover:brightness-105"
+                  href={`${profileBasePath}/${encodeURIComponent(selectedTutor.id)}`}
+                  className="flex h-9 w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-[#16121A] transition hover:border-[#16121A]"
                 >
-                  Book trial lesson
+                  View full schedule
                 </Link>
-                <div className="mt-2 flex gap-2">
-                  <Link
-                    href={`${profileBasePath}/${encodeURIComponent(selectedTutor.id)}`}
-                    className={`flex h-9 items-center justify-center rounded-lg border border-[#16121A] px-3 text-xs font-semibold text-[#16121A] transition hover:bg-[#16121A] hover:text-white ${selectedTutor.userId ? "flex-1" : "w-full"}`}
-                  >
-                    See {selectedTutor.name.split(" ")[0]}&apos;s profile
-                  </Link>
-                  {selectedTutor.userId && (
-                    <button
-                      type="button"
-                      disabled={messagingId === selectedTutor.id}
-                      onClick={() => messageTutor(selectedTutor)}
-                      className="flex h-9 flex-1 items-center justify-center rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-60"
-                    >
-                      {messagingId === selectedTutor.id ? "Opening chat..." : "Send message"}
-                    </button>
-                  )}
-                </div>
+                <Link
+                  href={`${profileBasePath}/${encodeURIComponent(selectedTutor.id)}`}
+                  className="flex h-9 w-full items-center justify-center rounded-lg border border-[#16121A] px-3 text-xs font-semibold text-[#16121A] transition hover:bg-[#16121A] hover:text-white"
+                >
+                  See {selectedTutor.name.split(" ")[0]}&apos;s profile
+                </Link>
               </div>
             </aside>
           )}
