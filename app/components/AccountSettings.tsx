@@ -20,6 +20,7 @@ interface AccountUser {
   email: string;
   role: string;
   image: string | null;
+  phone?: string;
 }
 
 export default function AccountSettings() {
@@ -29,6 +30,7 @@ export default function AccountSettings() {
   const [imageStatus, setImageStatus] = useState<{ success: boolean; text: string } | null>(null);
 
   const [editName, setEditName] = useState("");
+  const [phone, setPhone] = useState("");
   const [savingName, setSavingName] = useState(false);
   const [nameStatus, setNameStatus] = useState<{ success: boolean; text: string } | null>(null);
 
@@ -52,6 +54,7 @@ export default function AccountSettings() {
             setUser(data);
             setImage(data.image || null);
             setEditName(data.name || "");
+            setPhone(data.phone || "");
           }
         }
       } catch {
@@ -140,18 +143,19 @@ export default function AccountSettings() {
       const res = await fetch("/api/account", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: editName.trim() }),
+        body: JSON.stringify({ name: editName.trim(), phone: phone.trim() }),
       });
       const data = await res.json();
       if (res.ok) {
-        setNameStatus({ success: true, text: data.message || "Name updated!" });
-        setUser((u) => (u ? { ...u, name: editName.trim() } : u));
+        setNameStatus({ success: true, text: data.message || "Profile updated!" });
+        setUser((u) => (u ? { ...u, name: editName.trim(), phone: data.user?.phone ?? phone.trim() } : u));
+        setPhone(data.user?.phone ?? phone.trim());
         window.dispatchEvent(new Event("account:updated"));
       } else {
-        setNameStatus({ success: false, text: data.message || "Failed to update name." });
+        setNameStatus({ success: false, text: data.message || "Failed to update profile." });
       }
     } catch {
-      setNameStatus({ success: false, text: "Failed to update name." });
+      setNameStatus({ success: false, text: "Failed to update profile." });
     } finally {
       setSavingName(false);
     }
@@ -279,17 +283,30 @@ export default function AccountSettings() {
 
       <div className="rounded-2xl bg-white border border-slate-100 shadow-sm overflow-hidden">
         <div className="p-5 border-b border-slate-100">
-          <h2 className="font-bold text-slate-800">Display Name</h2>
-          <p className="text-xs text-slate-500 mt-0.5">This name is shown across the platform.</p>
+          <h2 className="font-bold text-slate-800">Profile details</h2>
+          <p className="text-xs text-slate-500 mt-0.5">This name and phone number are shown across the platform.</p>
         </div>
-        <div className="p-5 space-y-3 max-w-md">
-          <input
-            type="text"
-            value={editName}
-            onChange={(e) => setEditName(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none focus:border-[#E91E63] focus:ring-2 focus:ring-[#E91E63]/10 transition-all"
-            placeholder="Your name"
-          />
+        <div className="p-5 space-y-4 max-w-md">
+          <div>
+            <label className="text-[10px] font-semibold text-slate-500 mb-1.5 block">Full name</label>
+            <input
+              type="text"
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none focus:border-[#E91E63] focus:ring-2 focus:ring-[#E91E63]/10 transition-all"
+              placeholder="Your name"
+            />
+          </div>
+          <div>
+            <label className="text-[10px] font-semibold text-slate-500 mb-1.5 block">Phone number</label>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none focus:border-[#E91E63] focus:ring-2 focus:ring-[#E91E63]/10 transition-all"
+              placeholder="e.g. 078 123 4567"
+            />
+          </div>
           {nameStatus && (
             <p className={`text-xs font-bold flex items-center gap-1.5 ${nameStatus.success ? "text-emerald-600" : "text-rose-600"}`}>
               {nameStatus.success ? <FiCheckCircle /> : <FiAlertCircle />}
@@ -298,11 +315,11 @@ export default function AccountSettings() {
           )}
           <button
             onClick={saveName}
-            disabled={savingName || !editName.trim() || editName.trim() === (user?.name || "")}
+            disabled={savingName || !editName.trim() || (editName.trim() === (user?.name || "") && phone.trim() === (user?.phone || ""))}
             className="inline-flex items-center gap-2 rounded-xl bg-[#E91E63] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-rose-500/20 hover:bg-[#7B1FA2] transition-all disabled:opacity-50"
           >
             {savingName ? <FiLoader className="size-4 animate-spin" /> : <FiSave className="size-4" />}
-            Save Name
+            Save details
           </button>
         </div>
       </div>

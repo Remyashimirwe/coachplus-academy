@@ -19,6 +19,7 @@ export default function StudentSettingsPage() {
   const [profile, setProfile] = useState<{
     name: string;
     email: string;
+    phone?: string;
     preferredDays: string;
     preferredTime: string;
     program?: string;
@@ -178,6 +179,12 @@ export default function StudentSettingsPage() {
                   <FiMail className="size-4 text-slate-400" />
                   {profile.email}
                 </div>
+                {profile.phone && (
+                  <div className="flex items-center gap-3 text-slate-600">
+                    <FiUser className="size-4 text-slate-400" />
+                    {profile.phone}
+                  </div>
+                )}
                 {(profile.program || profile.subjects) && (
                   <div className="flex items-center gap-3 text-slate-600">
                     <FiBookOpen className="size-4 text-slate-400" />

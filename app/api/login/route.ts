@@ -5,6 +5,7 @@ import { issueVerificationCode } from '@/app/lib/verification';
 import bcrypt from 'bcryptjs';
 import { enforceRateLimit, rateLimitPolicies } from '@/app/lib/rate-limit';
 import { withApiObservability } from '@/app/lib/api-observability';
+import { persistEffectiveOnboarding } from '@/app/lib/onboarding';
 
 /**
  * Website sign-in (student / teacher).
@@ -39,17 +40,17 @@ async function handlePOST(request: Request) {
       return NextResponse.json({ message: 'Email and password are required' }, { status: 400 });
     }
 
-    const user = await prisma.user.findUnique({
+    const foundUser = await prisma.user.findUnique({
       where: { email: String(email).trim() },
       include: {
           teacherProfile: true,
           studentProfile: true,
       }
     });
-
-    if (!user) {
+    if (!foundUser) {
       return NextResponse.json({ message: 'User not found' }, { status: 404 });
     }
+    const user = await persistEffectiveOnboarding(foundUser);
 
     if (role && user.role !== role) {
         return NextResponse.json({ message: 'Invalid role for this user' }, { status: 403 });

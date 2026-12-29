@@ -3,6 +3,7 @@ import { db } from "@/app/lib/db";
 import { signToken } from "@/app/lib/auth";
 import { enforceRateLimit, rateLimitPolicies } from "@/app/lib/rate-limit";
 import { serializeAuthUser, userWithProfilesInclude } from "@/app/lib/user-payload";
+import { persistEffectiveOnboarding } from "@/app/lib/onboarding";
 
 /**
  * GET /api/auth/oauth/poll?state=...
@@ -58,16 +59,17 @@ async function handleGET(request: NextRequest) {
       return NextResponse.json({ status: "pending" }, { status: 202 });
     }
 
-    const user = await db.user.findUnique({
+    const foundUser = await db.user.findUnique({
       where: { id: session.userId },
       include: userWithProfilesInclude(),
     });
-    if (!user) {
+    if (!foundUser) {
       return NextResponse.json(
         { status: "error", error: "The account for this sign-in could not be found." },
         { status: 404 },
       );
     }
+    const user = await persistEffectiveOnboarding(foundUser);
 
     const token = await signToken({
       id: user.id,

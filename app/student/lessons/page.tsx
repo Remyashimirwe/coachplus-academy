@@ -118,7 +118,7 @@ export default function StudentLessonsPage() {
           <p className="mt-1 text-sm text-slate-600">Your upcoming and past lessons with tutors.</p>
         </div>
         <Link
-          href="/tutors"
+          href="/student/find-tutor"
           className="inline-flex items-center gap-2 rounded-xl bg-[#16121A] px-4 py-3 text-sm font-semibold text-white"
         >
           <FiSearch className="size-4" /> Book a new lesson
@@ -158,7 +158,7 @@ export default function StudentLessonsPage() {
           <p className="mt-1 text-sm text-slate-500">
             Find a tutor and book a trial lesson to start learning.
           </p>
-          <Link href="/tutors" className="mt-5 inline-flex rounded-xl bg-[#16121A] px-5 py-3 text-sm font-semibold text-white">
+          <Link href="/student/find-tutor" className="mt-5 inline-flex rounded-xl bg-[#16121A] px-5 py-3 text-sm font-semibold text-white">
             Find a tutor
           </Link>
         </div>

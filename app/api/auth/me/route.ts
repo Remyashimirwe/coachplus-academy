@@ -1,10 +1,15 @@
 import { withApiObservability } from "@/app/lib/api-observability";
 import { NextResponse } from "next/server";
 import { db } from "@/app/lib/db";
-import { getUserFromRequest } from "@/app/lib/auth";
+import { getUserFromRequest, login as setSession } from "@/app/lib/auth";
 import { isTeacherProfileComplete } from "@/app/lib/teacher-profile";
 import { serializeAuthUser, userWithProfilesInclude } from "@/app/lib/user-payload";
+import { persistEffectiveOnboarding } from "@/app/lib/onboarding";
 import { z } from "zod";
+
+function isBearerRequest(request: Request) {
+  return (request.headers.get("authorization") || "").toLowerCase().startsWith("bearer ");
+}
 
 const updateProfileSchema = z.object({
   learningMode: z.string().trim().min(1).max(80).optional(),
@@ -32,7 +37,7 @@ async function handleGET(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const user = await db.user.findUnique({
+    const foundUser = await db.user.findUnique({
       where: { id: sessionUser.id },
       include: {
         teacherProfile: {
@@ -44,8 +49,22 @@ async function handleGET(request: Request) {
       },
     });
 
-    if (!user) {
+    if (!foundUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const wasIncomplete = foundUser.onboardingComplete === false;
+    const user = await persistEffectiveOnboarding(foundUser);
+    if (wasIncomplete && user.onboardingComplete && !isBearerRequest(request)) {
+      // Keep the website session cookie in sync so the proxy stops sending
+      // already-onboarded users back to /onboarding.
+      await setSession({
+        id: user.id,
+        email: user.email,
+        role: user.role,
+        name: user.name,
+        isFirstLogin: user.isFirstLogin,
+        onboardingComplete: user.onboardingComplete,
+      });
     }
 
     return NextResponse.json({
@@ -137,12 +156,26 @@ async function handlePATCH(request: Request) {
     const updated = await db.user.update({
       where: { id: current.id },
       data: {
+        // Saving learning mode / program / subjects is completing onboarding;
+        // later sign-ins on either app or website go straight to the dashboard.
+        onboardingComplete: true,
         studentProfile: current.studentProfile
           ? { update: studentUpdate }
           : { create: studentUpdate },
       },
       include: userWithProfilesInclude(),
     });
+
+    if (!isBearerRequest(request)) {
+      await setSession({
+        id: updated.id,
+        email: updated.email,
+        role: updated.role,
+        name: updated.name,
+        isFirstLogin: updated.isFirstLogin,
+        onboardingComplete: updated.onboardingComplete,
+      });
+    }
 
     return NextResponse.json({ user: serializeAuthUser(updated) });
   } catch {

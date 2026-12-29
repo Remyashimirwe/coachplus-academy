@@ -6,6 +6,7 @@ import { issueVerificationCode } from "@/app/lib/verification";
 import { enforceRateLimit, rateLimitPolicies } from "@/app/lib/rate-limit";
 import { withApiObservability } from "@/app/lib/api-observability";
 import { isTeacherProfileComplete } from "@/app/lib/teacher-profile";
+import { persistEffectiveOnboarding } from "@/app/lib/onboarding";
 
 /**
  * Mobile-friendly login used by the Flutter app.
@@ -59,23 +60,25 @@ async function handlePOST(request: Request) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
     }
 
+    const activeUser = await persistEffectiveOnboarding(user);
+
     const userPayload = {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
-      image: user.image ?? null,
-      isFirstLogin: user.isFirstLogin,
-      onboardingComplete: user.onboardingComplete,
-      profileId: user.teacherProfile?.id ?? user.studentProfile?.id,
-      teacherId: user.teacherProfile?.id ?? null,
-      studentId: user.studentProfile?.id ?? null,
-      program: user.studentProfile?.program ?? "",
-      subjects: user.studentProfile?.subjects ?? "",
-      learningMode: user.studentProfile?.learningMode ?? "",
+      id: activeUser.id,
+      email: activeUser.email,
+      name: activeUser.name,
+      role: activeUser.role,
+      image: activeUser.image ?? null,
+      isFirstLogin: activeUser.isFirstLogin,
+      onboardingComplete: activeUser.onboardingComplete,
+      profileId: activeUser.teacherProfile?.id ?? activeUser.studentProfile?.id,
+      teacherId: activeUser.teacherProfile?.id ?? null,
+      studentId: activeUser.studentProfile?.id ?? null,
+      program: activeUser.studentProfile?.program ?? "",
+      subjects: activeUser.studentProfile?.subjects ?? "",
+      learningMode: activeUser.studentProfile?.learningMode ?? "",
       teacherProfileComplete:
-        user.role === "TEACHER"
-          ? isTeacherProfileComplete(user.teacherProfile?.tutorProfile)
+        activeUser.role === "TEACHER"
+          ? isTeacherProfileComplete(activeUser.teacherProfile?.tutorProfile)
           : true,
     };
 
@@ -91,7 +94,7 @@ async function handlePOST(request: Request) {
       .split(",")
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean);
-    const isReviewerBypass = bypassEmails.includes(String(user.email).trim().toLowerCase());
+    const isReviewerBypass = bypassEmails.includes(String(activeUser.email).trim().toLowerCase());
 
     // ── Email verification (required on EVERY sign-in) ───────────────
     // A fresh 6-digit code is emailed via Resend each time the user signs in
@@ -99,7 +102,7 @@ async function handlePOST(request: Request) {
     // recorded for reporting, but it no longer short-circuits this check — a
     // code is demanded on every login, not just the first one.
     if (!isReviewerBypass) {
-      const outcome = await issueVerificationCode(user, "login");
+      const outcome = await issueVerificationCode(activeUser, "login");
 
       if (outcome.sent || outcome.reason === "cooldown") {
         // Either a fresh code went out, or one is already sitting in their
@@ -109,7 +112,7 @@ async function handlePOST(request: Request) {
         // logging in twice inside 60s would bypass verification entirely.
         return NextResponse.json({
           requiresVerification: true,
-          message: `We sent a 6-digit code to ${user.email}. Enter it to finish signing in.`,
+          message: `We sent a 6-digit code to ${activeUser.email}. Enter it to finish signing in.`,
           user: userPayload,
         });
       }
@@ -121,12 +124,12 @@ async function handlePOST(request: Request) {
     }
 
     const token = await signToken({
-      id: user.id,
-      email: user.email,
-      role: user.role,
-      name: user.name,
-      isFirstLogin: user.isFirstLogin,
-      onboardingComplete: user.onboardingComplete,
+      id: activeUser.id,
+      email: activeUser.email,
+      role: activeUser.role,
+      name: activeUser.name,
+      isFirstLogin: activeUser.isFirstLogin,
+      onboardingComplete: activeUser.onboardingComplete,
     });
 
     return NextResponse.json({

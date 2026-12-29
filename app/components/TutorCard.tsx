@@ -85,11 +85,13 @@ export default function TutorCard({
   selected = false,
   onSelect,
   onMessage,
+  profileBasePath = "/tutors",
 }: {
   tutor: TutorSummary;
   selected?: boolean;
   onSelect?: (tutor: TutorSummary) => void;
   onMessage?: (tutor: TutorSummary) => void;
+  profileBasePath?: string;
 }) {
   const subjects = [
     ...(tutor.primarySubject ? [tutor.primarySubject] : []),
@@ -196,7 +198,7 @@ export default function TutorCard({
               <FiArrowRight className="size-3.5" />
             </Link>
             <Link
-              href={`/tutors/${encodeURIComponent(tutor.id)}`}
+              href={`${profileBasePath}/${encodeURIComponent(tutor.id)}`}
               onClick={(event) => event.stopPropagation()}
               className="inline-flex items-center rounded-lg border border-[#16121A] px-4 py-2.5 text-[11.7px] font-semibold text-[#16121A] transition hover:bg-[#16121A] hover:text-white"
             >

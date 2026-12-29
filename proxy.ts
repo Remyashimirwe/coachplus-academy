@@ -169,7 +169,9 @@ export async function proxy(request: NextRequest) {
         );
       }
 
-      const needsOnboarding = payload.user.onboardingComplete === false;
+      const needsOnboarding =
+        payload.user.role === "STUDENT" &&
+        payload.user.onboardingComplete === false;
       if (
         needsOnboarding &&
         pathname !== "/onboarding" &&

@@ -11,9 +11,11 @@ import { logout } from "@/app/lib/auth-actions";
 export type AppNavItem = {
   id: string;
   label: string;
+  shortLabel?: string;
   icon: IconType;
   href: string;
   section?: string;
+  aliases?: string[];
 };
 
 type AppUser = {
@@ -45,10 +47,13 @@ function Avatar({ user, className = "size-10" }: { user: AppUser; className?: st
   );
 }
 
-function isActivePath(pathname: string, href: string) {
+function isActivePath(pathname: string, href: string, aliases: string[] = []) {
   const cleanPath = pathname.replace(/^\/(en|fr)(?=\/|$)/, "") || "/";
   if (href === "/student" || href === "/teacher") return cleanPath === href;
-  return cleanPath === href || cleanPath.startsWith(`${href}/`);
+  const matches = [href, ...aliases];
+  return matches.some(
+    (path) => cleanPath === path || cleanPath.startsWith(`${path}/`),
+  );
 }
 
 export default function AppShell({
@@ -65,6 +70,34 @@ export default function AppShell({
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [displayUser, setDisplayUser] = useState<AppUser>(user);
+
+  useEffect(() => {
+    let cancelled = false;
+    const refresh = async () => {
+      try {
+        const res = await fetch("/api/account", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (cancelled || !data) return;
+        setDisplayUser({
+          name: data.name ?? user.name,
+          email: data.email ?? user.email,
+          role: data.role ?? user.role,
+          image: data.image ?? null,
+        });
+      } catch {
+        // Keep the server-rendered user when account refresh fails.
+      }
+    };
+    void refresh();
+    const onUpdated = () => void refresh();
+    window.addEventListener("account:updated", onUpdated);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("account:updated", onUpdated);
+    };
+  }, [user]);
 
   useEffect(() => {
     const timer = setTimeout(() => setMobileOpen(false), 0);
@@ -82,7 +115,7 @@ export default function AppShell({
 
   const activeItem = useMemo(
     () =>
-      navItems.find((item) => isActivePath(pathname, item.href)) ??
+      navItems.find((item) => isActivePath(pathname, item.href, item.aliases)) ??
       navItems[0],
     [navItems, pathname],
   );
@@ -129,10 +162,10 @@ export default function AppShell({
           {workspaceLabel}
         </p>
         <div className="mt-3 flex items-center gap-3 rounded-2xl bg-[#fff7fa] p-3">
-          <Avatar user={user} className="size-10" />
+          <Avatar user={displayUser} className="size-10" />
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-[#16121A]">{user.name}</p>
-            <p className="truncate text-[9.9px] text-slate-500">{user.email}</p>
+            <p className="truncate text-sm font-bold text-[#16121A]">{displayUser.name}</p>
+            <p className="truncate text-[9.9px] text-slate-500">{displayUser.email}</p>
           </div>
         </div>
       </div>
@@ -229,13 +262,13 @@ export default function AppShell({
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Avatar user={user} className="size-9" />
+              <Avatar user={displayUser} className="size-9" />
               <div className="hidden min-w-0 sm:block">
                 <p className="max-w-[160px] truncate text-xs font-bold text-[#16121A]">
-                  {user.name}
+                  {displayUser.name}
                 </p>
                 <p className="text-[9px] uppercase tracking-wide text-slate-400">
-                  {user.role}
+                  {displayUser.role}
                 </p>
               </div>
             </div>
@@ -261,7 +294,7 @@ export default function AppShell({
                 }`}
               >
                 <Icon className="size-5" />
-                <span className="max-w-[72px] truncate">{item.label}</span>
+                <span className="max-w-[72px] truncate">{item.shortLabel ?? item.label}</span>
               </Link>
             );
           })}

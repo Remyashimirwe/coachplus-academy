@@ -5,6 +5,7 @@ import { consumeVerificationCode, checkVerificationCode, isVerificationPurpose }
 import { enforceRateLimit, rateLimitPolicies } from "@/app/lib/rate-limit";
 import { withApiObservability } from "@/app/lib/api-observability";
 import { isTeacherProfileComplete } from "@/app/lib/teacher-profile";
+import { persistEffectiveOnboarding } from "@/app/lib/onboarding";
 
 /**
  * POST /api/auth/verify
@@ -38,7 +39,7 @@ async function handlePOST(request: Request) {
       );
     }
 
-    const user = await db.user.findUnique({
+    const foundUser = await db.user.findUnique({
       where: { email: String(email).trim() },
       include: {
         teacherProfile: {
@@ -50,12 +51,13 @@ async function handlePOST(request: Request) {
       },
     });
 
-    if (!user) {
+    if (!foundUser) {
       return NextResponse.json(
         { error: "That code is invalid or has expired. Tap Resend code to get a new one." },
         { status: 400 },
       );
     }
+    const user = await persistEffectiveOnboarding(foundUser);
 
     // `password_reset` is the one purpose whose code is deliberately checked
     // twice: once here, so the client can advance to its "choose a new

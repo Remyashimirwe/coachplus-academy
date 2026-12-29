@@ -386,7 +386,7 @@ export default function MessagingInbox({
               </Link>
             ) : (
               <Link
-                href="/tutors"
+                href="/student/find-tutor"
                 className="inline-flex items-center gap-2 rounded-[14px] bg-[#E91E63] px-5 py-3 text-sm font-semibold text-white transition hover:brightness-105"
               >
                 <FiSearch className="size-4" />

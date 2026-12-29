@@ -10,6 +10,7 @@ import {
   oauthRedirectUri,
   type OAuthProvider,
 } from "@/app/lib/oauth";
+import { persistEffectiveOnboarding } from "@/app/lib/onboarding";
 
 export const maxDuration = 30;
 
@@ -203,7 +204,9 @@ async function handleCallback(
       redirectUri,
       appleFallbackName,
     );
-    const user = await findOrCreateOAuthUser(profile);
+    const user = await persistEffectiveOnboarding(
+      await findOrCreateOAuthUser(profile),
+    );
 
     await db.oAuthSession.update({
       where: { state },

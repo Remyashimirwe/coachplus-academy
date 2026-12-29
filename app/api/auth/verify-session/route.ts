@@ -8,6 +8,7 @@ import {
 } from "@/app/lib/verification";
 import { enforceRateLimit, rateLimitPolicies } from "@/app/lib/rate-limit";
 import { withApiObservability } from "@/app/lib/api-observability";
+import { persistEffectiveOnboarding } from "@/app/lib/onboarding";
 
 /**
  * POST /api/auth/verify-session
@@ -47,17 +48,18 @@ async function handlePOST(request: Request) {
       return NextResponse.json({ error: "Email and code are required." }, { status: 400 });
     }
 
-    const user = await db.user.findUnique({
+    const foundUser = await db.user.findUnique({
       where: { email: String(email).trim() },
       include: { teacherProfile: true, studentProfile: true },
     });
 
-    if (!user) {
+    if (!foundUser) {
       return NextResponse.json(
         { error: "That code is invalid or has expired. Tap Resend code to get a new one." },
         { status: 400 },
       );
     }
+    const user = await persistEffectiveOnboarding(foundUser);
 
     if (role && user.role !== role) {
       return NextResponse.json({ error: "Invalid role for this user" }, { status: 403 });

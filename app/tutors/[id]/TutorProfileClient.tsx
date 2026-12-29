@@ -34,7 +34,15 @@ function youtubeId(url?: string | null) {
   return match?.[1] ?? null;
 }
 
-export default function TutorProfileClient({ id }: { id: string }) {
+export default function TutorProfileClient({
+  id,
+  embedded = false,
+  backHref = "/tutors",
+}: {
+  id: string;
+  embedded?: boolean;
+  backHref?: string;
+}) {
   const router = useRouter();
   const [tutor, setTutor] = useState<TutorDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -88,7 +96,13 @@ export default function TutorProfileClient({ id }: { id: string }) {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f8f7fb] pt-[72px]">
+      <main
+        className={
+          embedded
+            ? "flex min-h-[50vh] items-center justify-center"
+            : "flex min-h-screen items-center justify-center bg-[#f8f7fb] pt-[72px]"
+        }
+      >
         <FiLoader className="size-7 animate-spin text-[#E91E63]" />
       </main>
     );
@@ -96,10 +110,16 @@ export default function TutorProfileClient({ id }: { id: string }) {
 
   if (error || !tutor) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center bg-[#f8f7fb] px-5 pt-[72px] text-center">
+      <main
+        className={
+          embedded
+            ? "flex min-h-[50vh] flex-col items-center justify-center px-5 text-center"
+            : "flex min-h-screen flex-col items-center justify-center bg-[#f8f7fb] px-5 pt-[72px] text-center"
+        }
+      >
         <h1 className="text-2xl font-bold text-[#16121A]">Tutor profile unavailable</h1>
         <p className="mt-2 text-sm text-slate-600">{error || "We could not find this tutor."}</p>
-        <Link href="/tutors" className="mt-5 rounded-xl bg-[#16121A] px-5 py-3 text-sm font-semibold text-white">
+        <Link href={backHref} className="mt-5 rounded-xl bg-[#16121A] px-5 py-3 text-sm font-semibold text-white">
           Browse all tutors
         </Link>
       </main>
@@ -111,9 +131,9 @@ export default function TutorProfileClient({ id }: { id: string }) {
   const reviews = tutor.reviews || [];
 
   return (
-    <main className="min-h-screen bg-[#f8f7fb] pb-16 pt-[72px]">
-      <div className="mx-auto max-w-[1120px] px-4 py-8 sm:px-6 lg:px-8">
-        <Link href="/tutors" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[#16121A]">
+    <main className={embedded ? "pb-10" : "min-h-screen bg-[#f8f7fb] pb-16 pt-[72px]"}>
+      <div className={embedded ? "" : "mx-auto max-w-[1120px] px-4 py-8 sm:px-6 lg:px-8"}>
+        <Link href={backHref} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[#16121A]">
           <FiArrowLeft className="size-4" /> Back to tutors
         </Link>
 

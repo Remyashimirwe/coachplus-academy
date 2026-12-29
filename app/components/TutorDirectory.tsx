@@ -9,7 +9,7 @@ import {
   FiStar,
   FiX,
 } from "react-icons/fi";
-import TutorCard, { TutorAvatar, TutorSummary, formatMoney } from "./TutorCard";
+import TutorCard, { TutorAvatar, TutorSummary } from "./TutorCard";
 
 const subjectOptions = [
   "English",
@@ -45,11 +45,13 @@ export default function TutorDirectory({
   initialProgram = "",
   initialSubject = "",
   initialTopic = "",
+  profileBasePath = "/tutors",
 }: {
   embedded?: boolean;
   initialProgram?: string;
   initialSubject?: string;
   initialTopic?: string;
+  profileBasePath?: string;
 }) {
   const router = useRouter();
   const [tutors, setTutors] = useState<TutorSummary[]>([]);
@@ -182,12 +184,14 @@ export default function TutorDirectory({
               {loading ? "Finding the best tutors for you..." : `${total} tutor${total === 1 ? "" : "s"} available`}
             </p>
           </div>
-          <Link
-            href="/programs"
-            className="rounded-xl border border-[#21121f] px-4 py-2.5 text-sm font-semibold text-[#21121f] transition hover:bg-[#21121f] hover:text-white"
-          >
-            Browse programs
-          </Link>
+          {!embedded && (
+            <Link
+              href="/programs"
+              className="rounded-xl border border-[#21121f] px-4 py-2.5 text-sm font-semibold text-[#21121f] transition hover:bg-[#21121f] hover:text-white"
+            >
+              Browse programs
+            </Link>
+          )}
         </div>
 
         {(program || subject || topic) && (
@@ -391,6 +395,7 @@ export default function TutorDirectory({
                   selected={tutor.id === selectedTutor?.id}
                   onSelect={(item) => setSelectedId(item.id)}
                   onMessage={messageTutor}
+                  profileBasePath={profileBasePath}
                 />
               ))
             )}
@@ -442,7 +447,7 @@ export default function TutorDirectory({
                 </Link>
                 <div className="mt-2 flex gap-2">
                   <Link
-                    href={`/tutors/${encodeURIComponent(selectedTutor.id)}`}
+                    href={`${profileBasePath}/${encodeURIComponent(selectedTutor.id)}`}
                     className={`flex h-9 items-center justify-center rounded-lg border border-[#16121A] px-3 text-xs font-semibold text-[#16121A] transition hover:bg-[#16121A] hover:text-white ${selectedTutor.userId ? "flex-1" : "w-full"}`}
                   >
                     See {selectedTutor.name.split(" ")[0]}&apos;s profile
