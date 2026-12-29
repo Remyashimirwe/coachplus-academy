@@ -86,6 +86,11 @@ body {
   cursor: default;
 }
 
+/* Preply-style tutor card / profile typography. */
+.font-poppins {
+  font-family: "Poppins", "Inter", Arial, Helvetica, sans-serif;
+}
+
 input,
 textarea,
 select,

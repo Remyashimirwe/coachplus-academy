@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fontsource/inter": "^6.0.1",
+    "@fontsource/poppins": "^6.0.0",
     "@neon/config": "^1.14.6",
     "@neon/env": "^2.1.9",
     "@neon/realtime": "^0.2.1",

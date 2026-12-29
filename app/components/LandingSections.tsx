@@ -154,7 +154,7 @@ function FeaturedTutors() {
 
             {selectedTutor && (
               <aside className="sticky top-24 hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_10px_35px_rgba(15,23,42,0.07)] lg:block">
-                <div className="relative h-[143px] overflow-hidden bg-slate-100">
+                <div className="relative h-[175px] overflow-hidden bg-slate-100">
                   {youtubeId(selectedTutor.introVideoUrl) ? (
                     <iframe
                       title={`${selectedTutor.name} intro video`}
