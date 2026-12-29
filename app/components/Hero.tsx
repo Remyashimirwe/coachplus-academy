@@ -143,7 +143,7 @@ export default function Hero({ programs = [] }: { programs?: HeroProgram[] }) {
         <div className="relative z-10 mx-auto w-full max-w-[560px] lg:max-w-none">
           <HeroSlideshow />
 
-          <div className="absolute left-0 top-[18%] hidden w-[190px] rounded-2xl border border-white/50 bg-white/95 p-4 shadow-[0_18px_50px_rgba(33,18,31,0.24)] backdrop-blur sm:block">
+          <div className="absolute bottom-6 left-0 hidden w-[190px] rounded-2xl border border-white/50 bg-white/95 p-4 shadow-[0_18px_50px_rgba(33,18,31,0.24)] backdrop-blur sm:block">
             <div className="flex items-center gap-2 text-[10.8px] font-semibold text-[#21121f]">
               <span className="grid size-7 place-items-center rounded-lg bg-[#fff0f3] text-[#E91E63]">
                 <FiCheckCircle className="size-4" />
