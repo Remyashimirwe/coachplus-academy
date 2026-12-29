@@ -103,9 +103,9 @@ export default function Hero({ programs = [] }: { programs?: HeroProgram[] }) {
 
       <div className="relative z-10 mx-auto grid max-w-[1320px] items-center gap-10 px-5 py-14 sm:px-6 md:py-20 lg:grid-cols-[1.03fr_0.97fr] lg:gap-8 lg:px-8">
         <div className="relative z-10 max-w-[680px]">
-          <h1 className="text-[37.8px] font-semibold leading-[1.02] tracking-[-0.04em] text-white drop-shadow-[0_2px_12px_rgba(33,18,31,0.18)] sm:text-[52px] lg:text-[63px]">
-            Learn with a tutor who turns
-            <br className="hidden sm:block" /> lessons into real progress.
+          <h1 className="text-[37.8px] font-semibold leading-[1.02] tracking-[-0.04em] text-white drop-shadow-[0_2px_12px_rgba(33,18,31,0.18)] sm:text-[48px] lg:text-[58px]">
+            Forum for Certified
+            <br className="hidden sm:block" /> Professional Teachers
           </h1>
           <p className="mt-6 max-w-[540px] text-base font-medium leading-relaxed text-white/90 sm:text-lg">
             {locale === "fr"

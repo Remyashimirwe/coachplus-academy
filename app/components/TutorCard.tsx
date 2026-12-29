@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   FiAward,
@@ -133,6 +134,7 @@ export default function TutorCard({
   messaging?: boolean;
   profileBasePath?: string;
 }) {
+  const router = useRouter();
   const experience =
     tutor.experienceLabel ||
     (tutor.experienceYears ? `${tutor.experienceYears}+ years experience` : "");
@@ -148,7 +150,10 @@ export default function TutorCard({
 
   return (
     <article
-      onClick={() => onSelect?.(tutor)}
+      onClick={() => {
+        onSelect?.(tutor);
+        router.push(profileHref);
+      }}
       onMouseEnter={() => onSelect?.(tutor)}
       onTouchStart={() => onSelect?.(tutor)}
       className={`font-poppins flex flex-col gap-4 rounded-2xl border bg-white p-4 transition sm:flex-row sm:p-5 ${
