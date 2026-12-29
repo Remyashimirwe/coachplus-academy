@@ -5,6 +5,7 @@ import { login as setSession } from "@/app/lib/auth";
 import {
   exchangeCodeForProfile,
   findOrCreateOAuthUser,
+  getAppBaseUrl,
   isOAuthProvider,
   oauthRedirectUri,
   type OAuthProvider,
@@ -133,7 +134,10 @@ async function handleCallback(
     }
     if (sessionMode === "web") {
       return NextResponse.redirect(
-        new URL(`/login?oauth_error=${encodeURIComponent("sign_in_failed")}`, request.url),
+        new URL(
+          `/login?oauth_error=${encodeURIComponent("sign_in_failed")}`,
+          getAppBaseUrl(request),
+        ),
       );
     }
     return new NextResponse(
@@ -225,7 +229,7 @@ async function handleCallback(
         user.onboardingComplete
           ? session.next
           : destination;
-      return NextResponse.redirect(new URL(next, request.url));
+      return NextResponse.redirect(new URL(next, getAppBaseUrl(request)));
     }
 
     return new NextResponse(

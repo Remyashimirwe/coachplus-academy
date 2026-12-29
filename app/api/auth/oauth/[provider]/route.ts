@@ -3,6 +3,7 @@ import { db } from "@/app/lib/db";
 import {
   buildProviderAuthorizeUrl,
   createOAuthState,
+  getAppBaseUrl,
   isOAuthProvider,
   isOAuthProviderConfigured,
   oauthRedirectUri,
@@ -21,12 +22,17 @@ async function handleGET(
 ) {
   const { provider } = await context.params;
   if (!isOAuthProvider(provider)) {
-    return NextResponse.redirect(new URL("/login?oauth_error=unsupported", request.url));
+    return NextResponse.redirect(
+      new URL("/login?oauth_error=unsupported", getAppBaseUrl(request)),
+    );
   }
 
   if (!isOAuthProviderConfigured(provider)) {
     return NextResponse.redirect(
-      new URL(`/login?oauth_error=${provider}_not_configured`, request.url),
+      new URL(
+        `/login?oauth_error=${provider}_not_configured`,
+        getAppBaseUrl(request),
+      ),
     );
   }
 

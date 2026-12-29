@@ -16,17 +16,57 @@ export class OAuthConfigError extends Error {
   }
 }
 
+function firstHeaderValue(value: string | null): string {
+  return (value || "").split(",")[0]?.trim() || "";
+}
+
+function hostnameOf(host: string): string {
+  try {
+    return new URL(`http://${host}`).hostname.toLowerCase();
+  } catch {
+    return host.toLowerCase();
+  }
+}
+
+function isLoopbackHost(hostname: string): boolean {
+  const h = hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  return h === "localhost" || h === "127.0.0.1" || h === "::1";
+}
+
+function isBindHost(host: string): boolean {
+  const h = hostnameOf(host);
+  return h === "0.0.0.0" || h === "::" || h === "::ffff:0.0.0.0";
+}
+
 /** Base URL used for OAuth callback URLs and post-sign-in redirects. */
 export function getAppBaseUrl(request: Request): string {
-  const configured = process.env.APP_URL?.trim().replace(/\/+$/, "");
-  if (configured) return configured;
   const url = new URL(request.url);
-  const forwardedHost = request.headers.get("x-forwarded-host");
-  const forwardedProto = request.headers.get("x-forwarded-proto");
-  if (forwardedHost) {
-    return `${forwardedProto || url.protocol.replace(":", "")}://${forwardedHost}`;
+  const forwardedHost = firstHeaderValue(request.headers.get("x-forwarded-host"));
+  const hostHeader = firstHeaderValue(request.headers.get("host"));
+  const requestHost = forwardedHost || hostHeader || url.host;
+  const forwardedProto = firstHeaderValue(request.headers.get("x-forwarded-proto"));
+  const requestProto = forwardedProto || url.protocol.replace(":", "");
+  const requestOrigin =
+    requestHost && !isBindHost(requestHost) ? `${requestProto}://${requestHost}` : "";
+
+  const configured = process.env.APP_URL?.trim().replace(/\/+$/, "");
+  if (configured) {
+    try {
+      const configuredHost = new URL(configured).hostname;
+      // Keep APP_URL for production deployments even when the proxy forwards an
+      // internal bind address. Locally, follow the dev server's actual port.
+      const configuredIsLoopback = isLoopbackHost(configuredHost);
+      const requestIsLoopback = isLoopbackHost(hostnameOf(requestHost));
+      if (!configuredIsLoopback || !requestIsLoopback) return configured;
+    } catch {
+      return configured;
+    }
   }
-  return url.origin;
+
+  if (requestOrigin) return requestOrigin;
+  if (configured) return configured;
+  if (!isBindHost(url.host)) return url.origin;
+  return "http://localhost:3000";
 }
 
 export function oauthRedirectUri(provider: OAuthProvider, request: Request): string {
