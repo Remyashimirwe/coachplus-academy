@@ -25,7 +25,6 @@ import {
   FiCalendar,
   FiClock,
   FiCpu,
-  FiActivity,
   FiTarget,
   FiInstagram,
   FiYoutube,
@@ -617,9 +616,6 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                             previousOrg: value("previousOrg") || null,
                             previousPos: value("previousPos") || null,
                             expDescription: value("expDescription"),
-                            methods: value("methods"),
-                            difficultStudents: value("difficultStudents"),
-                            engagement: value("engagement"),
                             teachOnline: value("teachOnline"),
                             onlinePlatforms: value("onlinePlatforms"),
                             employmentType: value("employmentType"),
@@ -629,9 +625,6 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                               .join("; "),
                             startDate: value("startDate"),
                             portfolioUrl: value("portfolio") || null,
-                            whyTeach: value("whyTeach"),
-                            whySelect: value("whySelect"),
-                            contribution: value("contribution"),
                             agreedToTerms: true,
                             documents,
                             submissionId,
@@ -960,15 +953,6 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                           <p className="text-[9px] md:text-xs text-slate-500 font-medium">{t(locale, "Your pedagogical approach")}</p>
                         </div>
                       </div>
-                      <Field icon={<FiActivity />} label="What teaching methods do you use? *" htmlFor="methods">
-                        <textarea id="methods" name="methods" required placeholder="e.g. Inquiry-based learning, Gamification..." className={inputClasses} />
-                      </Field>
-                      <Field icon={<FiAlertCircle />} label="How do you handle difficult or struggling students? *" htmlFor="difficultStudents">
-                        <textarea id="difficultStudents" name="difficultStudents" required className={inputClasses} />
-                      </Field>
-                      <Field icon={<FiTarget />} label="How do you keep students engaged? *" htmlFor="engagement">
-                        <textarea id="engagement" name="engagement" required className={inputClasses} />
-                      </Field>
                       <div className="space-y-3">
                         <label className="text-xs font-semibold text-slate-700">{t(locale, "Are you able to teach online? *")}</label>
                         <div id="teachOnline" className="flex gap-6">
@@ -1070,29 +1054,7 @@ export default function BecomeTeacherForm({ isOpen, programs, terms }: { isOpen:
                       </Field>
                     </div>
 
-                    {/* 6. Final Questions */}
-                    <div className="space-y-6 md:space-y-8">
-                      <div className="flex items-center gap-4 mb-4 md:mb-8">
-                        <div className="flex size-10 md:size-12 items-center justify-center rounded-2xl bg-[#0f172a] text-white shadow-lg shadow-slate-200">
-                          <FiMessageSquare className="size-5 md:size-6" />
-                        </div>
-                        <div>
-                          <h3 className="text-base md:text-lg font-semibold text-[#0f172a]">{t(locale, "Final Questions")}</h3>
-                          <p className="text-[9px] md:text-xs text-slate-500 font-medium">{t(locale, "Tell us a bit more about your motivation")}</p>
-                        </div>
-                      </div>
-                      <Field label="Why do you want to teach at our institution? *" htmlFor="whyTeach" icon={<FiTarget />}>
-                        <textarea id="whyTeach" name="whyTeach" required rows={3} className={inputClasses} />
-                      </Field>
-                      <Field label="Why should we select you? *" htmlFor="whySelect" icon={<FiCheckCircle />}>
-                        <textarea id="whySelect" name="whySelect" required rows={3} className={inputClasses} />
-                      </Field>
-                      <Field label="What can you contribute to our students? *" htmlFor="contribution" icon={<FiAward />}>
-                        <textarea id="contribution" name="contribution" required rows={3} className={inputClasses} />
-                      </Field>
-                    </div>
-
-                    {/* 7. Application Documents */}
+                    {/* 6. Application Documents */}
                     <div className="space-y-6 md:space-y-8">
                       <div className="flex items-center gap-4 mb-4 md:mb-8">
                         <div className="flex size-10 md:size-12 items-center justify-center rounded-2xl bg-[#0f172a] text-white shadow-lg shadow-slate-200">
