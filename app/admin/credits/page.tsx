@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { FiAlertCircle, FiCheckCircle, FiLoader } from "react-icons/fi";
+import Link from "next/link";
+import { FiAlertCircle, FiArchive, FiCheckCircle, FiLoader } from "react-icons/fi";
 
 type CreditTxn = { id: number; type: string; amount: number; reference: string; description: string; createdAt: string };
 type CreditAccount = {
@@ -95,9 +96,18 @@ export default function AdminCreditsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-lg sm:text-xl font-semibold text-slate-900">Lesson credits</h1>
-        <p className="text-slate-500 mt-1 text-sm">Per-tutor credit accounts. Every manual adjustment is logged with the admin and reason.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-lg sm:text-xl font-semibold text-slate-900">Lesson credits</h1>
+          <p className="text-slate-500 mt-1 text-sm">Per-tutor credit accounts. Every manual adjustment is logged with the admin and reason.</p>
+        </div>
+        <Link
+          href="/admin/credits/legacy"
+          className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-[11px] font-semibold text-slate-700 shadow-sm transition hover:border-[#E91E63]/40 hover:text-[#E91E63]"
+        >
+          <FiArchive className="size-4" />
+          Legacy Credit Review
+        </Link>
       </div>
 
       {totals && (
