@@ -5,9 +5,10 @@ import { isAdminRole } from "@/app/lib/admin-permissions";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiLock, FiCheck, FiArrowRight, FiArrowLeft } from "react-icons/fi";
+import { FiLock, FiCheck, FiArrowRight, FiArrowLeft, FiSmartphone, FiGlobe } from "react-icons/fi";
 
 import Link from "next/link";
+import PlayStoreButton from "@/app/components/PlayStoreButton";
 
 export default function AcceptInvitePage() {
   return (
@@ -22,6 +23,7 @@ function AcceptInviteContent() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [activatedRole, setActivatedRole] = useState<string | null>(null);
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token") || "";
@@ -57,7 +59,11 @@ function AcceptInviteContent() {
 
       if (res.ok) {
         const role = data.role;
-        router.push(isAdminRole(role) ? "/admin" : role === "TEACHER" ? "/teacher" : "/student");
+        if (role === "TEACHER") {
+          setActivatedRole(role);
+          return;
+        }
+        router.push(isAdminRole(role) ? "/admin" : "/student");
         router.refresh();
       } else {
         setError(data.message || "Failed to accept invitation. Please try again.");
@@ -68,6 +74,73 @@ function AcceptInviteContent() {
       setLoading(false);
     }
   };
+
+  if (activatedRole === "TEACHER") {
+    return (
+      <div className="relative min-h-screen w-full overflow-hidden bg-slate-50 flex items-center justify-center p-4">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5 }}
+          className="relative z-10 w-full max-w-[450px]"
+        >
+          <div className="bg-white rounded-[40px] shadow-2xl shadow-slate-200/50 overflow-hidden border border-slate-100 p-8 sm:p-10">
+            <div className="flex flex-col items-center text-center mb-8">
+              <span className="grid size-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-600">
+                <FiCheck className="size-7" />
+              </span>
+              <h1 className="mt-5 text-2xl font-bold text-[#21121f]">Your account is active</h1>
+              <p className="mt-2 text-slate-500">
+                Welcome to CoachPlus Academy. Choose how you want to manage your teaching.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <div className="rounded-2xl border border-slate-200 p-5">
+                <div className="flex items-start gap-3">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#fff0f5] text-[#E91E63]">
+                    <FiSmartphone className="size-5" />
+                  </span>
+                  <div>
+                    <p className="font-bold text-slate-900">Download the app</p>
+                    <p className="mt-1 text-sm text-slate-500">
+                      Get lesson alerts and manage your schedule from your phone.
+                    </p>
+                  </div>
+                </div>
+                <PlayStoreButton variant="dark" className="mt-4 w-full justify-center" />
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 p-5">
+                <div className="flex items-start gap-3">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-700">
+                    <FiGlobe className="size-5" />
+                  </span>
+                  <div>
+                    <p className="font-bold text-slate-900">Continue on the website</p>
+                    <p className="mt-1 text-sm text-slate-500">
+                      Use your teacher dashboard in the browser.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    router.push("/teacher");
+                    router.refresh();
+                  }}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-black py-3.5 font-bold text-white transition hover:bg-slate-800"
+                >
+                  Go to my dashboard
+                  <FiArrowRight />
+                </button>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-slate-50 flex items-center justify-center p-4">
