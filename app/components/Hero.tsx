@@ -145,7 +145,7 @@ export default function Hero({ programs = [] }: { programs?: HeroProgram[] }) {
           </div>
         </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-[560px] lg:max-w-none">
+        <div className="relative z-10 order-first mx-auto w-full max-w-[560px] lg:order-none lg:max-w-none">
           <HeroSlideshow />
 
           <div className="absolute bottom-6 left-0 hidden w-[190px] rounded-2xl border border-white/50 bg-white/95 p-4 shadow-[0_18px_50px_rgba(33,18,31,0.24)] backdrop-blur sm:block">
