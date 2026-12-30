@@ -33,14 +33,8 @@ export function validateTeacherApplicationPayload(
     ["graduationYear", "graduation year"],
     ["experienceYears", "teaching experience"],
     ["expDescription", "teaching experience description"],
-    ["methods", "teaching methods"],
-    ["difficultStudents", "how you support struggling students"],
-    ["engagement", "how you keep students engaged"],
     ["employmentType", "employment type"],
     ["startDate", "earliest start date"],
-    ["whyTeach", "why you want to teach here"],
-    ["whySelect", "why we should select you"],
-    ["contribution", "your contribution to students"],
   ];
   for (const [field, label] of requiredTextFields) {
     const value = payload[field];
