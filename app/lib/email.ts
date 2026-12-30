@@ -179,7 +179,6 @@ export async function sendApplicationApprovedEmail({
   coachingModes,
   portalOrAppLink,
   guidelinesLink,
-  location,
 }: {
   to: string;
   name: string;
@@ -206,7 +205,6 @@ export async function sendApplicationApprovedEmail({
   const safeModes = escapeHtml(coachingModes || "Home, Online, or Center");
   const safePortal = escapeHtml(portalOrAppLink || APP_URL);
   const safeGuidelines = escapeHtml(guidelinesLink || "#");
-  const safeLocation = escapeHtml(location || "");
   const safeInviteUrl = escapeHtml(inviteUrl);
   let inviteCode = "";
   try {
@@ -226,12 +224,21 @@ export async function sendApplicationApprovedEmail({
         bodyHtml: `
           <p>Dear <strong>${safeName}</strong>,</p>
           <p>
-            Congratulations! Following your exam and demo lesson, we are thrilled to officially welcome you to
-            CoachPlus Academy as a verified educator for <strong>${safeProgram}</strong> (${safeSubject}).
+            Congratulations! We are thrilled to officially welcome you to CoachPlus Academy as a verified educator for
+            <strong>${safeProgram}</strong> (${safeSubject}).
           </p>
-          <p><strong>Your Location:</strong> ${safeLocation}</p>
-          <h3 style="margin-top:24px;color:#0f172a;font-size:15px;">Activate Your Teacher Account</h3>
-          <p>Create your password using your personal invitation link:</p>
+          <h3 style="margin-top:24px;color:#0f172a;font-size:15px;">What's Next</h3>
+          <p>
+            Before activating your account, please record an introduction video of at least 1 minute and no more than
+            1:30 (1 minute 30 seconds). The video guidelines are here:
+            <a href="https://drive.google.com/file/d/1tcus3MJw9xAJcFksA2mDoEQhqpG8SB3C/view?usp=sharing" style="color:#E91E63;text-decoration:none;">video guidelines</a>.
+          </p>
+          <p>After the video, activate your teacher account to be displayed on our platform:</p>
+          <p><strong>Step 1:</strong> Download the CoachPlus Academy app on either the App Store or Google Play Store.</p>
+          <p><strong>Step 2:</strong> Log in on the CoachPlus Academy app — you can either continue using Google or sign in using your email.</p>
+          <p><strong>Step 3:</strong> Upload your video and profile image, and complete your profile so it is displayed on the platform.</p>
+          <h3 style="margin-top:24px;color:#0f172a;font-size:15px;">Set Your Password</h3>
+          <p>To sign in with your email, create your password using your personal invitation link:</p>
           <p style="margin:16px 0;">
             <a href="${safeInviteUrl}" style="display:inline-block;background:#E91E63;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px;">Activate My Teacher Account</a>
           </p>
@@ -240,8 +247,7 @@ export async function sendApplicationApprovedEmail({
             <strong>Set Your Password</strong>, and paste this invite code or the invitation link:
           </p>
           ${safeInviteCode ? `<p style="font-family:monospace;font-size:13px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;word-break:break-all;">${safeInviteCode}</p>` : ""}
-          <p>Once your password is set, log in on the mobile app or teacher portal anytime.</p>
-          <h3 style="margin-top:24px;color:#0f172a;font-size:15px;">How You Will Receive Students:</h3>
+          <h3 style="margin-top:24px;color:#0f172a;font-size:15px;">How You Will Receive Students</h3>
           <ol style="margin:12px 0;padding-left:24px;">
             <li>
               <strong>Smart Matching:</strong> Our system matches you with students based on your approved subjects,
@@ -252,22 +258,25 @@ export async function sendApplicationApprovedEmail({
               <strong>Match Notifications:</strong> Whenever a student requests a coach matching your profile, you
               will receive an instant notification with the class details to accept the assignment.
             </li>
-            <li>
-              <strong>App &amp; Dashboard Access:</strong> Download the CoachPlus Academy app or log into your teacher
-              portal to manage your schedule and sessions:
-              <a href="${safePortal}" style="color:#E91E63;text-decoration:none;font-weight:700;">${safePortal}</a>
-            </li>
           </ol>
-          <h3 style="margin-top:24px;color:#0f172a;font-size:15px;">Important Reminder:</h3>
+          <p>
+            <strong>App &amp; Dashboard Access:</strong> Download the CoachPlus Academy app or log into your teacher
+            portal to manage your schedule and sessions:
+            <a href="${safePortal}" style="color:#E91E63;text-decoration:none;font-weight:700;">${safePortal}</a>
+          </p>
+          <h3 style="margin-top:24px;color:#0f172a;font-size:15px;">Important Reminder</h3>
           <p>
             Please ensure your availability remains up to date and review our Teacher Code of Conduct and Safety
-            Guidelines attached/linked here:
+            Guidelines here:
             <a href="${safeGuidelines}" style="color:#E91E63;text-decoration:none;">${safeGuidelines}</a>.
           </p>
           <p>Welcome aboard — we are excited to work with you to deliver exceptional education!</p>
           <p>Warm regards,</p>
           <p>The Academic &amp; Onboarding Team<br/>CoachPlus Academy</p>
-          <p style="font-size:12px;color:#64748b;">Website: coachplusacademy.com | Phone / WhatsApp Contact</p>
+          <p style="font-size:12px;color:#64748b;">
+            Website: coachplusacademy.com | Questions? Reach us at
+            <a href="mailto:admin@coachplusacademy.com" style="color:#E91E63;text-decoration:none;">admin@coachplusacademy.com</a>
+          </p>
           ${signature()}
         `,
       }),
