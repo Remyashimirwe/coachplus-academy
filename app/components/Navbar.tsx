@@ -127,6 +127,7 @@ export default function Navbar() {
     "/teacher",
     "/student",
     "/setup-password",
+    "/accept-invite",
     "/onboarding",
     "/login",
     "/register",
