@@ -13,6 +13,8 @@ import {
 } from "@/app/lib/email";
 import { notifyAdmins, notifyUsers } from "@/app/lib/notifications";
 import { SITE_URL } from "@/app/lib/site-url";
+import { renderApplicationEmailTemplate } from "@/app/lib/teacherApplicationEmailDraft";
+import { isApplicationEmailStage, loadSavedApplicationEmailTemplate } from "@/app/lib/teacherApplicationEmailTemplates";
 
 const APP_URL = SITE_URL;
 const INVITE_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
@@ -38,12 +40,20 @@ async function handlePOST(request: Request) {
         .join(", ");
 
       let emailResult: { success: boolean; message?: string } = { success: false, message: "Unknown stage" };
-      const hasEmailDraft = Boolean(app.pendingEmailSubject && app.pendingEmailBody);
+      const savedTemplate = isApplicationEmailStage(app.pendingStatus) && !(app.pendingEmailSubject && app.pendingEmailBody)
+        ? await loadSavedApplicationEmailTemplate(app.pendingStatus)
+        : null;
+      const customDraft = app.pendingEmailSubject && app.pendingEmailBody
+        ? { subject: app.pendingEmailSubject, body: app.pendingEmailBody }
+        : savedTemplate
+          ? renderApplicationEmailTemplate(savedTemplate, app)
+          : null;
+      const hasEmailDraft = Boolean(customDraft);
 
       switch (app.pendingStatus) {
         case "shortlisted":
           emailResult = hasEmailDraft
-            ? await sendCustomApplicationEmail({ to: app.email, subject: app.pendingEmailSubject!, body: app.pendingEmailBody! })
+            ? await sendCustomApplicationEmail({ to: app.email, subject: customDraft!.subject, body: customDraft!.body })
             : await sendShortlistedEmail({
             to: app.email,
             name: app.fullName,
@@ -53,7 +63,7 @@ async function handlePOST(request: Request) {
           break;
         case "assessment_scheduled":
           emailResult = hasEmailDraft
-            ? await sendCustomApplicationEmail({ to: app.email, subject: app.pendingEmailSubject!, body: app.pendingEmailBody! })
+            ? await sendCustomApplicationEmail({ to: app.email, subject: customDraft!.subject, body: customDraft!.body })
             : await sendAssessmentScheduledEmail({
             to: app.email,
             name: app.fullName,
@@ -68,7 +78,7 @@ async function handlePOST(request: Request) {
           break;
         case "documents_needed":
           emailResult = hasEmailDraft
-            ? await sendCustomApplicationEmail({ to: app.email, subject: app.pendingEmailSubject!, body: app.pendingEmailBody! })
+            ? await sendCustomApplicationEmail({ to: app.email, subject: customDraft!.subject, body: customDraft!.body })
             : await sendMissingDocumentsEmail({
             to: app.email,
             name: app.fullName,
@@ -123,10 +133,10 @@ async function handlePOST(request: Request) {
           emailResult = hasEmailDraft
             ? await sendCustomApplicationEmail({
                 to: app.email,
-                subject: app.pendingEmailSubject!,
-                body: app.pendingEmailBody!.includes("{{INVITE_LINK}}")
-                  ? app.pendingEmailBody!.replaceAll("{{INVITE_LINK}}", inviteUrl)
-                  : `${app.pendingEmailBody!}\n\nSet up your teacher account: ${inviteUrl}`,
+                subject: customDraft!.subject,
+                body: customDraft!.body.includes("{{INVITE_LINK}}")
+                  ? customDraft!.body.replaceAll("{{INVITE_LINK}}", inviteUrl)
+                  : `${customDraft!.body}\n\nSet up your teacher account: ${inviteUrl}`,
               })
             : await sendApplicationApprovedEmail({
                 to: app.email,
@@ -160,7 +170,7 @@ async function handlePOST(request: Request) {
         }
         case "rejected":
           emailResult = hasEmailDraft
-            ? await sendCustomApplicationEmail({ to: app.email, subject: app.pendingEmailSubject!, body: app.pendingEmailBody! })
+            ? await sendCustomApplicationEmail({ to: app.email, subject: customDraft!.subject, body: customDraft!.body })
             : await sendApplicationDeniedEmail({
             to: app.email,
             name: app.fullName,
