@@ -12,7 +12,7 @@ import {
   FiSearch,
   FiMail,
 } from "react-icons/fi";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useToast } from "@/app/components/ToastProvider";
 import BulkEmailModal from "./BulkEmailModal";
@@ -117,6 +117,8 @@ const SORT_OPTIONS = [
   { id: "village", label: "By village" },
 ];
 
+const FILTERS_STORAGE_KEY = "admin-teacher-applications-filters";
+
 export default function TeachersView({ teacherApplications }: any) {
   const [applications, setApplications] = useState<any[]>(
     teacherApplications.filter((application: any) => application.status !== "rejected"),
@@ -129,7 +131,34 @@ export default function TeachersView({ teacherApplications }: any) {
   const [sortBy, setSortBy] = useState("newest");
   const [locationFilters, setLocationFilters] = useState<LocationFilters>(EMPTY_LOCATION_FILTERS);
   const [bulkEmailOpen, setBulkEmailOpen] = useState(false);
+  const [filtersRestored, setFiltersRestored] = useState(false);
   const toast = useToast();
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(FILTERS_STORAGE_KEY) || "null");
+      if (saved) {
+        // One-time restore from sessionStorage after mount (avoids a hydration mismatch).
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setSearch(typeof saved.search === "string" ? saved.search : "");
+        setSubjectFilter(typeof saved.subjectFilter === "string" ? saved.subjectFilter : "");
+        setStatusFilter(typeof saved.statusFilter === "string" ? saved.statusFilter : "all");
+        setSortBy(typeof saved.sortBy === "string" ? saved.sortBy : "newest");
+        setLocationFilters({ ...EMPTY_LOCATION_FILTERS, ...(saved.locationFilters || {}) });
+      }
+    } catch {
+      sessionStorage.removeItem(FILTERS_STORAGE_KEY);
+    }
+    setFiltersRestored(true);
+  }, []);
+
+  useEffect(() => {
+    if (!filtersRestored) return;
+    sessionStorage.setItem(
+      FILTERS_STORAGE_KEY,
+      JSON.stringify({ search, subjectFilter, statusFilter, sortBy, locationFilters }),
+    );
+  }, [filtersRestored, search, subjectFilter, statusFilter, sortBy, locationFilters]);
 
 
   const subjectOptions = useMemo(() => {

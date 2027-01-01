@@ -138,6 +138,7 @@ export default function TeacherApplicationModal({
   const [activePanel, setActivePanel] = useState<"assessment" | "documents" | null>(null);
   const [clock, setClock] = useState<number | null>(null);
   const [savingEmailDraft, setSavingEmailDraft] = useState(false);
+  const [sendingEmailNow, setSendingEmailNow] = useState(false);
   const [emailDraftSaved, setEmailDraftSaved] = useState(false);
   const [copiedReuploadLink, setCopiedReuploadLink] = useState(false);
   const [previewStage, setPreviewStage] = useState<string>(app.pendingStatus || "shortlisted");
@@ -515,6 +516,58 @@ export default function TeacherApplicationModal({
       setPreviewError("Could not save email draft. Check your connection.");
     } finally {
       setSavingEmailDraft(false);
+    }
+  }
+
+  async function sendEmailNow() {
+    if (!previewEmail) return;
+    const routes: Record<string, string> = {
+      shortlisted: "shortlist",
+      approved: "approve",
+      rejected: "deny",
+    };
+    const route = routes[previewEmail.stage];
+    if (!route) return;
+    if (previewEmail.stage === "approved" && !confirm(`Approve ${app.fullName} and send this email now?`)) return;
+    if (previewEmail.stage === "rejected" && !confirm(`Reject ${app.fullName}'s application and send this email now?`)) return;
+
+    setSendingEmailNow(true);
+    setPreviewError(null);
+    try {
+      const draftRes = await fetch(`/api/admin/teacher-applications/${app.id}/email-draft`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stage: previewEmail.stage, subject: previewEmail.subject, body: previewEmail.body }),
+      });
+      const draftData = await draftRes.json();
+      if (!draftRes.ok) {
+        setPreviewError(draftData.message || "Could not save the email.");
+        return;
+      }
+
+      const res = await fetch(`/api/admin/teacher-applications/${app.id}/${route}`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        setPreviewError(data.message || "The email could not be sent.");
+        return;
+      }
+
+      if (previewEmail.stage === "approved") {
+        if (data.inviteUrl) setApproveInviteUrl(data.inviteUrl);
+        onApproved(app.id, data.application);
+        if (data.emailSent === false) {
+          setDecisionError(data.message || "The account was approved, but its email could not be sent. Use the invite link below.");
+        }
+      } else if (previewEmail.stage === "rejected") {
+        onDenied(app.id, data.application);
+      } else {
+        onStatusChanged(app.id, "shortlisted", data.application || {});
+      }
+      setPreviewEmail(null);
+    } catch {
+      setPreviewError("Could not send the email. Check your connection.");
+    } finally {
+      setSendingEmailNow(false);
     }
   }
 
@@ -1441,6 +1494,11 @@ export default function TeacherApplicationModal({
               {previewError && <p className="text-xs font-medium text-rose-600">{previewError}</p>}
               {!previewEmail.queued && <p className="rounded-xl bg-amber-50 px-3 py-2.5 text-xs text-amber-800">Save your edits here, then save this stage to send the email.</p>}
               {emailDraftSaved && <p className="rounded-xl bg-emerald-50 px-3 py-2.5 text-xs font-medium text-emerald-700">Email edits saved. They will send when you save this stage.</p>}
+              {!["shortlisted", "approved", "rejected"].includes(previewEmail.stage) && (
+                <p className="rounded-xl bg-slate-50 px-3 py-2.5 text-xs text-slate-600">
+                  This stage sends from its own section on this page, and uses the message you save here.
+                </p>
+              )}
             </div>
             <footer className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50 px-4 py-3 sm:flex-row sm:justify-end sm:px-6">
               <button type="button" onClick={() => setPreviewEmail(null)} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">Close</button>
@@ -1453,6 +1511,17 @@ export default function TeacherApplicationModal({
                 <FiCheckCircle className="size-4" />
                 {savingEmailDraft ? "Saving..." : "Save email"}
               </button>
+              {["shortlisted", "approved", "rejected"].includes(previewEmail.stage) && (
+                <button
+                  type="button"
+                  onClick={() => void sendEmailNow()}
+                  disabled={sendingEmailNow || savingEmailDraft}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0f172a] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#E91E63] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <FiSend className="size-4" />
+                  {sendingEmailNow ? "Sending..." : "Save & send now"}
+                </button>
+              )}
             </footer>
           </section>
         </div>
