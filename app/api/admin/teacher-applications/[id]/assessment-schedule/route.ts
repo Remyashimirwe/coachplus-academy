@@ -3,7 +3,7 @@ import { isAdminRole } from "@/app/lib/admin-permissions";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
-import { buildTeacherApplicationEmailDraft } from "@/app/lib/teacherApplicationEmailDraft";
+import { getTeacherApplicationEmailDraft } from "@/app/lib/teacherApplicationEmailTemplates";
 import { sendTeacherApplicationEmailNow } from "@/app/lib/sendTeacherApplicationEmailNow";
 
 async function handlePOST(
@@ -53,7 +53,7 @@ async function handlePOST(
       assessmentLocation: String(locationOrMeetingLink).trim(),
       assessmentContactPhone: String(contactPhone || "").trim(),
     };
-    const defaultDraft = buildTeacherApplicationEmailDraft("assessment_scheduled", {
+    const defaultDraft = await getTeacherApplicationEmailDraft("assessment_scheduled", {
       ...application,
       ...details,
     });

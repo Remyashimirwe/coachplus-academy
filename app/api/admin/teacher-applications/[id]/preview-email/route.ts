@@ -3,7 +3,8 @@ import { isAdminRole } from "@/app/lib/admin-permissions";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
-import { buildTeacherApplicationEmailDraft, type ApplicationEmailStage } from "@/app/lib/teacherApplicationEmailDraft";
+import type { ApplicationEmailStage } from "@/app/lib/teacherApplicationEmailDraft";
+import { getTeacherApplicationEmailDraft } from "@/app/lib/teacherApplicationEmailTemplates";
 
 const STAGES = new Set([
   "shortlisted",
@@ -38,7 +39,7 @@ async function handlePOST(
     return NextResponse.json({ message: "Choose a valid email stage" }, { status: 400 });
   }
 
-  const defaults = buildTeacherApplicationEmailDraft(stage as ApplicationEmailStage, application);
+  const defaults = await getTeacherApplicationEmailDraft(stage as ApplicationEmailStage, application);
   const hasSavedDraft = application.pendingStatus === stage &&
     Boolean(application.pendingEmailSubject && application.pendingEmailBody);
 

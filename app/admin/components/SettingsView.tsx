@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { toggleTeacherApplications } from "@/app/actions/admin";
+import ApplicationEmailTemplates from "./ApplicationEmailTemplates";
 import {
   FiCheckCircle,
   FiXCircle,
@@ -35,9 +36,13 @@ const APPLIED_FILTERS = [
 export default function SettingsView({
   initialSettings,
   teacherApplications = [],
+  emailTemplates = [],
+  emailPlaceholders = [],
 }: {
   initialSettings: { teacherApplicationsOpen: boolean };
   teacherApplications?: any[];
+  emailTemplates?: { stage: string; label: string; subject: string; body: string; isCustom: boolean }[];
+  emailPlaceholders?: string[];
 }) {
   const [isApplicationsOpen, setIsApplicationsOpen] = useState(initialSettings.teacherApplicationsOpen);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -69,6 +74,8 @@ export default function SettingsView({
         <h1 className="text-lg sm:text-xl font-semibold text-slate-900">Admin Settings</h1>
         <p className="text-slate-500">Configure your dashboard and system preferences.</p>
       </div>
+
+      <ApplicationEmailTemplates initialTemplates={emailTemplates} placeholders={emailPlaceholders} />
 
       <div className="grid gap-8 lg:grid-cols-2">
         <section className="rounded-3xl bg-white p-8 shadow-sm border border-slate-200">

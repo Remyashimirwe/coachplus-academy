@@ -4,7 +4,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
-import { buildTeacherApplicationEmailDraft } from "@/app/lib/teacherApplicationEmailDraft";
+import { getTeacherApplicationEmailDraft } from "@/app/lib/teacherApplicationEmailTemplates";
 import { TEACHER_APPLICATION_DOCUMENTS } from "@/app/lib/teacherApplicationDocuments";
 import { sendTeacherApplicationEmailNow } from "@/app/lib/sendTeacherApplicationEmailNow";
 import { SITE_URL } from "@/app/lib/site-url";
@@ -52,7 +52,7 @@ async function handlePOST(
     const uploadUrl = new URL("/reupload-documents", baseUrl);
     uploadUrl.searchParams.set("token", token);
     const reuploadLink = uploadUrl.toString();
-    const defaultDraft = buildTeacherApplicationEmailDraft("documents_needed", {
+    const defaultDraft = await getTeacherApplicationEmailDraft("documents_needed", {
       ...application,
       missingDocument: documentType.label,
       missingDocumentReason: String(issueReason).trim(),

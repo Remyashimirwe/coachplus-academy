@@ -7,6 +7,8 @@ import { recordAdminActivity } from "@/app/lib/admin-activity";
 import { sendApplicationApprovedEmail, sendCustomApplicationEmail } from "@/app/lib/email";
 import { notifyAdmins, notifyUsers } from "@/app/lib/notifications";
 import { SITE_URL } from "@/app/lib/site-url";
+import { renderApplicationEmailTemplate } from "@/app/lib/teacherApplicationEmailDraft";
+import { loadSavedApplicationEmailTemplate } from "@/app/lib/teacherApplicationEmailTemplates";
 import crypto from "node:crypto";
 
 const APP_URL = SITE_URL;
@@ -86,13 +88,21 @@ async function handlePOST(
       : "Home or Center";
     const hasCustomDraft = application.pendingStatus === "approved" &&
       Boolean(application.pendingEmailSubject && application.pendingEmailBody);
-    const emailResult = hasCustomDraft
+    const savedApprovalTemplate = hasCustomDraft
+      ? null
+      : await loadSavedApplicationEmailTemplate("approved");
+    const approvalDraft = hasCustomDraft
+      ? { subject: application.pendingEmailSubject!, body: application.pendingEmailBody! }
+      : savedApprovalTemplate
+        ? renderApplicationEmailTemplate(savedApprovalTemplate, application)
+        : null;
+    const emailResult = approvalDraft
       ? await sendCustomApplicationEmail({
           to: application.email,
-          subject: application.pendingEmailSubject!,
-          body: application.pendingEmailBody!.includes("{{INVITE_LINK}}")
-            ? application.pendingEmailBody!.replaceAll("{{INVITE_LINK}}", inviteUrl)
-            : `${application.pendingEmailBody!}\n\nSet up your teacher account: ${inviteUrl}`,
+          subject: approvalDraft.subject,
+          body: approvalDraft.body.includes("{{INVITE_LINK}}")
+            ? approvalDraft.body.replaceAll("{{INVITE_LINK}}", inviteUrl)
+            : `${approvalDraft.body}\n\nSet up your teacher account: ${inviteUrl}`,
         })
       : await sendApplicationApprovedEmail({
           to: application.email,

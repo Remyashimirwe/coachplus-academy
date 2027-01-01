@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/app/lib/db";
 import { getUserFromRequest } from "@/app/lib/auth";
 import { recordAdminActivity } from "@/app/lib/admin-activity";
-import { buildTeacherApplicationEmailDraft } from "@/app/lib/teacherApplicationEmailDraft";
+import { getTeacherApplicationEmailDraft } from "@/app/lib/teacherApplicationEmailTemplates";
 import { sendTeacherApplicationEmailNow } from "@/app/lib/sendTeacherApplicationEmailNow";
 
 async function handlePOST(
@@ -39,7 +39,7 @@ async function handlePOST(
   try {
     const emailDraft = application.pendingStatus === "rejected" && application.pendingEmailSubject && application.pendingEmailBody
       ? { subject: application.pendingEmailSubject, body: application.pendingEmailBody }
-      : buildTeacherApplicationEmailDraft("rejected", application);
+      : await getTeacherApplicationEmailDraft("rejected", application);
     const result = await sendTeacherApplicationEmailNow({
       applicationId,
       status: "rejected",
